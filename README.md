@@ -72,6 +72,33 @@ Các lượt chạy có telemetry lưu số liệu provider trả về trong `ag
 - Redmine intake đọc mô tả, journals, custom fields và tên attachment tại lúc bắt đầu. Mở tệp đính kèm riêng khi AC phụ thuộc vào nội dung của nó. Live Redmine và smoke test đăng nhập trên từng client cần môi trường của bạn.
 - Review tương tác tiếp tục dùng phiên mới và task ID. Runner hỗ trợ review headless. Việc thực hiện thay đổi code vẫn theo luồng tương tác.
 
+## Gate trên CI
+
+Commit candidate trước, rồi chạy lại check và review để evidence gắn đúng commit. Lưu manifest trong `.lqh/` hoặc ngoài worktree để thao tác export giữ nguyên snapshot.
+
+```sh
+lqh ci-export R1234 .lqh/evidence.json --repository owner/repo --issuer review-ci
+lqh ci-gate .lqh/evidence.json --repository owner/repo --commit "$EXPECTED_COMMIT" --issuer review-ci --mode report
+```
+
+`report` in kết quả và trả mã 0 cho manifest có cấu trúc hợp lệ. `accepted` cho biết kết quả có đủ điều kiện để enforce hay chưa. Lỗi đọc file hoặc sai schema trả mã 1. `enforce` trả mã 2 nếu evidence thiếu chữ ký hợp lệ, sai binding hoặc gate chưa PASS.
+
+Chỉ bật enforce trên workflow tin cậy. Cấu hình `LQH_CI_SIGNING_KEY` bằng bí mật riêng do nơi ký và nơi xác minh quản lý, tối thiểu 32 byte. Workflow CI cần lấy repository, commit, issuer và contract hash mong đợi từ cấu hình tin cậy. Contract hash có thể truyền bằng `--contract-hash` hoặc `LQH_CI_CONTRACT_HASH`. `GITHUB_REPOSITORY` và `GITHUB_SHA` là giá trị mặc định khi chạy trên Actions. Nếu cần kiểm tra SHA của PR head, truyền SHA đó từ sự kiện tin cậy thay cho SHA của merge commit tạm.
+
+Giữ key trong job ký và bước xác minh tin cậy. Nơi ký cần tự thu thập kết quả check và review từ quy trình đã xác thực. Workflow PR thông thường chạy report-only và dùng dữ liệu mẫu. Evidence chỉ chứa metadata gate và chữ ký, giữ các log và ticket nội bộ trong máy dự án. Khi cần quay về chế độ báo cáo, dùng `--mode report` và gỡ yêu cầu bắt buộc của job enforce khỏi branch protection nếu đã bật.
+
+## Nâng cấp và khôi phục
+
+Bản `1.0.0rc1` đọc được database 0.1.0 và chuyển version metadata từ 0 lên 1 trong giao dịch ghi đầu tiên. Dữ liệu task và evidence vẫn dùng nguyên nội dung. Khi nâng cấp một worktree đang làm việc, tạo bản sao trước.
+
+```sh
+lqh backup ../qstack-before-upgrade.sqlite3
+lqh init
+lqh resume R1234
+```
+
+Giữ bản backup ở thư mục riêng. Nếu cần khôi phục, dừng các tiến trình QStack và giữ lại thư mục `.lqh` hiện tại làm bản đối chiếu. Trong worktree khôi phục, dùng cùng repo, commit và candidate như phiên đã lưu. Chép bản sao vào `.lqh/tasks.sqlite3` ở worktree đó, rồi chạy `lqh resume R1234`. QStack từ chối mở schema mới hơn phiên bản đang chạy. Dùng wheel 0.1.0 hoặc 1.0.0rc1 theo mục đích kiểm tra và giữ bản backup gốc cho tới khi xác nhận resume thành công.
+
 ## Tái lập
 
 Xem [kế hoạch phát triển và benchmark](docs/plan.md) để biết các mốc tiếp theo.
@@ -81,6 +108,7 @@ Chạy trong thư mục mã nguồn.
 ```text
 python -m unittest discover -s tests -v
 python examples/benchmark.py
+python examples/ci_gate_pilot.py
 ```
 
 ### Benchmark chất lượng review
@@ -115,3 +143,4 @@ Tài liệu tích hợp chính thức
 - [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/)
 - [Claude Code headless](https://code.claude.com/docs/en/headless)
 - [Antigravity CLI headless](https://antigravity.google/docs/cli/headless/)
+- [GitHub Actions variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)

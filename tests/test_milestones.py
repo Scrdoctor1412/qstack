@@ -87,7 +87,7 @@ class AgentLifecycleTests(unittest.TestCase):
         self.output = self.root / "count"
         self.fixture = self.root / "codex-fixture"
         self.env = {**os.environ, "PYTHONPATH": str(SOURCE), "PYTHONDONTWRITEBYTECODE": "1",
-                    "LQH_REDMINE_API_KEY": "fixture-key"}
+                    "LQH_REDMINE_API_KEY": "fixture-key", "LQH_CI_SIGNING_KEY": "fixture-signing-key"}
         self.git("init", "-q")
         self.source = self.repo / "service.py"
         self.source.write_text("def total():\n    return 1\n")
@@ -122,6 +122,7 @@ class AgentLifecycleTests(unittest.TestCase):
 import json, os, sys, time
 from pathlib import Path
 assert "LQH_REDMINE_API_KEY" not in os.environ
+assert "LQH_CI_SIGNING_KEY" not in os.environ
 assert "service.py" in sys.stdin.read()
 count = Path({str(self.output)!r})
 n = int(count.read_text()) + 1 if count.exists() else 1

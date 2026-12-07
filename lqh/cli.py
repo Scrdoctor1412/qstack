@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from . import agent, redmine, state
+from . import agent, ci, redmine, state
 from .install import PROVIDERS, install
 from .repository import LqhError, bounded_patch, changes, repository, revision, snapshot
 
@@ -104,7 +104,8 @@ def run_check(root, task, target, args):
         raise LqhError("Provide the exact contract command after --")
     if not changes(root, target):
         raise LqhError("There is no candidate diff to check")
-    env = {key: value for key, value in os.environ.items() if key != "LQH_REDMINE_API_KEY"}
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("LQH_REDMINE_API_KEY", ci.KEY_VARIABLE)}
     start = time.monotonic()
     with tempfile.TemporaryFile() as output:
         try:
@@ -254,6 +255,8 @@ def mutate(root, args):
 
 
 def run(args):
+    if args.action == "ci-gate":
+        return ci.gate(args)
     root = repository(Path.cwd())
     action = args.action
     if action == "init":
@@ -261,6 +264,8 @@ def run(args):
         return {"initialized": True}, 0
     if action == "install":
         return {"installed": install(root, args.provider)}, 0
+    if action == "backup":
+        return state.backup(root, args.file), 0
     if action == "run":
         state.init(root)
         return new_task(root, args), 0
@@ -277,6 +282,8 @@ def run(args):
         return task[args.section], 0
 
     target = candidate(root, task)
+    if action == "ci-export":
+        return ci.export(root, task, target, args), 0
     if action == "context":
         return show_context(root, task, target, args), 0
     if action == "check":
@@ -298,6 +305,20 @@ def parser():
     top = argparse.ArgumentParser(prog="lqh", description=__doc__)
     sub = top.add_subparsers(dest="action", required=True)
     sub.add_parser("init", help="Initialize local task storage")
+    backup = sub.add_parser("backup", help="Save a consistent copy of the local task database")
+    backup.add_argument("file")
+    export = sub.add_parser("ci-export", help="Export gate evidence for a committed candidate")
+    export.add_argument("task")
+    export.add_argument("file")
+    export.add_argument("--repository", required=True)
+    export.add_argument("--issuer", required=True)
+    ci_gate = sub.add_parser("ci-gate", help="Report or enforce signed evidence for an expected commit")
+    ci_gate.add_argument("file")
+    ci_gate.add_argument("--repository", help="Expected owner/repo. Defaults to GITHUB_REPOSITORY")
+    ci_gate.add_argument("--commit", help="Expected commit SHA. Defaults to GITHUB_SHA")
+    ci_gate.add_argument("--issuer", required=True)
+    ci_gate.add_argument("--contract-hash", help="Optional expected acceptance contract hash")
+    ci_gate.add_argument("--mode", choices=("report", "enforce"), default="report")
     setup = sub.add_parser("install", help="Install provider-specific project skill entrypoints")
     setup.add_argument("--provider", choices=["all", *PROVIDERS], default="all")
 
