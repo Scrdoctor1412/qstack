@@ -120,9 +120,15 @@ Hai pilot xác nhận luồng cục bộ. Mốc 0.2 còn kiểm tra Redmine th�
 | --- | --- | --- |
 | Linux | Đạt | Đạt |
 | Windows | Đạt | Đạt |
-| macOS | Chờ runner | Chờ runner |
+| macOS | Đạt | Đạt |
 
-Ma trận xác nhận khả năng tương thích của CLI và các bài kiểm thử adapter cục bộ. Xem lượt chạy để biết trạng thái mới nhất của các job. Kiểm tra Redmine thật và discovery, gọi skill, chuyển provider trên client có đăng nhập vẫn cần môi trường tương ứng.
+Cả sáu job đã hoàn tất và đạt. Ma trận xác nhận khả năng tương thích của CLI và các bài kiểm thử adapter cục bộ.
+
+### Kiểm thử nhập ticket Redmine qua HTTPS
+
+Chạy CLI với máy chủ HTTPS cục bộ mô phỏng Redmine và chứng chỉ chỉ được tin cậy trong tiến trình kiểm thử. CLI giữ prefix `/work`, gửi header API key thử nghiệm và tạo cùng nội dung ticket qua HTTPS và JSON export, gồm journal, custom field và tên attachment. Khi fixture trả 401, 403 hoặc 302, CLI trả lỗi có mã HTTP, không tạo task và không theo redirect.
+
+Kiểm thử này dùng dữ liệu mẫu. Redmine thật và discovery, gọi skill, chuyển provider trên client đã đăng nhập vẫn cần môi trường tương ứng.
 
 ## Benchmark model
 
