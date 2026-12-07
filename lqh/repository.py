@@ -56,10 +56,10 @@ def snapshot(root, base):
             index.unlink()
         # Seed a fresh stat cache so a copied index cannot hide a same-size edit.
         git(root, "read-tree", staged_tree, env=env)
-        # This invocation enables Git pathspec magic for the workspace exclusion.
+        # A glob keeps Git from treating the ignored root directory as an explicit path.
         result = subprocess.run(
             ["git", "--no-optional-locks", "-c", "core.splitIndex=false", "add",
-             "-A", "--", ".", ":(top,exclude).lqh"],
+             "-A", "--", ".", ":(top,exclude,glob).[l]qh/**"],
             cwd=root, env=env, capture_output=True, check=False,
         )
         if result.returncode:
