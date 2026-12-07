@@ -1,0 +1,210 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from lqh import redmine
+from lqh.repository import LqhError
+
+SOURCE = Path(__file__).resolve().parents[1]
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.name", "LQH tests")
+        self.git("config", "user.email", "lqh@example.invalid")
+        self.source(1)
+        self.git("add", "service.py")
+        self.git("commit", "-qm", "base")
+        self.ticket = self.root / "ticket.md"
+        self.ticket.write_text("Return two from total().", encoding="utf-8")
+        self.argv = [sys.executable, "-c", "from service import total; assert total() == 2"]
+        self.contract = {
+            "goal": "Return two", "checks": {"test": self.argv},
+            "criteria": [{"id": "AC1", "source": "Ticket", "behavior": "total returns 2", "checks": ["test"]}],
+        }
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo)
+
+    def cli(self, *args, expect=0):
+        process = subprocess.run(
+            [sys.executable, "-m", "lqh", *map(str, args)], cwd=self.repo,
+            env={**os.environ, "PYTHONPATH": str(SOURCE), "PYTHONDONTWRITEBYTECODE": "1"},
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(process.returncode, expect, process.stderr + process.stdout)
+        return json.loads(process.stdout) if process.stdout else process.stderr
+
+    def source(self, value):
+        (self.repo / "service.py").write_text(f"def total():\n    return {value}\n", encoding="utf-8")
+
+    def data(self, content, name="input.json"):
+        dest = self.root / name
+        dest.write_text(json.dumps(content), encoding="utf-8")
+        return dest
+
+    def start(self, tier="fast"):
+        self.cli("run", "R1", "--ticket", self.ticket, "--author", "author-1", "--tier", tier)
+        self.cli("contract", "R1", self.data(self.contract))
+
+    def review(self, findings=None, *, reviewer="reviewer-1", status="covered"):
+        ctx = self.cli("context", "R1")
+        return {
+            "reviewer": reviewer, "fingerprint": ctx["target"]["fingerprint"],
+            "scope": "service.py and total caller",
+            "coverage": {"AC1": {"status": status, "evidence": "Traced total return at line 2"}},
+            "findings": findings or [],
+        }
+
+    def finding(self, line=2):
+        return {
+            "id": "F1", "severity": "blocker", "path": "service.py", "line": line,
+            "trigger": "Call total()", "impact": "Returns the wrong total",
+            "evidence": "The changed expression evaluates to three instead of two",
+        }
+
+    def run_check(self, expect=0):
+        return self.cli("check", "R1", "test", "--timeout", 10, "--", *self.argv, expect=expect)
+
+    def test_block_fix_review_and_reopen_after_untracked_change(self):
+        self.start()
+        self.cli("checkpoint", "R1", "design", self.ticket)
+        self.assertEqual(self.cli("resume", "R1")["phase"], "implement")
+        self.source(3)
+        self.assertEqual(self.run_check(expect=1)["exit_code"], 1)
+        stale = self.review([self.finding()])
+        self.cli("review", "R1", self.data(stale))
+        self.assertEqual(self.cli("gate", "R1", expect=2)["status"], "BLOCKED")
+        self.source(2)
+        self.assertIn("stale", self.cli("review", "R1", self.data(stale), expect=1))
+        self.assertEqual(self.cli("resume", "R1")["reviewer_ids"], [])
+        self.run_check()
+        self.cli("review", "R1", self.data(self.review()))
+        self.assertEqual(self.cli("gate", "R1")["status"], "PASS")
+        self.cli("learn", "R1", self.ticket)
+        self.assertEqual(len(self.cli("show", "R1", "lessons")), 1)
+        (self.repo / "new.py").write_text("new = 1\n", encoding="utf-8")
+        self.assertEqual(self.cli("gate", "R1", expect=2)["status"], "PENDING")
+
+    def test_contract_edit_invalidates_a_same_diff_report(self):
+        self.start()
+        self.source(2)
+        self.run_check()
+        old = self.review()
+        self.cli("review", "R1", self.data(old))
+        self.contract["criteria"][0]["behavior"] = "Return integer two"
+        self.cli("contract", "R1", self.data(self.contract))
+        self.assertEqual(self.cli("gate", "R1", expect=2)["checks"], {})
+        self.assertIn("stale", self.cli("review", "R1", self.data(old), expect=1))
+
+    def test_deep_requires_distinct_complete_reviewers_and_valid_anchors(self):
+        self.start(tier="deep")
+        self.source(2)
+        self.run_check()
+        self.assertIn("distinct", self.cli("review", "R1", self.data(self.review(reviewer="Author-1")), expect=1))
+        self.assertIn("changed line", self.cli("review", "R1", self.data(self.review([self.finding(1)])), expect=1))
+        self.cli("review", "R1", self.data(self.review(status="gap")))
+        self.cli("review", "R1", self.data(self.review(reviewer="reviewer-2")))
+        self.assertEqual(self.cli("gate", "R1", expect=2)["status"], "PENDING")
+        self.cli("review", "R1", self.data(self.review(reviewer="reviewer-3")))
+        self.assertEqual(self.cli("gate", "R1")["status"], "PASS")
+
+    def test_false_positive_dismissal_keeps_original(self):
+        self.start()
+        self.source(2)
+        self.run_check()
+        self.cli("review", "R1", self.data(self.review([self.finding()])))
+        self.cli("dismiss", "R1", "--reviewer", "reviewer-1", "--finding", "F1",
+                 "--decision-by", "Team lead", "--reason", "The value is two in the pinned tree")
+        self.assertTrue(self.cli("gate", "R1")["dismissals"])
+        self.assertIn("wrong total", json.dumps(self.cli("show", "R1", "evidence")))
+
+    def test_check_that_changes_candidate_is_rejected(self):
+        self.argv = [sys.executable, "-c", "open('service.py','a').write(chr(10))"]
+        self.contract["checks"]["test"] = self.argv
+        self.start()
+        self.source(2)
+        self.assertIn("changed during", self.run_check(expect=1))
+        self.assertEqual(self.cli("resume", "R1")["checks"], {})
+
+    def test_staged_unstaged_untracked_and_patch_budget(self):
+        self.start()
+        self.source(2)
+        self.git("add", "service.py")
+        before = self.git("diff", "--cached")
+        self.source(20)
+        (self.repo / "space name.py").write_text("more = 1\n", encoding="utf-8")
+        ctx = self.cli("context", "R1", "--patch", "--path", "service.py")
+        self.assertIn("+    return 20", ctx["patch"])
+        self.assertEqual(self.git("diff", "--cached"), before)
+        limited = self.cli("context", "R1", "--patch", "--max-bytes", 3)
+        self.assertIsNone(limited["patch"])
+        self.assertEqual(limited["file_count"], 2)
+
+    def test_same_size_edit_with_preserved_mtime_is_captured(self):
+        self.start()
+        file = self.repo / "service.py"
+        original = file.stat()
+        self.source(2)
+        os.utime(file, ns=(original.st_atime_ns, original.st_mtime_ns))
+        for _ in range(3):
+            ctx = self.cli("context", "R1", "--patch")
+            self.assertIn("+    return 2", ctx["patch"])
+
+    def test_check_argv_and_usage_deduplication(self):
+        self.start()
+        self.source(2)
+        self.assertIn("exact contract", self.cli("check", "R1", "test", "--", "git", expect=1))
+        for _ in range(2):
+            usage = self.cli("usage", "R1", "session-1", "--provider", "codex", "--tokens", 8000)
+        self.assertEqual(usage["reported_tokens"], 8000)
+        self.assertTrue(self.cli("resume", "R1")["budget_target_reached"])
+
+    def test_installer_idempotent_and_preserves_conflicting_file(self):
+        first = self.cli("install")
+        self.assertEqual(len(first["installed"]), 18)
+        self.assertEqual(first, self.cli("install"))
+        entry = self.repo / ".claude/skills/lqh-review/SKILL.md"
+        entry.write_text("keep this", encoding="utf-8")
+        self.assertIn("different content", self.cli("install", expect=1))
+        self.assertEqual(entry.read_text(encoding="utf-8"), "keep this")
+
+    def test_redmine_offline_input(self):
+        issue = {"issue": {"id": 42, "subject": "Queue bug", "description": "D",
+                           "journals": [{"id": 77, "notes": "Expected behavior"}],
+                           "attachments": [{"filename": "screen.png", "content_url": "https://example.invalid"}]}}
+        self.cli("run", "R42", "--redmine", 42, "--issue-json", self.data(issue), "--author", "A")
+        ticket = self.cli("show", "R42", "ticket")
+        self.assertEqual(ticket["notes"][0]["id"], 77)
+        self.assertEqual(ticket["attachment_names"], ["screen.png"])
+        self.assertNotIn("content_url", str(ticket))
+
+
+class RedmineTests(unittest.TestCase):
+    @patch.dict(os.environ, {"LQH_REDMINE_URL": "https://redmine.example.invalid/work", "LQH_REDMINE_API_KEY": "fake"})
+    @patch("lqh.redmine.build_opener")
+    def test_api_get_header_and_journals(self, opener):
+        call = opener.return_value.open
+        call.return_value.__enter__.return_value.read.return_value = b'{"issue":{"id":42,"subject":"Bug"}}'
+        self.assertEqual(redmine.fetch(42)["title"], "Bug")
+        request = call.call_args.args[0]
+        self.assertEqual(request.get_method(), "GET")
+        self.assertEqual(request.get_header("X-redmine-api-key"), "fake")
+        self.assertIn("/work/issues/42.json?include=journals,attachments", request.full_url)
+        self.assertIsNone(redmine.NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.invalid"))
+
+    @patch.dict(os.environ, {"LQH_REDMINE_URL": "http://redmine.example.invalid", "LQH_REDMINE_API_KEY": "fake"})
+    def test_api_rejects_insecure_base(self):
+        with self.assertRaises(LqhError):
+            redmine.fetch(42)

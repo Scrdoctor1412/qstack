@@ -1,0 +1,1 @@
+"""Lean Quality Harness."""

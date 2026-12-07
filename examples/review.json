@@ -1,0 +1,10 @@
+{
+  "reviewer": "fresh-review-session",
+  "fingerprint": "copy target.fingerprint from lqh context",
+  "scope": "Queue entry point and queue regression tests",
+  "coverage": {
+    "AC1": {"status": "covered", "evidence": "Checked the repeated-call path and test_same_document_once"},
+    "AC2": {"status": "covered", "evidence": "Checked the different-document path and test_distinct_documents"}
+  },
+  "findings": []
+}

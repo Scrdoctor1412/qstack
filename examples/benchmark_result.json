@@ -1,0 +1,13 @@
+{
+  "fixture": "Interleaved duplicate export; scripted review evidence",
+  "faulty_check_exit": 1,
+  "faulty_gate": "BLOCKED",
+  "stale_review_rejected": true,
+  "fixed_check_exit": 0,
+  "fixed_gate": "PASS",
+  "tracked_baseline_bytes": 58224,
+  "selected_patch_bytes": 330,
+  "median_context_cli_ms": 102.2,
+  "context_samples": 7,
+  "model_calls": 0
+}

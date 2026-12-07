@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lean-quality-harness"
+version = "0.1.0"
+description = "A local, provider-neutral workflow for evidence-based code review"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+lqh = "lqh.cli:main"
+
+[tool.setuptools.package-data]
+lqh = ["playbook/*.md"]
+
+[tool.setuptools]
+packages = ["lqh"]

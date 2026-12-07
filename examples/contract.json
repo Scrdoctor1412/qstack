@@ -1,0 +1,9 @@
+{
+  "goal": "Keep one queued export per document",
+  "risk": "normal",
+  "criteria": [
+    {"id": "AC1", "behavior": "Submitting the same document twice keeps one pending job", "source": "Ticket paragraph 2, first sentence", "checks": ["queue-tests"]},
+    {"id": "AC2", "behavior": "Submitting different documents keeps both jobs", "source": "Ticket paragraph 2, second sentence", "checks": ["queue-tests"]}
+  ],
+  "checks": {"queue-tests": ["python", "-m", "unittest", "discover", "-v"]}
+}
