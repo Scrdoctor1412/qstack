@@ -112,6 +112,18 @@ Tree của candidate cuối là `151d275a9832a6c908b0ae01876acce33c52ff0b`. Fing
 
 Hai pilot xác nhận luồng cục bộ. Mốc 0.2 còn kiểm tra Redmine thật, Windows và macOS, discovery và gọi skill trên các client đã đăng nhập, cùng lượt chuyển provider khi đang làm một ticket.
 
+### Kiểm thử CLI trên GitHub Actions
+
+[PR #2](https://github.com/Scrdoctor1412/qstack/pull/2) bổ sung ma trận ba hệ điều hành và hai phiên bản Python. Mỗi job build wheel, cài từ wheel, kiểm tra tài nguyên trong gói, chạy test workflow và benchmark offline. Trạng thái dưới đây được ghi từ [lượt chạy đầu tiên](https://github.com/Scrdoctor1412/qstack/actions/runs/47865016832).
+
+| Hệ điều hành | Python 3.10 | Python 3.12 |
+| --- | --- | --- |
+| Linux | Đạt | Đạt |
+| Windows | Đạt | Đạt |
+| macOS | Chờ runner | Chờ runner |
+
+Ma trận xác nhận khả năng tương thích của CLI và các bài kiểm thử adapter cục bộ. Xem lượt chạy để biết trạng thái mới nhất của các job. Kiểm tra Redmine thật và discovery, gọi skill, chuyển provider trên client có đăng nhập vẫn cần môi trường tương ứng.
+
 ## Benchmark model
 
 Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi logic, regression hành vi cũ, async/lifecycle, migration và thay đổi vượt scope. Hai kỹ sư tạo nhãn độc lập, xử lý bất đồng và khóa nhãn trước khi chạy. Reviewer AI nhận ticket và candidate, dùng phiên mới mỗi lượt. So sánh ở cùng model và cùng phiên bản repo giữa luồng đọc diff đầy đủ và LQH. Ghép finding theo vị trí, trigger và tác động. Nếu client thiếu số usage thì để trống.
