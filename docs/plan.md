@@ -128,7 +128,7 @@ Cả sáu job đã hoàn tất và đạt. Ma trận xác nhận khả năng tư
 
 Chạy CLI với máy chủ HTTPS cục bộ mô phỏng Redmine và chứng chỉ chỉ được tin cậy trong tiến trình kiểm thử. CLI giữ prefix `/work`, gửi header API key thử nghiệm và tạo cùng nội dung ticket qua HTTPS và JSON export, gồm journal, custom field và tên attachment. Khi fixture trả 401, 403 hoặc 302, CLI trả lỗi có mã HTTP, không tạo task và không theo redirect.
 
-Kiểm thử này dùng dữ liệu mẫu. Redmine thật và discovery, gọi skill, chuyển provider trên client đã đăng nhập vẫn cần môi trường tương ứng.
+Kiểm thử này dùng dữ liệu mẫu. Hoãn xác nhận với Redmine thật cho đến khi có máy chủ và quyền đọc ticket thử nghiệm. Các bước chuyển client dùng ticket Markdown hoặc JSON export trong thời gian chờ.
 
 ## Benchmark model
 
