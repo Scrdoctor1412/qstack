@@ -85,6 +85,22 @@ Các số phiên bản bên dưới là mốc dự kiến. Mỗi mốc có đi�
 3. Chạy pilot từ intake tới gate. Ghi lỗi nào chặn việc dùng hằng ngày, thời gian thao tác của người dùng và số lần mở thêm file khi review.
 4. Dùng kết quả pilot để ưu tiên các chỉnh sửa 0.2 và chọn case cho bộ benchmark 0.3.
 
+### Kết quả smoke test 0.2 trên Linux
+
+Môi trường kiểm thử dùng Python 3.12.16 và Git 2.56.1. Wheel 0.1.0 được build, cài offline vào môi trường Python mới và gọi qua entry point `lqh`.
+
+| Agent | Cài adapter từ wheel | Import Markdown và Redmine JSON | Checkpoint và resume qua CLI | Discovery, gọi skill và review từ client |
+| --- | --- | --- | --- | --- |
+| Claude Code | Đạt, chạy lại giữ nguyên nội dung | Đạt | Đạt | Chờ chạy trên client thật |
+| Codex | Đạt, chạy lại giữ nguyên nội dung | Đạt | Đạt | Chờ chạy trên client thật |
+| Antigravity | Đạt, chạy lại giữ nguyên nội dung | Đạt | Đạt | Chờ chạy trên client thật |
+
+Chạy `python -m unittest discover -s tests -v` cho kết quả 12/12. Chạy `python examples/benchmark.py` để tái lập case export trùng. Test thất bại và finding chặn đưa gate về `BLOCKED`. Sau khi sửa, review cũ bị từ chối và gate chỉ `PASS` sau check và review mới. Review trong benchmark là fixture.
+
+Cài adapter trong worktree trước khi chốt baseline. Nếu Git báo có file mới trong `.agents/skills` hoặc `.claude/skills`, đưa các file adapter đó vào commit thiết lập riêng trước khi bắt đầu ticket. Qua smoke test, nếu để adapter chưa được Git theo dõi, `resume` có thể chuyển sang `review-and-verify` dù phần nghiệp vụ chưa thay đổi. Sau khi chốt baseline bằng commit thiết lập, `resume` hiện đúng bước `implement` sau checkpoint thiết kế.
+
+Còn cần chạy end-to-end trên các client đã đăng nhập, kiểm tra Windows và macOS, lấy số đo token và chạy hai ticket pilot với Redmine thật. Chỉ ghi thời gian và token của các lượt thực sự đo được.
+
 ## Benchmark model
 
 Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi logic, regression hành vi cũ, async/lifecycle, migration và thay đổi vượt scope. Hai kỹ sư tạo nhãn độc lập, xử lý bất đồng và khóa nhãn trước khi chạy. Reviewer AI nhận ticket và candidate, dùng phiên mới mỗi lượt. So sánh ở cùng model và cùng phiên bản repo giữa luồng đọc diff đầy đủ và LQH. Ghép finding theo vị trí, trigger và tác động. Nếu client thiếu số usage thì để trống.
