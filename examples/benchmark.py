@@ -109,19 +109,30 @@ def benchmark(root):
     report_file.write_text(json.dumps(review()), encoding="utf-8")
     lqh("review", "R1", str(report_file))
     good_gate = lqh("gate", "R1")
+
+    tracked_baseline_bytes = sum((root / os.fsdecode(name)).stat().st_size
+                                 for name in git("ls-files", "-z").split(b"\0") if name)
+    # Add a second changed path after measuring the gate. Both context sizes below
+    # use the resulting candidate and the same patch formatting.
+    extra = unrelated / "sample00.txt"
+    with extra.open("a", encoding="utf-8") as stream:
+        stream.write("New content outside the selected path.\n" * 8)
+    full_context = lqh("context", "R1", "--patch")
     samples_ms = []
     for _ in range(7):
         started = time.perf_counter()
         context = lqh("context", "R1", "--patch", "--path", "export_queue.py")
         samples_ms.append((time.perf_counter() - started) * 1000)
     assert bad_gate["status"] == "BLOCKED" and good_gate["status"] == "PASS" and "stale" in stale
+    assert full_context["target"]["fingerprint"] == context["target"]["fingerprint"]
+    assert full_context["patch_bytes"] > context["patch_bytes"] > 0
     return {
         "fixture": "Interleaved duplicate export; scripted review evidence",
         "faulty_check_exit": fail["exit_code"], "faulty_gate": bad_gate["status"],
         "stale_review_rejected": "stale" in stale,
         "fixed_check_exit": passed["exit_code"], "fixed_gate": good_gate["status"],
-        "tracked_baseline_bytes": sum((root / os.fsdecode(name)).stat().st_size
-                                     for name in git("ls-files", "-z").split(b"\0") if name),
+        "tracked_baseline_bytes": tracked_baseline_bytes,
+        "full_candidate_patch_bytes": full_context["patch_bytes"],
         "selected_patch_bytes": context["patch_bytes"],
         "median_context_cli_ms": round(statistics.median(samples_ms), 1),
         "context_samples": len(samples_ms), "model_calls": 0,
