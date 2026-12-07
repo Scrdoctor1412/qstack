@@ -2,6 +2,12 @@
 
 Mục tiêu là phát hiện regressions có ảnh hưởng trước khi gửi code cho reviewer, với chi phí đủ thấp để chạy trên gói AI đang có. Đầu vào là một ticket Redmine. Đầu ra gồm tiêu chí chấp nhận, candidate diff rõ ràng, kết quả check có mã thoát, findings có vị trí và trạng thái gate.
 
+## Phạm vi và tình trạng hiện tại
+
+QStack hỗ trợ một lập trình viên hoặc một nhóm nhỏ thực hiện ticket bằng Claude Code, Codex hoặc Antigravity. Một người có thể chuyển agent giữa các bước và tiếp tục từ trạng thái đã lưu. Workflow phải chạy được từ ticket Markdown hoặc JSON export để dùng khi Redmine nội bộ chỉ truy cập được từ máy của nhóm.
+
+Bản 0.1.0 đã có CLI `lqh`, intake Redmine và file, checkpoint SQLite, snapshot Git, installer cho ba agent, review theo tiêu chí và gate cục bộ. Bộ 12 test và benchmark fixture đã chạy qua trong môi trường phát triển. Các mốc dưới đây theo dõi riêng pilot với ticket thật, tích hợp client đã đăng nhập, số đo token từ model, điều phối CLI và xác thực trên CI.
+
 ## Luồng xử lý một ticket
 
 ```mermaid
@@ -51,6 +57,33 @@ Với Flutter, nếu ticket liên quan scroll khi mở session, contract nên n�
 | M08 Budget | Tự nâng tier, có mục tiêu token và ghi usage theo event | Khi thêm điều phối headless, triển khai từng CLI và test login, usage, timeout và Stop |
 | M09 Learn | Bài học theo task sau PASS | Đưa bài học đã kiểm chứng vào test hoặc convention qua review |
 | M10 Benchmark | Kịch bản tái lập cơ chế gate và đo patch bytes | Benchmark trên nhiều diff và chạy pilot trước khi áp dụng bắt buộc |
+
+## Roadmap triển khai
+
+Các số phiên bản bên dưới là mốc dự kiến. Mỗi mốc có điều kiện hoàn tất để quyết định khi nào chuyển sang mốc sau.
+
+| Mốc | Phạm vi | Điều kiện hoàn tất |
+| --- | --- | --- |
+| 0.2 · Chạy pilot | Ưu tiên M00–M07. Kiểm tra wheel, Windows, macOS và Linux. Chạy discovery, gọi skill, review và resume trên cả ba agent. Kiểm tra Redmine thật và đường import offline | Hai ticket được phép dùng đi hết luồng. Một ticket thay đổi nhỏ và một ticket có rủi ro cao. Lưu fingerprint, check, coverage và các điểm thao tác thủ công. Chuyển agent giữa chừng thành công và tái lập được các lỗi chặn rollout |
+| 0.3 · Đo chất lượng và token | M05–M10. Xây bộ diff có nhãn, chạy baseline cùng model, ghi usage khả dụng, đo chi phí qua các vòng review và xem lại rubric | Công bố số đo thô và số đo tổng hợp, kèm cấu hình model và mẫu thiếu telemetry. Điều tra từng case gate bỏ lọt blocker. Dùng baseline và kết quả pilot để chốt ngưỡng rollout |
+| 0.4 · Điều phối CLI | Xây một interface runner chung. Tích hợp một provider qua luồng đầy đủ trước, rồi mở rộng sang hai provider còn lại dựa trên những khả năng đã kiểm chứng | Test chạy, dừng, timeout, lỗi đăng nhập, retry và resume sau gián đoạn. Retry giữ cùng task và tránh ghi trùng evidence. Provider thiếu telemetry hoặc chế độ headless vẫn có đường chạy tương tác |
+| 0.5 · Gate trên CI | Ràng buộc kết quả vào commit, contract và định danh CI. Thử chạy báo cáo song song với quy trình review đang dùng. Sau đó thí điểm gate bắt buộc trên repo đã chọn | CI chặn evidence thuộc commit cũ, yêu cầu review đúng tier và hiển thị nguyên nhân chặn rõ ràng. Xác minh quy trình quay về chế độ báo cáo khi gate lỗi diện rộng |
+| 1.0 · Ổn định phát hành | Chốt schema, tương thích phiên bản, cài đặt, nâng cấp, tài liệu vận hành và danh sách môi trường đã kiểm thử | Cài mới và nâng cấp được bằng gói build đã công bố. Có hướng dẫn phục hồi task và xử lý CI. Kết quả pilot đạt ngưỡng rollout đã chốt ở mốc 0.3 |
+
+### Biên tích hợp và xử lý gián đoạn
+
+- Core tiếp tục giữ contract, snapshot, evidence và lô-gic gate. Runner của từng provider chỉ đảm nhận chạy phiên, ghi nhận trạng thái và chuyển đổi output về schema chung. Cùng một bộ fixture kiểm tra hợp đồng của cả ba runner.
+- Khi dự án đổi code hoặc acceptance criteria, check và review phải khớp fingerprint mới trước khi gate có thể PASS. Khi provider dừng giữa chừng, giữ checkpoint và lý do dừng để người dùng biết bước nào cần chạy lại.
+- Nếu Redmine API lỗi hoặc runner cần đăng nhập, hiện lỗi cụ thể và giữ đường nhập file hoặc review tương tác. Tài liệu hóa cách chạy trên máy có quyền truy cập Redmine và cách lưu bằng chứng khi chuyển môi trường.
+- Ticket, credential và log nội bộ được giữ trong môi trường dự án. Fixture đưa lên repo public dùng dữ liệu mẫu hoặc dữ liệu đã được phép công bố. Đầu ra CI chỉ hiển thị phần evidence cần để chẩn đoán.
+- Trước khi đổi cấu trúc state, thêm kiểm tra đọc dữ liệu từ 0.1.0 và kiểm tra phục hồi khi quá trình nâng cấp bị gián đoạn.
+
+### Ticket tiếp theo
+
+1. Lập ma trận smoke test gồm cài CLI, cài adapter, chạy ticket mẫu, resume và review. Ghi phiên bản hệ điều hành, phiên bản agent, kết quả từng thao tác và khả năng ghi token.
+2. Chọn một ticket sửa lỗi nhỏ và một ticket rủi ro cao đã được phép dùng. Ưu tiên case Flutter có async hoặc lifecycle cho ticket thứ hai. Thử đường Redmine thật song song với một bản export tương đương.
+3. Chạy pilot từ intake tới gate. Ghi lỗi nào chặn việc dùng hằng ngày, thời gian thao tác của người dùng và số lần mở thêm file khi review.
+4. Dùng kết quả pilot để ưu tiên các chỉnh sửa 0.2 và chọn case cho bộ benchmark 0.3.
 
 ## Benchmark model
 
