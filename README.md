@@ -1,6 +1,6 @@
-# QStack 0.1.0
+# QStack
 
-QStack chạy luồng **ticket → tiêu chí chấp nhận → code → review độc lập → gate**. Git và SQLite giữ checkpoint, diff và evidence. Bạn dùng Claude Code, Codex hoặc Antigravity trong phiên tương tác đang có. Bản 0.1.0 giữ tên lệnh `lqh` và tên gói Python `lean-quality-harness`.
+QStack chạy luồng **ticket → tiêu chí chấp nhận → code → review độc lập → gate**. Git và SQLite giữ checkpoint, diff và evidence. Bạn dùng Claude Code, Codex hoặc Antigravity. Tên lệnh là `lqh` và tên gói Python là `lean-quality-harness`.
 
 ## Cài đặt
 
@@ -47,12 +47,30 @@ LQH nâng Fast lên Standard nếu diff vượt 3 file hoặc 120 dòng thêm/x�
 
 Ghi số đo khả dụng bằng `lqh usage R1234 reviewer-session-turn-1 --provider codex --tokens 4200`. CLI báo khi tổng đã ghi chạm mục tiêu. Giới hạn byte áp dụng cho patch. Tổng token tùy client, prompt, lượt đọc và cache.
 
+## Review qua CLI của agent
+
+Các lệnh trong phần này nằm trong mã nguồn triển khai mốc 0.4. Cài từ mã nguồn có runner để dùng chúng.
+
+Chạy check và ghi contract trước khi review. Dùng một ID lần chạy và ID reviewer khác với ID author.
+
+```sh
+lqh run-agent R1234 review-1 --provider codex --reviewer reviewer-1 --timeout 120 --retries 2
+lqh agent-status R1234 review-1
+lqh gate R1234
+```
+
+Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi patch vượt giới hạn, chọn file bằng `--path`. Nếu phần code cần review nằm ngoài context đã chọn, dùng review tương tác để xử lý coverage gap.
+
+Từ terminal khác, chạy `lqh stop-agent R1234 review-1` để yêu cầu dừng. Chạy lại lệnh ban đầu với `--resume` để mở phiên mới từ cùng candidate và giữ lịch sử các lần thử. Khi fingerprint hay cài đặt provider đổi, đặt ID lần chạy mới. Lần chạy đã thành công trả lại kết quả đã lưu. Retry tự động dành cho lỗi thoáng qua được nhận diện, còn lỗi đăng nhập được báo qua trạng thái `login-required`.
+
+Các lượt chạy có telemetry lưu số liệu provider trả về trong `agent-status`. Khi dữ liệu chưa có tổng token, báo cáo giữ các trường gốc đã nhận. Kiểm thử end-to-end trên các CLI đã đăng nhập đang chờ môi trường phù hợp. Trên Windows dùng executable gốc của provider. Stop trên Windows hiện dừng tiến trình CLI trực tiếp và còn cần kiểm chứng việc dọn tiến trình phụ trên client thật.
+
 ## Phạm vi kiểm chứng
 
 - Gate kiểm tra mã thoát lệnh, độ mới của evidence, anchor dòng thực sự đổi và số review đủ coverage. Reviewer chịu trách nhiệm xác thực lập luận và báo gap. ID reviewer và quyết định dismiss là khai báo của các phiên/người dùng, chưa ràng buộc bằng danh tính của provider.
 - Check chạy trực tiếp theo argv của contract với quyền và môi trường repo. Dùng argv đã duyệt và tránh chỉnh file trong lúc check chạy. `--timeout SECONDS` giới hạn process trực tiếp. Snapshot dùng index tạm và tạo Git objects cục bộ. Git ignore, clean filter và cấu hình sparse có thể ảnh hưởng phạm vi snapshot.
 - Redmine intake đọc mô tả, journals, custom fields và tên attachment tại lúc bắt đầu. Mở tệp đính kèm riêng khi AC phụ thuộc vào nội dung của nó. Live Redmine và smoke test đăng nhập trên từng client cần môi trường của bạn.
-- Tích hợp 0.1 yêu cầu mở phiên review mới và gửi task ID. Telemetry và điều phối headless nằm trong kế hoạch tiếp theo.
+- Review tương tác tiếp tục dùng phiên mới và task ID. Runner hỗ trợ review headless. Việc thực hiện thay đổi code vẫn theo luồng tương tác.
 
 ## Tái lập
 
@@ -65,9 +83,35 @@ python -m unittest discover -s tests -v
 python examples/benchmark.py
 ```
 
+### Benchmark chất lượng review
+
+```sh
+python examples/review_benchmark.py list
+python examples/review_benchmark.py prompt QS14 full
+python examples/review_benchmark.py prompt QS14 selected
+python examples/review_benchmark.py score results.json
+```
+
+Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
+
+```json
+[
+  {
+    "case": "QS14", "variant": "full", "provider": "codex", "model": "model-id",
+    "profile": "same-prompt-settings", "matched_labels": ["F1"],
+    "false_positives": 0, "gate": "BLOCKED", "tokens": null, "seconds": 30
+  }
+]
+```
+
+`false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng các case thiếu cặp và chỉ so sánh chi phí trên những cặp có dữ liệu cho cả hai biến thể.
+
 Tài liệu tích hợp chính thức
 
 - [Codex repository skills](https://developers.openai.com/codex/skills/)
 - [Claude Code project skills](https://code.claude.com/docs/en/skills)
 - [Antigravity workspace skills](https://antigravity.google/docs/skills/)
 - [Redmine REST issues](https://www.redmine.org/projects/redmine/wiki/Rest_Issues)
+- [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/)
+- [Claude Code headless](https://code.claude.com/docs/en/headless)
+- [Antigravity CLI headless](https://antigravity.google/docs/cli/headless/)

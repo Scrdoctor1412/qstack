@@ -138,6 +138,16 @@ Cài ba bộ adapter vào cùng một worktree, commit các file thiết lập r
 
 Bước đầu của mốc 0.3 đo patch toàn bộ và patch chọn theo file trên cùng fingerprint. Fixture tạo một thay đổi ở file thứ hai sau khi hoàn tất phần thử gate. Kết quả mẫu trên Linux là 917 byte cho toàn bộ patch và 330 byte cho patch của file được chọn. Đây là kích thước dữ liệu trước khi đưa vào model. Benchmark này chưa đo token hoặc chất lượng review.
 
+### Triển khai mốc 0.3
+
+`examples/review_corpus.json` có 15 diff tổng hợp gồm bản sạch, lỗi logic, regression, async/lifecycle, migration và thay đổi ngoài scope. Nhãn là seed ban đầu cho pilot. Bước review nhãn bởi hai kỹ sư và lượt chạy so sánh trên model thật để lại sau. Scorer yêu cầu cùng provider, model và profile. Nó tính precision, recall, blocking recall, false green và thống kê chi phí trên các cặp có số đo. Mẫu thiếu telemetry hiển thị riêng. Các số từ bài kiểm thử scorer chỉ mô tả fixture và chưa dùng để đặt ngưỡng rollout.
+
+### Triển khai mốc 0.4
+
+Runner review qua CLI hỗ trợ Codex, Claude Code và Antigravity. Contract và patch được gửi vào phiên riêng. Chỉ ghi nhận báo cáo khi schema và fingerprint còn hợp lệ. Một ID lần chạy giữ lịch sử thử lại. `stop-agent` yêu cầu dừng. `--resume` mở phiên mới cho cùng candidate sau lỗi hoặc gián đoạn. Chạy lại một ID đã thành công trả kết quả cũ. Telemetry giữ trường token provider đã trả về.
+
+Kiểm thử cục bộ dùng tiến trình provider giả để kiểm chứng submit review, retry, timeout, dừng, lỗi đăng nhập, resume, chặn chạy trùng và chặn kết quả cũ. Fixture parser bao phủ output của cả ba provider. Các phiên CLI thật đã đăng nhập, hành vi dọn tiến trình phụ trên Windows, telemetry trực tiếp và luồng chuyển provider vẫn cần môi trường phù hợp. Redmine thật tiếp tục được hoãn.
+
 Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi logic, regression hành vi cũ, async/lifecycle, migration và thay đổi vượt scope. Hai kỹ sư tạo nhãn độc lập, xử lý bất đồng và khóa nhãn trước khi chạy. Reviewer AI nhận ticket và candidate, dùng phiên mới mỗi lượt. So sánh ở cùng model và cùng phiên bản repo giữa luồng đọc diff đầy đủ và LQH. Ghép finding theo vị trí, trigger và tác động. Nếu client thiếu số usage thì để trống.
 
 | Chỉ số | Công thức hoặc cách đo |
@@ -151,4 +161,4 @@ Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi log
 
 So sánh 0.1 theo baseline của nhóm. Ưu tiên không có false green ở case blocking, giữ recall các lỗi có tác động, sau đó giảm median token và thời gian. Fixture đi kèm chứng minh hành vi của CLI. Số byte của một patch mẫu chưa cho biết precision, recall hoặc chi phí chạy model.
 
-Bản 0.1 dùng workflow tương tác và gate cục bộ. Gate kiểm tra snapshot, trạng thái test và hình thức evidence. Chất lượng lập luận và độ độc lập của review dựa vào phiên reviewer. Nghiệm thu trên client có đăng nhập, Redmine thật và điều phối headless thuộc các mốc đã nêu.
+Bản 0.1 dùng workflow tương tác và gate cục bộ. Gate kiểm tra snapshot, trạng thái test và hình thức evidence. Chất lượng lập luận và độ độc lập của review dựa vào phiên reviewer. Phạm vi kiểm thử headless, client có đăng nhập và Redmine thật được ghi trong các mốc bên trên.
