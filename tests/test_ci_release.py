@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -129,7 +130,7 @@ class CIGateAndRecoveryTests(unittest.TestCase):
     def test_legacy_snapshot_backup_and_version_upgrade(self):
         self.record_pass()
         live = self.repo / ".lqh/tasks.sqlite3"
-        with sqlite3.connect(live) as db:
+        with closing(sqlite3.connect(live)) as db, db:
             db.execute("PRAGMA user_version=0")
         before = self.cli("resume", "T")
         backup = self.directory / "legacy.sqlite3"
@@ -138,28 +139,28 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         self.assertIn("already exists", self.cli("backup", backup, expect=1))
         self.cli("init")
         self.assertEqual(self.cli("resume", "T"), before)
-        with sqlite3.connect(live) as db:
+        with closing(sqlite3.connect(live)) as db, db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
         self.assertEqual(backup.read_bytes(), original_bytes)
-        with sqlite3.connect(backup) as db:
+        with closing(sqlite3.connect(backup)) as db, db:
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
             self.assertEqual(db.execute("SELECT id FROM tasks").fetchone()[0], "T")
 
     def test_future_schema_is_refused_without_downgrade(self):
         path = self.repo / ".lqh/tasks.sqlite3"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("PRAGMA user_version=99")
         self.assertIn("requires a newer QStack", self.cli("init", expect=1))
         self.assertIn("requires a newer QStack", self.cli("resume", "T", expect=1))
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 99)
 
     def test_unrecognized_legacy_schema_is_not_marked_upgraded(self):
         path = self.repo / ".lqh/tasks.sqlite3"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("PRAGMA user_version=0")
             db.execute("ALTER TABLE tasks RENAME COLUMN body TO unexpected")
         self.assertIn("Unrecognized legacy task database schema", self.cli("init", expect=1))
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT id FROM tasks").fetchone()[0], "T")
