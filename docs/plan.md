@@ -99,7 +99,18 @@ Chạy `python -m unittest discover -s tests -v` cho kết quả 12/12. Chạy `
 
 Cài adapter trong worktree trước khi chốt baseline. Nếu Git báo có file mới trong `.agents/skills` hoặc `.claude/skills`, đưa các file adapter đó vào commit thiết lập riêng trước khi bắt đầu ticket. Qua smoke test, nếu để adapter chưa được Git theo dõi, `resume` có thể chuyển sang `review-and-verify` dù phần nghiệp vụ chưa thay đổi. Sau khi chốt baseline bằng commit thiết lập, `resume` hiện đúng bước `implement` sau checkpoint thiết kế.
 
-Còn cần chạy end-to-end trên các client đã đăng nhập, kiểm tra Windows và macOS, lấy số đo token và chạy hai ticket pilot với Redmine thật. Chỉ ghi thời gian và token của các lượt thực sự đo được.
+### Kết quả hai pilot 0.2
+
+| Ticket | Dữ liệu và phạm vi | Kết quả |
+| --- | --- | --- |
+| QS-PILOT-01 | Lỗi thật trong QStack khi repo bỏ qua `.lqh/` ở gốc | Gate `PASS` sau 13 test và một phiên review riêng. Bản sửa nằm ở [PR #1](https://github.com/Scrdoctor1412/qstack/pull/1) |
+| QS-PILOT-02 | Fixture Python asyncio mô phỏng chuyển phiên, đóng và mở lại với phản hồi bất đồng bộ. Contract gắn rủi ro cao nên QStack tự nâng lên `deep` | Gate chặn bản sửa thử, từ chối review cũ, chờ khi chỉ có một review, rồi `PASS` sau ba test và hai phiên review độc lập |
+
+QS-PILOT-02 dùng ticket Markdown và phiên bản QStack từ nhánh sửa lỗi của pilot đầu. Bản sửa thử dùng cờ đóng chung nên phản hồi cũ vẫn có thể ghi đè phiên mới. Candidate cuối dùng số thứ tự yêu cầu để bỏ qua phản hồi cũ. Hai reviewer phát hiện test đóng phiên bắt đầu với danh sách trống. Test cuối nạp tin nhắn trước khi đóng, kiểm tra danh sách rỗng ngay sau khi đóng, rồi kiểm tra mở lại và phản hồi cũ. Thử bỏ thao tác xóa tin nhắn trong bộ nhớ cho đúng một test thất bại. Hai reviewer kiểm tra lại candidate sau khi test được cập nhật.
+
+Tree của candidate cuối là `151d275a9832a6c908b0ae01876acce33c52ff0b`. Fingerprint là `0df2d32a6ea65e89e865aa194eac15c265df77f020b060d914ebb0c4daf2f4dc`. Check `sessions` trả mã 0. Cả hai report đạt AC1 và AC2. Chưa có số đo token cho lượt này.
+
+Hai pilot xác nhận luồng cục bộ. Mốc 0.2 còn kiểm tra Redmine thật, Windows và macOS, discovery và gọi skill trên các client đã đăng nhập, cùng lượt chuyển provider khi đang làm một ticket.
 
 ## Benchmark model
 
