@@ -15,7 +15,6 @@ from . import ci, state
 from .repository import LqhError
 
 MAX_OUTPUT = 2_000_000
-MAX_PROMPT = 16_000
 EXECUTABLES = {"codex": "codex", "claude": "claude", "antigravity": "agy"}
 TOKEN_FIELDS = (
     "input_tokens", "output_tokens", "cached_input_tokens", "cache_read_tokens",
@@ -77,6 +76,12 @@ def parse_output(provider, output):
         report = message
     if not isinstance(report, dict):
         raise ValueError("Review must be a JSON object")
+    report.pop("_provider_model", None)
+    reported_model = envelope.get("model")
+    if provider == "codex" and not reported_model:
+        reported_model = next((event["model"] for event in events if isinstance(event.get("model"), str)), None)
+    if isinstance(reported_model, str) and reported_model.strip():
+        report["_provider_model"] = reported_model.strip()
     raw_usage = envelope.get("usage")
     usage = {key: raw_usage[key] for key in TOKEN_FIELDS if isinstance(raw_usage, dict)
              and type(raw_usage.get(key)) is int and raw_usage[key] >= 0}
@@ -196,8 +201,6 @@ def start(root, args, capture, save_review):
         with state.database(root, write=True) as db:
             task = state.load(db, task_id)
             fingerprint, prompt = capture(root, task, args)
-            if len(prompt.encode("utf-8")) > MAX_PROMPT:
-                raise LqhError("Agent prompt exceeds 16,000 UTF-8 bytes. Select fewer paths")
             settings = {"provider": args.provider, "model": args.model, "reviewer": args.reviewer,
                         "executable": executable, "fingerprint": fingerprint,
                         "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest()}

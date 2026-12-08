@@ -9,7 +9,7 @@ import re
 from . import state
 from .repository import LqhError, git
 
-VERSION = 1
+VERSION = 2
 OBJECT_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
@@ -49,6 +49,7 @@ def export(root, task, target, args):
         "commit": target["head"], "base": target["base"], "tree": target["tree"],
         "fingerprint": target["fingerprint"], "contract_hash": target["contract_hash"],
         "tier": status["tier"], "status": status["status"], "missing": status["missing"],
+        "knowledge_hash": target["knowledge_hash"],
     }
     key = signing_key()
     envelope = {"evidence": evidence, "signature": signature(evidence, key) if key else None}
@@ -62,7 +63,7 @@ def validated_evidence(raw):
     if not isinstance(raw, dict) or not isinstance(raw.get("evidence"), dict):
         raise LqhError("Invalid CI evidence envelope")
     evidence = raw["evidence"]
-    if type(evidence.get("schema")) is not int or evidence["schema"] != VERSION:
+    if type(evidence.get("schema")) is not int or evidence["schema"] not in (1, VERSION):
         raise LqhError("Unsupported CI evidence schema")
     for field in ("commit", "base", "tree", "fingerprint", "contract_hash"):
         pattern = OBJECT_ID if field in ("commit", "base", "tree") else DIGEST
@@ -77,6 +78,10 @@ def validated_evidence(raw):
             or not all(isinstance(reason, str) for reason in evidence["missing"])
             or (evidence["status"] == "PASS" and evidence["missing"])):
         raise LqhError("Invalid CI gate status")
+    if evidence["schema"] == VERSION:
+        knowledge = evidence.get("knowledge_hash")
+        if knowledge is not None and (not isinstance(knowledge, str) or not DIGEST.fullmatch(knowledge)):
+            raise LqhError("Invalid project knowledge digest")
     return evidence
 
 
@@ -122,6 +127,8 @@ def gate(args):
         problems.append("Contract hash does not match")
     if not signature_valid:
         problems.append("Trusted signature is missing or invalid")
+    if evidence["schema"] != VERSION:
+        problems.append("Evidence predates the current gate policy")
     if evidence["status"] != "PASS":
         problems.append("Recorded gate is " + evidence["status"])
     accepted = not problems

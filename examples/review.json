@@ -3,8 +3,36 @@
   "fingerprint": "copy target.fingerprint from lqh context",
   "scope": "Queue entry point and queue regression tests",
   "coverage": {
-    "AC1": {"status": "covered", "evidence": "Checked the repeated-call path and test_same_document_once"},
-    "AC2": {"status": "covered", "evidence": "Checked the different-document path and test_distinct_documents"}
+    "AC1": {
+      "status": "covered",
+      "evidence": "Checked the repeated-call path and test_same_document_once",
+      "evidence_level": 4,
+      "check": "queue-tests"
+    },
+    "AC2": {
+      "status": "covered",
+      "evidence": "Checked the different-document path and test_distinct_documents",
+      "evidence_level": 4,
+      "check": "queue-tests"
+    }
   },
-  "findings": []
+  "findings": [],
+  "schema": 2,
+  "provider": "codex",
+  "model": "example-model",
+  "lenses": {
+    "V2": {
+      "status": "checked",
+      "evidence": "Fixture runs repeated and distinct submissions."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "Queue state is held in memory."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "Compared both ticket clauses with the tests."
+    }
+  },
+  "known_issues": {}
 }

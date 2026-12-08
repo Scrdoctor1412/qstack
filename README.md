@@ -30,7 +30,7 @@ Mở cùng Git worktree để các agent đọc chung checkpoint của một tic
 2. Dùng `lqh-investigate` để đọc ticket và ghi acceptance criteria. Mỗi AC cần nguồn, hành vi quan sát được và ít nhất một check. Ghi bằng `lqh contract R1234 /path/to/contract.json`.
 3. Dùng `lqh-design` rồi `lqh-implement`. Lưu ghi chú bằng `lqh checkpoint R1234 design /path/to/design.md` hoặc `lqh checkpoint R1234 implementation /path/to/handoff.md`.
 4. Chạy từng check theo đúng executable và argv đã khai báo, ví dụ `lqh check R1234 queue-tests -- python -m unittest discover -v`. Dùng `lqh context R1234` lấy fingerprint. Mở một phiên mới, gửi ID task, fingerprint và worktree. Reviewer đọc code và ghi với `lqh review R1234 /path/to/review.json`.
-5. Chạy `lqh gate R1234`. Khi sửa code, làm mới check và review trên fingerprint mới. Nếu có false positive, người chịu trách nhiệm có thể lưu lý do với `lqh dismiss R1234 --reviewer reviewer-id --finding F1 --decision-by ten-nguoi --reason "Bằng chứng bác bỏ"`. Finding gốc vẫn đọc được từ `lqh show R1234 evidence`.
+5. Chạy `lqh gate R1234`. Khi sửa code, làm mới check và review trên fingerprint mới. Nếu có false positive, người chịu trách nhiệm có thể lưu lý do với `lqh dismiss R1234 --reviewer reviewer-id --finding F1 --decision-by ten-nguoi --reason "Bằng chứng bác bỏ" --evidence-level 4 --artifact /path/to/result.txt`. Finding gốc vẫn đọc được từ `lqh show R1234 evidence`.
 6. Sau PASS, lưu bài học đề xuất bằng `lqh learn R1234 /path/to/lesson.md`. Sau khi đóng chat, chạy `lqh resume R1234` để biết bước hiện tại và `lqh show R1234 checkpoints` để đọc ghi chú. Đặt file nháp trong `.lqh/` để chúng không đổi fingerprint.
 
 `examples/contract.json` và `examples/review.json` là các mẫu nhập liệu. Gate trả mã thoát 0 khi pass, 2 khi pending hoặc blocked, 1 khi CLI gặp lỗi.
@@ -89,7 +89,7 @@ Giữ key trong job ký và bước xác minh tin cậy. Nơi ký cần tự thu
 
 ## Nâng cấp và khôi phục
 
-Bản `1.0.0rc1` đọc được database 0.1.0 và chuyển version metadata từ 0 lên 1 trong giao dịch ghi đầu tiên. Dữ liệu task và evidence vẫn dùng nguyên nội dung. Khi nâng cấp một worktree đang làm việc, tạo bản sao trước.
+Mốc G1–G3 đọc database schema 0 và 1 rồi nâng metadata lên schema 2 trong giao dịch ghi đầu tiên. Khi nâng cấp một worktree đang làm việc, tạo bản sao trước.
 
 ```sh
 lqh backup ../qstack-before-upgrade.sqlite3
@@ -147,3 +147,7 @@ Tài liệu tích hợp chính thức
 - [Claude Code headless](https://code.claude.com/docs/en/headless)
 - [Antigravity CLI headless](https://antigravity.google/docs/cli/headless/)
 - [GitHub Actions variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
+
+## Mốc triển khai G1–G3
+
+Mốc này dùng schema review 2, cấu hình `.qstack/` và các góc nhìn review. Gate Deep cần coverage dựa trên check thật. Xem `examples/review.json` và playbook review. Benchmark trên model được đo sau.

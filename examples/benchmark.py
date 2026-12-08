@@ -57,14 +57,16 @@ def benchmark(root):
             raise RuntimeError(result.stderr + result.stdout)
         return json.loads(result.stdout) if result.stdout else result.stderr.strip()
 
-    def review():
+    def review(status="covered"):
         return {
-            "reviewer": "benchmark-review-fixture",
+            "reviewer": "benchmark-review-fixture", "provider": "codex", "model": "fixture",
+            "lenses": {name: {"status": "checked", "evidence": "Reviewed fixture"}
+                       for name in ("V2", "V5", "V6", "V7")},
             "fingerprint": lqh("context", "R1")["target"]["fingerprint"],
             "scope": "ExportQueue.submit and test_export_queue",
             "coverage": {
-                "AC1": {"status": "covered", "evidence": "Trace A, B, A through submit"},
-                "AC2": {"status": "covered", "evidence": "Trace A, B through submit"},
+                "AC1": {"status": status, "evidence": "Trace A, B, A through submit", "evidence_level": 4, "check": "queue-tests"},
+                "AC2": {"status": status, "evidence": "Trace A, B through submit", "evidence_level": 4, "check": "queue-tests"},
             },
             "findings": [],
         }
@@ -92,9 +94,10 @@ def benchmark(root):
     queue.write_text(BUG, encoding="utf-8")
     fail = lqh("check", "R1", "queue-tests", "--", *argv, expect=1)
     assert "test_interleaved_repeat" in fail["output_tail"]
-    first_review = review()
+    first_review = review("gap")
     first_review["findings"] = [{
-        "id": "F1", "severity": "blocker", "path": "export_queue.py", "line": 6,
+        "id": "F1", "severity": "blocker", "state": "proven", "evidence_level": 3,
+        "path": "export_queue.py", "line": 6,
         "trigger": "Submit A, then B, then A again",
         "impact": "A receives two pending jobs",
         "evidence": "submit compares only the final entry; the second A is appended after B",
@@ -106,7 +109,11 @@ def benchmark(root):
     queue.write_text(FIXED, encoding="utf-8")
     stale = lqh("review", "R1", str(report_file), expect=1)
     passed = lqh("check", "R1", "queue-tests", "--", *argv)
-    report_file.write_text(json.dumps(review()), encoding="utf-8")
+    updated = review()
+    checkpoint = root / ".lqh" / "implementation.json"
+    checkpoint.write_text(json.dumps({"lenses": updated["lenses"]}), encoding="utf-8")
+    lqh("checkpoint", "R1", "implementation", str(checkpoint))
+    report_file.write_text(json.dumps(updated), encoding="utf-8")
     lqh("review", "R1", str(report_file))
     good_gate = lqh("gate", "R1")
 

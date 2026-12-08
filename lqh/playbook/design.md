@@ -1,6 +1,12 @@
-# Design
+# Design the change
 
-1. Read `lqh show TASK contract` and the project instructions. Use the changed-path summary only once a candidate exists.
-2. Trace the normal entry point through storage, side effects, and callers implicated by the contract. Consider existing data, lifecycle, retries, and error paths when relevant.
-3. Identify the smallest change that satisfies each criterion and the command that checks it. Record the files and decisions that another session would need. If a requirement or check changes, update the contract deliberately so old evidence is discarded.
-4. Save a short decision note with `lqh checkpoint TASK design FILE`.
+Read `.qstack/knowledge/` if present. Confirm the acceptance contract, quote the requirement and plan checks for existing behavior and failure paths. Identify callers and affected state before changing code. Record trade-offs and verification as a design checkpoint.
+
+- V1 checks old behavior such as a loose tag filter before replacing it.
+- V2 follows failures such as a rename that returns false.
+- V3 puts a bound on waits such as a worker waiting for a missing callback.
+- V4 follows restarts such as a log reader reopening at the beginning.
+- V5 lists the producers and consumers of shared directories, including each source of ZIPs.
+- V6 identifies what replaces skipped or removed validation.
+- V7 reads the quoted ticket verbatim, including constraints such as ZIP-only retention.
+- V8 follows exceptions as far as the caller or diagnostic log, including return codes.

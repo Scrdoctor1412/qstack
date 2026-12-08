@@ -12,8 +12,12 @@ from lqh import agent, state
 from lqh.repository import LqhError
 
 SOURCE = Path(__file__).resolve().parents[1]
-REPORT = {"scope": "service.py", "coverage": {"AC1": {"status": "covered", "evidence": "Changed return is two"}},
-          "findings": []}
+REPORT = {
+    "scope": "service.py", "coverage": {"AC1": {"status": "covered", "evidence": "Fixture check passed",
+                                               "evidence_level": 4, "check": "check"}},
+    "findings": [], "lenses": {lens: {"status": "checked", "evidence": "Reviewed fixture"}
+                              for lens in ("V2", "V5", "V7")},
+}
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -164,7 +168,7 @@ class AgentLifecycleTests(unittest.TestCase):
         contract = self.root / "contract.json"
         self.check = [sys.executable, "-c", "from service import total; assert total() == 2"]
         contract.write_text(json.dumps({"goal": "Return two", "criteria": [
-            {"id":"AC1", "source":"ticket", "behavior":"returns two", "checks":["check"]}],
+            {"id":"AC1", "source":"ticket", "source_quote":"Return two.", "behavior":"returns two", "checks":["check"]}],
             "checks":{"check":self.check}}))
         self.cli("run", "T", "--ticket", str(ticket), "--author", "author")
         self.cli("contract", "T", str(contract))
