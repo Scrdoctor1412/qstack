@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 
-from . import state
+from . import evidence as proof, state
 from .repository import LqhError, git
 
 VERSION = 2
@@ -49,7 +49,8 @@ def export(root, task, target, args):
         "commit": target["head"], "base": target["base"], "tree": target["tree"],
         "fingerprint": target["fingerprint"], "contract_hash": target["contract_hash"],
         "tier": status["tier"], "status": status["status"], "missing": status["missing"],
-        "knowledge_hash": target["knowledge_hash"],
+        "knowledge_hash": target["knowledge_hash"], "review_providers": status["providers"],
+        "device_builds": {name: result["build_hash"] for name, result in status["device_results"].items()},
     }
     key = signing_key()
     envelope = {"evidence": evidence, "signature": signature(evidence, key) if key else None}
@@ -82,6 +83,16 @@ def validated_evidence(raw):
         knowledge = evidence.get("knowledge_hash")
         if knowledge is not None and (not isinstance(knowledge, str) or not DIGEST.fullmatch(knowledge)):
             raise LqhError("Invalid project knowledge digest")
+        providers = evidence.get("review_providers")
+        if not isinstance(providers, list) or any(item not in proof.PROVIDERS for item in providers):
+            raise LqhError("Invalid CI review providers")
+        builds = evidence.get("device_builds", {})
+        if not isinstance(builds, dict):
+            raise LqhError("Invalid CI device builds")
+        for name, build in builds.items():
+            state.identifier(name)
+            if not isinstance(build, str) or not proof.BUILD_HASH.fullmatch(build):
+                raise LqhError("Invalid CI device build hash")
     return evidence
 
 
@@ -131,6 +142,8 @@ def gate(args):
         problems.append("Evidence predates the current gate policy")
     if evidence["status"] != "PASS":
         problems.append("Recorded gate is " + evidence["status"])
+    elif evidence["tier"] == "deep" and len(set(evidence.get("review_providers", []))) < 2:
+        problems.append("Deep PASS needs two recorded review providers")
     accepted = not problems
     summary = {"mode": args.mode, "accepted": accepted, "signature_valid": signature_valid,
                "repository": target_repo, "commit": target_sha, "recorded_status": evidence["status"],

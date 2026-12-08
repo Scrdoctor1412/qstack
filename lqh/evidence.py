@@ -1,9 +1,13 @@
 """Rules shared by checks, review and the local quality gate."""
+from contextlib import contextmanager
 import hashlib
+import os
 from pathlib import Path
 import re
+import tempfile
 
-from .repository import LqhError
+from . import project
+from .repository import LqhError, git
 
 LENSES = tuple(f"V{n}" for n in range(1, 9))
 FIX_LENSES = ("V2", "V5", "V6")
@@ -36,8 +40,32 @@ def artifact(path):
     return {"path": str(file), "sha256": digest(file)}
 
 
+def device_files(path):
+    root = Path(path).absolute()
+    if root.is_symlink() or not root.is_dir():
+        raise LqhError("Device artifact must be a local directory")
+    files = {}
+    def traversal_failed(exc):
+        raise LqhError(f"Could not read a device artifact directory: {exc.filename}") from exc
+
+    for folder, directories, names in os.walk(root, onerror=traversal_failed):
+        for dirname in directories:
+            if (Path(folder) / dirname).is_symlink():
+                raise LqhError("Device artifacts cannot contain symlinks")
+        for name in names:
+            file = Path(folder) / name
+            files[file.relative_to(root).as_posix()] = artifact(str(file))["sha256"]
+    if not files:
+        raise LqhError("Device artifact must contain at least one file")
+    return {"directory": str(root), "files": files}
 
 
+def device_valid(result):
+    try:
+        return (result["cleanup_confirmed"]
+                and device_files(result["directory"])["files"] == result["files"])
+    except (KeyError, OSError, LqhError):
+        return False
 
 
 def artifact_valid(result):
@@ -47,5 +75,32 @@ def artifact_valid(result):
         return False
 
 
+def check_passes(name, checks, devices, device_results):
+    if name not in devices:
+        return checks.get(name, {}).get("exit_code") == 0
+    result = device_results.get(name)
+    if not result or (devices[name].get("build_hash") and devices[name]["build_hash"] != result["build_hash"]):
+        return False
+    return device_valid(result)
 
 
+@contextmanager
+def base_checkout(root, target, paths):
+    with tempfile.TemporaryDirectory(prefix="qstack-regression-") as folder:
+        checkout = Path(folder) / "base"
+        git(root, "worktree", "add", "--quiet", "--detach", str(checkout), target["base"])
+        try:
+            for relative in paths:
+                data = project.blob(root, target["tree"], relative)
+                if data is None:
+                    raise LqhError(f"Regression test path is missing from the candidate: {relative}")
+                path = project.workspace_file(checkout, relative)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                if git(root, "ls-tree", target["tree"], "--", relative).startswith(REGULAR_MODES[1]):
+                    path.chmod(path.stat().st_mode | 0o111)
+                else:
+                    path.chmod(path.stat().st_mode & ~0o111)
+            yield checkout
+        finally:
+            git(root, "worktree", "remove", "--force", str(checkout))

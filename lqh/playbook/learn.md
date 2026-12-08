@@ -1,5 +1,5 @@
-# Capture a lesson
+# Record a reusable lesson
 
-1. After a candidate passes the gate, identify one mechanism that led to a missed or false finding or wasted work.
-2. Propose the trigger, the evidence from this task, and a concrete change to a check or project convention. Record it with `lqh learn TASK FILE`.
-3. Show the proposal to the user. Changes to shared repo conventions go through the repo's normal review workflow.
+Read `.qstack/knowledge/` if present. Explain the observed failure, a general rule and how to verify it. Use a synthetic example and omit project identifiers and changing values such as measured counts, versions or commit IDs.
+
+Run `lqh learn TASK FILE --source SOURCE --route ROUTE`. Use the source that describes what exposed the gap. Route the proposal to a check, project knowledge, a playbook or the synthetic benchmark. Use `lqh learn TASK --promote ID` to append a reviewed knowledge proposal and inspect the diff. For other routes, implement the returned follow-up in the appropriate check, playbook or corpus.

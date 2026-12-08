@@ -84,7 +84,7 @@ Phạm vi: dùng chung cho mọi project (Android Kotlin/Java, Flutter, Python�
 
 ## 4. Các giai đoạn
 
-Thứ tự: G0 → G1 → G2 → G3 → (đo lại) → G4 → G5 → G6 → G7 → G8 → (đo lại, chạy thử thật).
+Thứ tự triển khai đã duyệt là G0 → G1–G3 → G4–G8, kèm test chức năng. Cả hai mốc đo lại và pilot thật được hoãn đến đợt kiểm chứng sau. Giữ các ngưỡng ở mục 1 làm điều kiện trước khi bật gate bắt buộc.
 
 ### G0. Đo mốc ban đầu theo playbook eval
 
@@ -104,7 +104,7 @@ Thứ tự: G0 → G1 → G2 → G3 → (đo lại) → G4 → G5 → G6 → G7 
 
 **Lưu ý:** với bản hiện tại, reviewer **không thể** ghi finding của QS17, vì lỗi nằm trong file không đổi. Đây là kết quả mong đợi, và là lý do của G1.
 
-**Trạng thái:** đã thêm case và test. Chưa chạy đo.
+**Trạng thái:** đã đo 24 lượt với Codex Sol Medium. Xem [baseline](../examples/benchmark_baseline_401e5d8.json).
 
 ---
 
@@ -249,7 +249,7 @@ Thứ tự: G0 → G1 → G2 → G3 → (đo lại) → G4 → G5 → G6 → G7 
 
 ### Mốc đo lần 1 (sau G1–G3)
 
-Chạy lại G0 với cùng provider, model và số lần chạy. Ghi bảng trước và sau, chi phí tăng bao nhiêu, case nào vẫn lọt và lý do. Nếu false green chưa về 0 thì chưa làm G4–G8.
+Chạy lại G0 với cùng provider, model và số lần chạy. Ghi bảng trước và sau, chi phí tăng bao nhiêu, case nào vẫn lọt và lý do. Mốc đo này xác định liệu false green đã về 0 ở G1–G3. Dùng commit G1–G3 [`ccbb693`](https://github.com/Scrdoctor1412/qstack/commit/ccbb693ac0fa81b6a64a5bb03b4e160e7477772d) để đo mốc này sau khi hoàn tất triển khai.
 
 ---
 
@@ -353,5 +353,11 @@ Chi phí đo tham khảo: một review mù với Sonnet, không có tool, khoả
 1. Tên thư mục gói kiến thức: `.qstack/`?
 2. Giới hạn prompt: (a) nâng theo mức hay (b) giữ 16KB?
 3. AC chỉ có lập luận ở mức deep: `PENDING` hay chỉ cảnh báo?
-4. Provider và model dùng để đo.
+4. Baseline dùng Codex với GPT‑6.2 Sol Medium. Đo lại dùng cùng cấu hình để so sánh.
 5. Có thêm case Flutter vào G0 ngay không?
+
+## Trạng thái triển khai G1–G8
+
+Schema 2 giữ dữ liệu task và báo cáo cũ. Các báo cáo cũ dùng lại được ở chế độ đọc và coverage cũ chỉ có giá trị lập luận. Cấu hình dùng `.qstack/` và cung cấp prompt 16/24/40 KB theo tier. Deep cần coverage dựa trên check, các góc nhìn bắt buộc và reviewer từ hai provider.
+
+Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đo lại recall, precision, false green, token, thời gian, chi phí và pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.

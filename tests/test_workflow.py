@@ -238,7 +238,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_installer_idempotent_and_preserves_conflicting_file(self):
         first = self.cli("install")
-        self.assertEqual(len(first["installed"]), 18)
+        self.assertEqual(len(first["installed"]), 21)
         self.assertEqual(first, self.cli("install"))
         entry = self.repo / ".claude/skills/lqh-review/SKILL.md"
         entry.write_text("keep this", encoding="utf-8")
@@ -308,7 +308,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotEqual(previous["target"]["knowledge_hash"], updated["target"]["knowledge_hash"])
         self.assertNotEqual(previous["target"]["fingerprint"], updated["target"]["fingerprint"])
 
-    def test_deep_needs_verified_coverage_and_known_issues(self):
+    def test_deep_needs_providers_verified_coverage_and_known_issues(self):
         self.cli("init-knowledge")
         notes = self.repo / ".qstack/knowledge/known-issues.md"
         notes.write_text("# Known issues\n\n- LIMIT: Existing edge condition\n", encoding="utf-8")
@@ -322,6 +322,9 @@ class WorkflowTests(unittest.TestCase):
         first = self.review()
         first["known_issues"] = known
         self.cli("review", "R1", self.data(first))
+        second = self.review(reviewer="same-provider")
+        second["known_issues"] = known
+        self.cli("review", "R1", self.data(second))
         reasoning = self.review(reviewer="reasoning", status="covered-by-reasoning", provider="claude")
         reasoning["known_issues"] = known
         self.cli("review", "R1", self.data(reasoning))
@@ -330,7 +333,81 @@ class WorkflowTests(unittest.TestCase):
         complete = self.review(reviewer="verified", provider="claude")
         complete["known_issues"] = known
         self.cli("review", "R1", self.data(complete))
+        self.assertEqual(self.cli("gate", "R1")["providers"], ["claude", "codex"])
+
+    def test_bug_runs_candidate_overlay_on_base(self):
+        test_script = self.repo / "check.py"
+        self.argv = [sys.executable, "check.py"]
+        self.contract.update(kind="bug", checks={"test": {"kind": "regression", "argv": self.argv,
+                                                        "regression_paths": ["check.py"]}})
+        self.start()
+        test_script.write_text("from service import total\nassert total() == 2\n", encoding="utf-8")
+        self.source(2)
+        self.run_check()
+        self.cli("review", "R1", self.data(self.review()))
+        self.assertIn("regression check failing on base", " ".join(self.cli("gate", "R1", expect=2)["missing"]))
+        result = self.cli("check", "R1", "test", "--on", "base", "--", *self.argv, expect=1)
+        self.assertEqual(result["outcome"], "exited")
+        self.assertIn("AssertionError", result["output_tail"])
         self.assertEqual(self.cli("gate", "R1")["status"], "PASS")
+        self.assertEqual(self.git("worktree", "list", "--porcelain").count(b"worktree "), 1)
+
+    def test_device_result_tracks_build_and_hashes(self):
+        self.contract["device-checks"] = {
+            "device": {"skill": "verify-app", "steps": "Run fixture", "expect": "Two", "uploads": "blocked"}
+        }
+        self.contract["criteria"][0]["checks"] = ["device"]
+        self.start()
+        self.source(2)
+        self.run_check()
+        logs = self.root / "logs"
+        logs.mkdir()
+        report = logs / "device.log"
+        report.write_text("Observed result: two\n", encoding="utf-8")
+        build = "a" * 64
+        record = ("device-result", "R1", "device", "--artifact", logs, "--build-hash", build)
+        self.assertIn("Confirm cleanup", self.cli(*record, expect=1))
+        self.cli(*record, "--cleanup-confirmed")
+        review = self.review()
+        review["coverage"]["AC1"]["check"] = "device"
+        self.cli("review", "R1", self.data(review))
+        self.assertEqual(self.cli("gate", "R1", "--build-hash", build)["status"], "PASS")
+        self.assertEqual(self.cli("gate", "R1", "--build-hash", "b" * 64, expect=2)["status"], "PENDING")
+        report.write_text("Log changed\n", encoding="utf-8")
+        self.assertEqual(self.cli("gate", "R1", expect=2)["status"], "PENDING")
+
+    def test_quote_lenses_and_scope(self):
+        self.contract.update(kind="migration", allowed_paths=["service.py"])
+        self.start(tier="deep")
+        invalid = {**self.contract, "criteria": [{**self.contract["criteria"][0], "source_quote": "Made up"}]}
+        self.assertIn("absent", self.cli("contract", "R1", self.data(invalid), expect=1))
+        self.source(2)
+        (self.repo / "unrelated.py").write_text("pass\n", encoding="utf-8")
+        self.run_check()
+        review = self.review()
+        review["lenses"]["V1"]["status"] = "not-applicable"
+        self.assertIn("applies to migrations", self.cli("review", "R1", self.data(review), expect=1))
+        review["lenses"]["V1"]["status"] = "checked"
+        self.cli("review", "R1", self.data(review))
+        self.cli("review", "R1", self.data(self.review(reviewer="second", provider="claude")))
+        status = self.cli("gate", "R1", expect=2)
+        self.assertEqual(status["out_of_scope"], ["unrelated.py"])
+        self.cli("accept-scope", "R1", "--decision-by", "Owner", "--reason", "Fixture expansion")
+        self.assertEqual(self.cli("gate", "R1")["status"], "PASS")
+        self.source(3)
+        self.assertIsNone(self.cli("gate", "R1", expect=2)["scope_acceptance"])
+
+    def test_lesson_before_pass_and_idempotent_promotion(self):
+        self.start()
+        note = self.root / "lesson.md"
+        note.write_text("Check the restart path with a synthetic fixture.", encoding="utf-8")
+        result = self.cli("learn", "R1", note, "--source", "review-miss", "--route", "knowledge")
+        promote = ("learn", "R1", "--promote", result["lesson"]["id"])
+        self.assertIn("+Check the restart path", self.cli(*promote)["diff"])
+        self.assertEqual(self.cli(*promote)["status"], "already-promoted")
+        follow_up = self.cli("learn", "R1", note, "--source", "wasted-work", "--route", "check")
+        self.assertEqual(self.cli("learn", "R1", "--promote", follow_up["lesson"]["id"])["status"],
+                         "action-needed")
 
     def test_legacy_reviews_remain_readable_as_reasoning(self):
         self.start()

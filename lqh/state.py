@@ -133,34 +133,69 @@ def require_text(record, field):
     return value.strip()
 
 
-def contract(raw):
+def contract(raw, ticket=None):
     if not isinstance(raw, dict):
         raise LqhError("Contract must be a JSON object")
-    checks = raw.get("checks")
-    if not isinstance(checks, dict) or not checks:
-        raise LqhError("Declare at least one executable check in checks")
-    for name, argv in checks.items():
+    raw_checks = raw.get("checks", {})
+    raw_devices = raw.get("device-checks", {})
+    if (not isinstance(raw_checks, dict) or not isinstance(raw_devices, dict)
+            or not (raw_checks or raw_devices) or raw_checks.keys() & raw_devices.keys()):
+        raise LqhError("Declare checks or device-checks with unique names")
+    checks = {}
+    regression = {}
+    for name, check in raw_checks.items():
         identifier(name)
+        argv = check.get("argv") if isinstance(check, dict) else check
         if (not isinstance(argv, list) or not argv
                 or any(not isinstance(arg, str) or "\x00" in arg for arg in argv)
                 or not argv[0].strip()):
             raise LqhError(f"Check {name} must contain an executable and arguments as a JSON array")
+        checks[name] = argv
+        if isinstance(check, dict):
+            if check.get("kind") != "regression":
+                raise LqhError(f"Check {name} must declare kind regression")
+            paths = project.patterns(check.get("regression_paths"))
+            if not paths or any(set(relative) & set("*?[]") for relative in paths):
+                raise LqhError("Regression overlays need explicit candidate file paths")
+            regression[name] = paths
+    devices = {}
+    for name, device in raw_devices.items():
+        identifier(name)
+        devices[name] = {field: require_text(device, field)
+                         for field in ("skill", "steps", "expect", "uploads")}
+        if "build_hash" in device:
+            if not proof.BUILD_HASH.fullmatch(require_text(device, "build_hash")):
+                raise LqhError("Device build_hash must be a lowercase SHA-256 digest")
+            devices[name]["build_hash"] = device["build_hash"]
     criteria = raw.get("criteria")
     if not isinstance(criteria, list) or not criteria:
         raise LqhError("Declare at least one acceptance criterion")
     normalized = []
     seen = set()
+    sources = [ticket.get("description", ""), ticket.get("title", "")] if ticket else []
+    if ticket:
+        sources.extend(entry.get("notes", "") for entry in ticket.get("notes", []))
+        for field in ticket.get("custom_fields", []):
+            if isinstance(field, dict):
+                value = field.get("value")
+                sources.extend(value if isinstance(value, list) else [value])
     for criterion in criteria:
         require_text(criterion, "behavior")
         ids = criterion.get("checks")
         ac_id = identifier(criterion.get("id"))
         if ac_id in seen or not isinstance(ids, list) or not ids or any(
-            not isinstance(name, str) or name not in checks for name in ids
+            not isinstance(name, str) or name not in (checks.keys() | devices.keys()) for name in ids
         ):
             raise LqhError(f"Criterion {ac_id} needs a unique ID and at least one declared check")
         seen.add(ac_id)
         item = {"id": ac_id, "behavior": criterion["behavior"].strip(),
                 "source": require_text(criterion, "source"), "checks": ids}
+        if ticket is not None or "source_quote" in criterion:
+            require_text(criterion, "source_quote")
+            quote = criterion["source_quote"]
+            if ticket is not None and not any(isinstance(source, str) and quote in source for source in sources):
+                raise LqhError(f"Criterion {ac_id} source_quote is absent from the saved ticket")
+            item["source_quote"] = quote
         normalized.append(item)
     risk = raw.get("risk", "normal")
     if risk not in ("normal", "high"):
@@ -171,6 +206,12 @@ def contract(raw):
         if raw["kind"] not in ("bug", "feature", "migration", "refactor"):
             raise LqhError("Contract kind must be bug, feature, migration or refactor")
         result["kind"] = raw["kind"]
+    if "allowed_paths" in raw:
+        result["allowed_paths"] = project.patterns(raw["allowed_paths"])
+    if regression:
+        result["regressions"] = regression
+    if devices:
+        result["device-checks"] = devices
     return result
 
 
@@ -197,9 +238,13 @@ def check_coverage(task, target, criterion, item):
     if entry["status"] == "covered":
         check = item.get("check")
         conditions = task["evidence"].get(target["fingerprint"], {})
-        if check not in criterion["checks"] or conditions.get("checks", {}).get(check, {}).get("exit_code") != 0:
+        devices = task["contract"].get("device-checks", {})
+        if check not in criterion["checks"] or not proof.check_passes(
+                check, conditions.get("checks", {}), devices, conditions.get("device_results", {})):
             raise LqhError(f"Criterion {criterion['id']} needs a passing declared check on this fingerprint")
         entry.update(check=check, evidence_level=proof.level(item.get("evidence_level"), 4))
+        if check in devices:
+            entry["device_result"] = conditions["device_results"][check]
     elif "evidence_level" in item:
         entry["evidence_level"] = proof.level(item["evidence_level"])
     return entry
@@ -340,13 +385,17 @@ def legacy_review(report):
                          for item in report["findings"]]}
 
 
-def review_complete(report, tier, contract, checks, policy):
+def review_complete(report, tier, contract, checks, devices, device_results, policy):
     for item in report["coverage"].values():
         status = item["status"]
         if status == "gap" or (tier == "deep" and status != "covered"):
             return False
-        if status == "covered" and checks.get(item["check"], {}).get("exit_code") != 0:
-            return False
+        if status == "covered":
+            name = item["check"]
+            if not proof.check_passes(name, checks, devices, device_results):
+                return False
+            if name in devices and item.get("device_result") != device_results[name]:
+                return False
     required = LENSES_BY_TIER[tier] if report.get("schema") == 2 or tier == "deep" else ()
     if contract.get("kind") == "migration":
         required = (*required, "V1")
@@ -385,18 +434,38 @@ def gate_status(task, target, files):
     blockers = [item for item in unresolved if item["state"] == "proven"
                 and ("artifact" not in item or proof.artifact_valid(item["artifact"]))]
     suspected = [item for item in unresolved if item not in blockers]
+    devices = contract.get("device-checks", {})
+    device_results = evidence.get("device_results", {})
     missing = []
     if not contract:
         missing.append("acceptance contract")
     if not files:
         missing.append("candidate diff")
-    for name in contract.get("checks", {}):
-        if checks.get(name, {}).get("exit_code") != 0:
+    expected_build = target.get("expected_build_hash")
+    if expected_build and not devices:
+        missing.append("no device check declares evidence for the requested build")
+    for name in sorted(contract.get("checks", {}).keys() | devices.keys()):
+        if name in devices and expected_build and device_results.get(name, {}).get("build_hash") != expected_build:
+            missing.append(f"device check {name} for the requested build")
+        elif not proof.check_passes(name, checks, devices, device_results):
             missing.append(f"passing check {name}")
+    base_checks = evidence.get("base_checks", {})
+    if contract.get("kind") == "bug" and not any(
+        checks.get(name, {}).get("exit_code") == 0
+        and base_checks.get(name, {}).get("outcome") == "exited"
+        and (base_checks[name].get("exit_code") or 0) > 0
+        for name in contract.get("regressions", {})
+    ):
+        missing.append("regression check failing on base and passing on candidate")
     complete = [report for report in reviews
-                if review_complete(report, tier, contract, checks, policy)]
-    if len(complete) < reviewers:
-        missing.append(f"{reviewers} complete review(s) from distinct reviewer IDs")
+                if review_complete(report, tier, contract, checks, devices, device_results, policy)]
+    providers = {report.get("provider") for report in complete} - {None}
+    if len(complete) < reviewers or (tier == "deep" and len(providers) < reviewers):
+        missing.append(f"{reviewers} complete review(s) from distinct reviewer IDs"
+                       + (" and providers" if tier == "deep" else ""))
+    out_of_scope = outside_scope(contract, files)
+    if out_of_scope and tier == "deep" and not evidence.get("scope_acceptance"):
+        missing.append("scope acceptance for files outside allowed_paths")
     if needs_fix_checkpoint(task, target):
         missing.append("implementation checkpoint for revised candidate (V2, V5, V6)")
     if blockers:
@@ -418,7 +487,9 @@ def gate_status(task, target, files):
         "phase": phase,
         "status": "PASS" if not missing else "BLOCKED" if blockers else "PENDING",
         "missing": missing, "blockers": blockers, "suspected": suspected,
-        "checks": checks, "reviewer_ids": [entry["reviewer"] for entry in reviews],
+        "checks": checks, "base_checks": base_checks, "device_results": device_results,
+        "out_of_scope": out_of_scope, "scope_acceptance": evidence.get("scope_acceptance"),
+        "reviewer_ids": [report["reviewer"] for report in reviews], "providers": sorted(providers),
         "coverage_by_reasoning": {report["reviewer"]: [key for key, item in report["coverage"].items()
                                   if item["status"] == "covered-by-reasoning"] for report in reviews},
         "tier": tier, "budget_target_tokens": budget, "context_limit_bytes": context_bytes,
@@ -428,6 +499,11 @@ def gate_status(task, target, files):
     }
 
 
+def outside_scope(contract, files):
+    if "allowed_paths" not in contract:
+        return []
+    return sorted(item["path"] for item in files
+                  if not project.matches(item["path"], contract["allowed_paths"]))
 
 
 def needs_fix_checkpoint(task, target):

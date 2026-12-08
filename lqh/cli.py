@@ -1,5 +1,6 @@
 """Entry points for ticket intake, review, verification and resuming any phase."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -11,7 +12,7 @@ import sys
 import tempfile
 import time
 
-from . import agent, ci, evidence as proof, project, redmine, state
+from . import agent, ci, evidence as proof, lessons, project, redmine, state
 from .install import PROVIDERS, install
 from .repository import LqhError, bounded_patch, changes, git, repository, revision, snapshot
 
@@ -80,6 +81,7 @@ def show_context(root, task, target, args):
         "offset": args.offset, "files": files[args.offset:args.offset + args.files],
         "generated_paths": [item["path"] for item in files
                             if project.matches(item["path"], target["policy"]["generated_paths"])],
+        "out_of_scope": status["out_of_scope"],
     }
     if args.patch:
         if any(path not in {item["path"] for item in files} for path in args.path):
@@ -115,13 +117,18 @@ def run_check(root, task, target, args):
         raise LqhError("Provide the exact contract command after --")
     if not changes(root, target):
         raise LqhError("There is no candidate diff to check")
+    regressions = contract.get("regressions", {})
+    if args.on == "base" and args.name not in regressions:
+        raise LqhError("Only a declared regression check can run on base")
+    directory = (proof.base_checkout(root, target, regressions[args.name])
+                 if args.on == "base" else nullcontext(root))
     env = {key: value for key, value in os.environ.items()
            if key not in ("LQH_REDMINE_API_KEY", ci.KEY_VARIABLE)}
     start = time.monotonic()
-    with tempfile.TemporaryFile() as output:
+    with directory as checkout, tempfile.TemporaryFile() as output:
         try:
             process = subprocess.run(
-                argv, cwd=root, stdin=subprocess.DEVNULL, stdout=output,
+                argv, cwd=checkout, stdin=subprocess.DEVNULL, stdout=output,
                 stderr=subprocess.STDOUT, env=env, timeout=timeout, check=False,
             )
             exit_code, outcome = process.returncode, "exited"
@@ -134,7 +141,7 @@ def run_check(root, task, target, args):
         tail = output.read().decode("utf-8", "replace")
 
     result = {
-        "argv": argv, "exit_code": exit_code, "outcome": outcome,
+        "argv": argv, "exit_code": exit_code, "outcome": outcome, "on": args.on,
         "duration_ms": round((time.monotonic() - start) * 1000),
         "output_tail": tail, "truncated": size > 4096,
         "recorded_at": datetime.now(timezone.utc).isoformat(),
@@ -143,7 +150,8 @@ def run_check(root, task, target, args):
         current = state.load(db, task["id"])
         if candidate(root, current) != target:
             raise LqhError("Candidate or contract changed during the check. Rerun for the current state")
-        state.evidence_for(current, target)["checks"][args.name] = result
+        section = "base_checks" if args.on == "base" else "checks"
+        state.evidence_for(current, target).setdefault(section, {})[args.name] = result
         state.save(db, current)
     return result
 
@@ -228,8 +236,10 @@ def agent_prompt(root, task, args):
         "status checked/not-applicable/gap and evidence. Review all known issue IDs with status "
         "still-present/fixed/not-affected, evidence_level 1 to 3 and evidence. State when numbers are unmeasured.\n"
         + json.dumps({"contract": task["contract"], "changed_files": files, "unchanged_context": context,
-                      "passing_checks": [name for name, result in status["checks"].items()
-                                         if result["exit_code"] == 0],
+                      "passing_checks": [name for name in sorted(
+                          task["contract"]["checks"].keys() | task["contract"].get("device-checks", {}).keys())
+                          if proof.check_passes(name, status["checks"], task["contract"].get("device-checks", {}),
+                                                status["device_results"])],
                       "known_issue_ids": target["policy"].get("known_issue_ids", [])}, ensure_ascii=False)
         + "\n" + project.knowledge(root, target["tree"], target["policy"]["knowledge_budget_bytes"])
         + "\n" + patch.decode("utf-8", "replace")
@@ -300,15 +310,47 @@ def dismiss_finding(root, task, args):
     return result
 
 
+def record_device(root, task, args):
+    contract = task["contract"] or {}
+    device = contract.get("device-checks", {}).get(args.name)
+    if device is None:
+        raise LqhError("Device check name must come from the acceptance contract")
+    if not args.cleanup_confirmed:
+        raise LqhError("Confirm cleanup before recording a device check")
+    if not proof.BUILD_HASH.fullmatch(args.build_hash):
+        raise LqhError("Device build hash must be a lowercase SHA-256 digest")
+    if device.get("build_hash", args.build_hash) != args.build_hash:
+        raise LqhError("Device build hash differs from the contract")
+    target = candidate(root, task)
+    if not changes(root, target):
+        raise LqhError("There is no candidate diff to verify")
+    result = {**proof.device_files(args.artifact), "build_hash": args.build_hash,
+              "cleanup_confirmed": True}
+    if candidate(root, task) != target:
+        raise LqhError("Candidate changed while reading device artifacts")
+    state.evidence_for(task, target).setdefault("device_results", {})[args.name] = result
+    return result
 
 
+def accept_scope(root, task, args):
+    target = candidate(root, task)
+    paths = state.outside_scope(task["contract"] or {}, changes(root, target))
+    if not paths:
+        raise LqhError("There are no out-of-scope changes on this candidate")
+    result = {"paths": paths, "decision_by": require_nonempty(args.decision_by, "Decision owner"),
+              "reason": require_nonempty(args.reason, "Scope acceptance reason")}
+    current = state.evidence_for(task, target)
+    if current.get("scope_acceptance", result) != result:
+        raise LqhError("Scope acceptance is already recorded for this candidate")
+    current["scope_acceptance"] = result
+    return result
 
 
 def mutate(root, args):
     with state.database(root, write=True) as db:
         task = state.load(db, args.task)
         if args.action == "contract":
-            contract = state.contract(state.payload_json(args.file))
+            contract = state.contract(state.payload_json(args.file), task["ticket"])
             if task["contract"] != contract:
                 task["contract"] = contract
                 task["evidence"] = {}
@@ -336,6 +378,10 @@ def mutate(root, args):
             task["checkpoints"][args.phase] = result
         elif args.action == "dismiss":
             result = dismiss_finding(root, task, args)
+        elif args.action == "device-result":
+            result = record_device(root, task, args)
+        elif args.action == "accept-scope":
+            result = accept_scope(root, task, args)
         elif args.action == "usage":
             event = state.identifier(args.event)
             if args.tokens < 0:
@@ -345,15 +391,16 @@ def mutate(root, args):
                 raise LqhError("Usage event already exists with different values")
             task["usage"][event] = value
             result = {"reported_tokens": sum(item["tokens"] for item in task["usage"].values())}
+        elif args.promote:
+            if args.file:
+                raise LqhError("Choose a lesson file or --promote, not both")
+            result = lessons.promote(root, task, state.identifier(args.promote))
         else:
+            if not args.file:
+                raise LqhError("Provide a lesson file or --promote ID")
             target = candidate(root, task)
-            if state.current_status(root, task, target)["status"] != "PASS":
-                raise LqhError("Record a lesson after the candidate passes the gate")
-            lesson = {"fingerprint": target["fingerprint"],
-                      "proposal": require_nonempty(state.payload_text(args.file), "Lesson")}
-            if lesson not in task["lessons"]:
-                task["lessons"].append(lesson)
-            result = {"task": task["id"], "lesson": lesson, "status": "proposed"}
+            content = require_nonempty(state.payload_text(args.file), "Lesson")
+            result = lessons.proposal(task, target["fingerprint"], args, content)
         state.save(db, task)
     return result
 
@@ -380,7 +427,7 @@ def run(args):
         return job, 0 if job["status"] == "completed" else 1
     if action in ("agent-status", "stop-agent"):
         return agent.query(root, args.task, args.run_id, stop=action == "stop-agent"), 0
-    if action in ("contract", "review", "usage", "learn", "checkpoint", "dismiss"):
+    if action in ("contract", "review", "usage", "learn", "checkpoint", "dismiss", "device-result", "accept-scope"):
         return mutate(root, args), 0
     with state.database(root) as db:
         task = state.load(db, args.task)
@@ -388,6 +435,11 @@ def run(args):
         return task[args.section], 0
 
     target = candidate(root, task)
+    expected_build = getattr(args, "build_hash", None)
+    if expected_build:
+        if not proof.BUILD_HASH.fullmatch(expected_build):
+            raise LqhError("Device build hash must be a lowercase SHA-256 digest")
+        target["expected_build_hash"] = expected_build
     if action == "ci-export":
         return ci.export(root, task, target, args), 0
     if action == "context":
@@ -419,6 +471,7 @@ def parser():
     export.add_argument("file")
     export.add_argument("--repository", required=True)
     export.add_argument("--issuer", required=True)
+    export.add_argument("--build-hash")
     ci_gate = sub.add_parser("ci-gate", help="Report or enforce signed evidence for an expected commit")
     ci_gate.add_argument("file")
     ci_gate.add_argument("--repository", help="Expected owner/repo. Defaults to GITHUB_REPOSITORY")
@@ -444,10 +497,17 @@ def parser():
     for action in ("resume", "gate"):
         form = sub.add_parser(action)
         form.add_argument("task")
-    for action in ("contract", "review", "learn"):
+        form.add_argument("--build-hash")
+    for action in ("contract", "review"):
         form = sub.add_parser(action)
         form.add_argument("task")
         form.add_argument("file")
+    learn = sub.add_parser("learn")
+    learn.add_argument("task")
+    learn.add_argument("file", nargs="?")
+    learn.add_argument("--source", choices=lessons.SOURCES, default="user-correction")
+    learn.add_argument("--route", choices=lessons.ROUTES, default="knowledge")
+    learn.add_argument("--promote", metavar="ID")
     show = sub.add_parser("show")
     show.add_argument("task")
     show.add_argument("section", choices=["ticket", "contract", "evidence", "lessons", "usage", "checkpoints"])
@@ -467,6 +527,18 @@ def parser():
     dismiss.add_argument("--artifact", required=True)
     dismiss.add_argument("--old-commit")
 
+    device = sub.add_parser("device-result")
+    device.add_argument("task")
+    device.add_argument("name")
+    device.add_argument("--artifact", required=True)
+    device.add_argument("--build-hash", required=True)
+    device.add_argument("--cleanup-confirmed", action="store_true")
+
+    scope = sub.add_parser("accept-scope")
+    scope.add_argument("task")
+    scope.add_argument("--decision-by", required=True)
+    scope.add_argument("--reason", required=True)
+
     context = sub.add_parser("context")
     context.add_argument("task")
     context.add_argument("--patch", action="store_true")
@@ -479,6 +551,7 @@ def parser():
     check.add_argument("task")
     check.add_argument("name")
     check.add_argument("--timeout", type=positive_int)
+    check.add_argument("--on", choices=("base", "candidate"), default="candidate")
     check.add_argument("command", nargs="+")
 
     usage = sub.add_parser("usage")

@@ -19,16 +19,18 @@ ENTRYPOINTS = {
     "lqh-implement": ("Implement a contracted Lean Quality Harness ticket and prepare checks and handoff.", "implement"),
     "lqh-review": ("Review a Lean Quality Harness candidate independently and record evidence-backed findings.", "review"),
     "lqh-verify": ("Run declared checks and inspect the Lean Quality Harness merge gate.", "verify"),
+    "lqh-verify-app": ("Run a declared check on an Android or Flutter device and record evidence.", "verify-app"),
     "lqh-learn": ("Record a proposed lesson from a completed Lean Quality Harness task.", "learn"),
 }
 
-# Shipped 1.0.0rc1 playbooks can be upgraded. User-edited content is preserved.
+# Shipped playbooks can be upgraded. User-edited content is preserved.
 PREVIOUS_PLAYBOOKS = {
     "design.md": "03d9af1d067fbba71ac0e01bb9f947b7a8ba84680471a0092970db91023cd7fa",
     "implement.md": "3f79abada8d9b98af8d76657bce6b88c63bf89c701d8b2ea12d182f07f777df7",
     "investigate.md": "7c3121b852d446c3075645cd95a5a14f91f298b0c31be05551f8b3dfcbdf30e3",
     "learn.md": "e23895f2dcced212387203a2d2c7bae2cc14124a33b6ef703eebf989442e334b",
-    "review.md": "265d8786ef8fba83ceb724a45062faed8419372dd0efe45e42e8292116aa0012",
+    "review.md": ("265d8786ef8fba83ceb724a45062faed8419372dd0efe45e42e8292116aa0012",
+                  "7d8bc2fb2997312eab41f36137a6849e52bef5946ba253eeca460eb9914cd09d"),
     "verify.md": "5ced6e514a6854974e26c25414a0bdc5c684b8748ed857d00ba97feca140061d",
 }
 
@@ -75,7 +77,8 @@ def install(root, provider):
             if before == content.encode("utf-8"):
                 continue
             previous = PREVIOUS_PLAYBOOKS.get(path.name) if relative.parent.parts == (".lqh", "playbook") else None
-            if previous != sha256(before).hexdigest():
+            allowed = previous if isinstance(previous, tuple) else (previous,)
+            if sha256(before).hexdigest() not in allowed:
                 raise LqhError(f"Adapter already has different content: {relative}")
             upgrades[path] = before
     state.init(root)

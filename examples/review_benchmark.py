@@ -127,6 +127,8 @@ def agreement(cases, first, second):
                 for variant, row in variants.items()}
 
     left, right = indexed(first), indexed(second)
+    def identity(rows):
+        return {key: rows[0][key] for key in ("provider", "model", "profile")} if rows else None
     common = sorted(left.keys() & right.keys())
     compared = []
     total_shared = total_union = exact = 0
@@ -141,7 +143,8 @@ def agreement(cases, first, second):
     missing = sorted(left.keys() ^ right.keys())
     missing_both = sorted((case, variant) for case in cases for variant in VARIANTS
                           if (case, variant) not in left and (case, variant) not in right)
-    return {"compared_runs": len(common), "exact_match_rate": ratio(exact, len(common)),
+    return {"first_configuration": identity(first), "second_configuration": identity(second),
+            "compared_runs": len(common), "exact_match_rate": ratio(exact, len(common)),
             "label_overlap": ratio(total_shared, total_union), "runs": compared,
             "missing_peer": [{"case": case, "variant": variant} for case, variant in missing],
             "missing_both": [{"case": case, "variant": variant} for case, variant in missing_both]}
