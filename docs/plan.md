@@ -167,3 +167,14 @@ So sánh 0.1 theo baseline của nhóm. Ưu tiên không có false green ở cas
 - Phiên bản đóng gói `1.0.0rc1` thêm định danh schema cho SQLite, sao lưu database qua lệnh `lqh backup`, hướng dẫn nâng cấp và khôi phục. Database 0.1.0 được đọc theo cấu trúc cũ và nâng metadata trong giao dịch, giữ nội dung task. Schema mới hơn được từ chối.
 - Pilot nâng cấp đã tạo task, checkpoint và check bằng CLI 0.1.0. Bản RC sao lưu schema 0, nâng database lên schema 1 và cho cùng kết quả `resume`.
 - Còn cần kiểm chứng workflow enforce với nguồn ký tin cậy của một repo thật, quy trình rollout và quay về report-only trong branch protection, cùng các phiên provider đã đăng nhập và benchmark model thật nêu ở các mốc trước. Redmine thật tiếp tục được hoãn. Bản ổn định 1.0.0 chỉ được phát hành khi phạm vi hỗ trợ được xác nhận.
+
+## Hoàn thiện các mục từ kế hoạch ban đầu
+
+| Mục | Phần triển khai trong repo | Còn kiểm chứng ngoài fixture |
+| --- | --- | --- |
+| M01 · Git | Fixture kiểm tra gọi CLI từ thư mục con trong monorepo, đổi gitlink submodule, phát hiện nội dung submodule chưa commit và giữ index của linked worktree có split-index | Cấu hình Git riêng của repo áp dụng thực tế |
+| M06 · Review | Lệnh benchmark `agreement` so các finding đã ghép nhãn giữa hai reviewer theo từng case và biến thể | Nhãn bao phủ do hai kỹ sư xác nhận và số đo agreement trên các phiên thật |
+| M08 · Dừng CLI | Windows yêu cầu dừng cây tiến trình của CLI đang chạy. Fixture sinh tiến trình con và xác nhận nó dừng cùng CLI | Tiến trình đã tự tách hoặc chạy từ xa trên provider thật |
+| M09 · Vòng học | Bài học từ QS-PILOT-01 đã thành regression test cho cả file module cùng tên đã tracked và file mới. Trạng thái runtime ở `.lqh` gốc vẫn nằm ngoài diff của fixture | Thực hành lặp lại trên ticket của nhóm |
+
+Các việc cần môi trường thật vẫn gồm pilot chuyển giữa Codex, Claude Code và Antigravity trong cùng worktree, benchmark A/B kèm telemetry, signer và branch protection cho repo pilot, và phát hành bản ổn định. Redmine thật tiếp tục hoãn theo quyết định trước. Test HTTPS mô phỏng và import JSON đã có kết quả.

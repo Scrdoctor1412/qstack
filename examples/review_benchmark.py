@@ -120,6 +120,33 @@ def score(cases, rows):
             "missing_cases": sorted(set(cases) - set(complete)), "variants": metrics}
 
 
+def agreement(cases, first, second):
+    def indexed(rows):
+        return {(case, variant): set(row["matched_labels"])
+                for case, variants in validate_rows(cases, rows).items()
+                for variant, row in variants.items()}
+
+    left, right = indexed(first), indexed(second)
+    common = sorted(left.keys() & right.keys())
+    compared = []
+    total_shared = total_union = exact = 0
+    for case, variant in common:
+        a, b = left[case, variant], right[case, variant]
+        shared = a & b
+        total_shared += len(shared)
+        total_union += len(a | b)
+        exact += a == b
+        compared.append({"case": case, "variant": variant, "shared": sorted(shared),
+                         "first_only": sorted(a - b), "second_only": sorted(b - a)})
+    missing = sorted(left.keys() ^ right.keys())
+    missing_both = sorted((case, variant) for case in cases for variant in VARIANTS
+                          if (case, variant) not in left and (case, variant) not in right)
+    return {"compared_runs": len(common), "exact_match_rate": ratio(exact, len(common)),
+            "label_overlap": ratio(total_shared, total_union), "runs": compared,
+            "missing_peer": [{"case": case, "variant": variant} for case, variant in missing],
+            "missing_both": [{"case": case, "variant": variant} for case, variant in missing_both]}
+
+
 def main():
     cases = corpus()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -130,16 +157,24 @@ def main():
     prepare.add_argument("variant", choices=VARIANTS)
     report = commands.add_parser("score", help="Score a JSON array of matched run records")
     report.add_argument("results", type=Path)
+    compare = commands.add_parser("agreement", help="Compare matched findings across two independent reviews")
+    compare.add_argument("first", type=Path)
+    compare.add_argument("second", type=Path)
     args = parser.parse_args()
     if args.command == "prompt":
         print(prompt(cases[args.case], args.variant)[0], end="")
     elif args.command == "list":
         print(json.dumps([{"id": c["id"], "category": c["category"]} for c in cases.values()], indent=2))
     else:
+        def read(path):
+            return json.loads(path.read_text(encoding="utf-8"))
+
         try:
-            print(json.dumps(score(cases, json.loads(args.results.read_text(encoding="utf-8"))), indent=2))
+            result = (score(cases, read(args.results)) if args.command == "score" else
+                      agreement(cases, read(args.first), read(args.second)))
         except (KeyError, TypeError, ValueError, OSError) as exc:
             parser.error(str(exc))
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

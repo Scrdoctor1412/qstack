@@ -37,9 +37,9 @@ class WorkflowTests(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo)
 
-    def cli(self, *args, expect=0):
+    def cli(self, *args, expect=0, cwd=None):
         process = subprocess.run(
-            [sys.executable, "-m", "lqh", *map(str, args)], cwd=self.repo,
+            [sys.executable, "-m", "lqh", *map(str, args)], cwd=cwd or self.repo,
             env={**os.environ, "PYTHONPATH": str(SOURCE), "PYTHONDONTWRITEBYTECODE": "1"},
             text=True, capture_output=True, check=False,
         )
@@ -162,6 +162,65 @@ class WorkflowTests(unittest.TestCase):
             ctx = self.cli("context", "R1", "--patch")
             self.assertIn("+    return 2", ctx["patch"])
 
+    def test_monorepo_resume_and_path_filter_use_repository_root(self):
+        mobile = self.repo / "apps" / "mobile"
+        backend = self.repo / "services" / "http api"
+        mobile.mkdir(parents=True)
+        backend.mkdir(parents=True)
+        app = mobile / "app.py"
+        api = backend / "api.py"
+        app.write_text("mobile = 1\n", encoding="utf-8")
+        api.write_text("server = 1\n", encoding="utf-8")
+        self.git("add", "apps", "services")
+        self.git("commit", "-qm", "Monorepo baseline")
+        self.start()
+        app.write_text("mobile = 2\n", encoding="utf-8")
+        api.write_text("server = 2\n", encoding="utf-8")
+        root_context = self.cli("context", "R1")
+        nested = self.cli("context", "R1", "--patch", "--path", "services/http api/api.py", cwd=mobile)
+        self.assertEqual(nested["target"], root_context["target"])
+        self.assertEqual(nested["file_count"], 2)
+        self.assertIn("+server = 2", nested["patch"])
+        self.assertNotIn("mobile = 2", nested["patch"])
+        self.assertEqual(self.cli("resume", "R1", cwd=backend)["target"], root_context["target"])
+
+    def test_split_index_and_linked_worktree_keep_staged_state(self):
+        linked = self.root / "linked"
+        self.git("worktree", "add", "--detach", str(linked), "HEAD")
+        self.addCleanup(self.git, "worktree", "remove", "--force", str(linked))
+        subprocess.check_call(["git", "config", "core.splitIndex", "true"], cwd=linked)
+        self.cli("run", "LINK", "--ticket", self.ticket, "--author", "linked-author", cwd=linked)
+        source = linked / "service.py"
+        source.write_text("def total():\n    return 2\n", encoding="utf-8")
+        subprocess.check_call(["git", "add", "service.py"], cwd=linked)
+        before = subprocess.check_output(["git", "diff", "--cached"], cwd=linked)
+        source.write_text("def total():\n    return 3\n", encoding="utf-8")
+        patched = self.cli("context", "LINK", "--patch", cwd=linked)
+        self.assertIn("+    return 3", patched["patch"])
+        self.assertEqual(subprocess.check_output(["git", "diff", "--cached"], cwd=linked), before)
+        self.assertEqual(self.git("status", "--short"), b"")
+
+    def test_submodule_link_update_and_dirty_contents(self):
+        source = self.root / "submodule-source"
+        source.mkdir()
+        subprocess.check_call(["git", "init", "-q"], cwd=source)
+        (source / "component.txt").write_text("first\n", encoding="utf-8")
+        subprocess.check_call(["git", "add", "component.txt"], cwd=source)
+        identity = ["git", "-c", "user.name=LQH tests", "-c", "user.email=lqh@example.invalid"]
+        subprocess.check_call([*identity, "commit", "-qm", "Submodule base"], cwd=source)
+        self.git("-c", "protocol.file.allow=always", "submodule", "add", str(source), "modules/component")
+        self.git("commit", "-qm", "Track submodule")
+        self.start()
+        module = self.repo / "modules" / "component"
+        content = module / "component.txt"
+        content.write_text("second\n", encoding="utf-8")
+        self.assertIn("changes inside the submodule", self.cli("context", "R1", expect=1))
+        subprocess.check_call([*identity, "commit", "-qam", "Update submodule"], cwd=module)
+        context = self.cli("context", "R1", "--patch", "--path", "modules/component")
+        self.assertEqual([entry["path"] for entry in context["files"]], ["modules/component"])
+        self.assertIn("Subproject commit", context["patch"])
+        self.assertEqual(self.git("diff", "--cached"), b"")
+
     def test_check_argv_and_usage_deduplication(self):
         self.start()
         self.source(2)
@@ -192,14 +251,18 @@ class WorkflowTests(unittest.TestCase):
 
     def test_snapshot_accepts_ignored_workspace_and_keeps_nested_changes(self):
         (self.repo / ".gitignore").write_text("/.lqh/\n", encoding="utf-8")
-        self.git("add", ".gitignore")
-        self.git("commit", "-qm", "Ignore QStack state")
-        self.start()
         nested = self.repo / "module" / ".lqh"
         nested.mkdir(parents=True)
-        (nested / "config.txt").write_text("reviewable\n", encoding="utf-8")
+        config = nested / "config.txt"
+        config.write_text("tracked baseline\n", encoding="utf-8")
+        self.git("add", ".gitignore", "module/.lqh/config.txt")
+        self.git("commit", "-qm", "Ignore root QStack state and track module config")
+        self.start()
+        config.write_text("tracked edit\n", encoding="utf-8")
+        (nested / "new.txt").write_text("untracked edit\n", encoding="utf-8")
         context = self.cli("context", "R1")
-        self.assertEqual([entry["path"] for entry in context["files"]], ["module/.lqh/config.txt"])
+        self.assertEqual([entry["path"] for entry in context["files"]],
+                         ["module/.lqh/config.txt", "module/.lqh/new.txt"])
 
 
 class RedmineTests(unittest.TestCase):
