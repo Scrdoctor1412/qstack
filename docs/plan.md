@@ -130,7 +130,13 @@ Chạy CLI với máy chủ HTTPS cục bộ mô phỏng Redmine và chứng ch�
 
 Kiểm thử này dùng dữ liệu mẫu. Hoãn xác nhận với Redmine thật cho đến khi có máy chủ và quyền đọc ticket thử nghiệm. Các bước chuyển client dùng ticket Markdown hoặc JSON export trong thời gian chờ.
 
+### Kiểm tra handoff cục bộ
+
+Cài ba bộ adapter vào cùng một worktree, commit các file thiết lập rồi mở một ticket Markdown. Ba đường dẫn review trỏ đến cùng playbook. Các lần gọi CLI ở tiến trình riêng đọc được cùng checkpoint, kết quả check và fingerprint. Gate giữ trạng thái `PENDING` khi còn thiếu review. Phép thử xác nhận handoff qua QStack CLI. Claude Code và Antigravity chưa có trong workspace. Lượt kiểm tra discovery và gọi skill trên các client đã đăng nhập vẫn để mở.
+
 ## Benchmark model
+
+Bước đầu của mốc 0.3 đo patch toàn bộ và patch chọn theo file trên cùng fingerprint. Fixture tạo một thay đổi ở file thứ hai sau khi hoàn tất phần thử gate. Kết quả mẫu trên Linux là 917 byte cho toàn bộ patch và 330 byte cho patch của file được chọn. Đây là kích thước dữ liệu trước khi đưa vào model. Benchmark này chưa đo token hoặc chất lượng review.
 
 Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi logic, regression hành vi cũ, async/lifecycle, migration và thay đổi vượt scope. Hai kỹ sư tạo nhãn độc lập, xử lý bất đồng và khóa nhãn trước khi chạy. Reviewer AI nhận ticket và candidate, dùng phiên mới mỗi lượt. So sánh ở cùng model và cùng phiên bản repo giữa luồng đọc diff đầy đủ và LQH. Ghép finding theo vị trí, trigger và tác động. Nếu client thiếu số usage thì để trống.
 
