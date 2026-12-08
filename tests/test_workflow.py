@@ -190,6 +190,17 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(ticket["attachment_names"], ["screen.png"])
         self.assertNotIn("content_url", str(ticket))
 
+    def test_snapshot_accepts_ignored_workspace_and_keeps_nested_changes(self):
+        (self.repo / ".gitignore").write_text("/.lqh/\n", encoding="utf-8")
+        self.git("add", ".gitignore")
+        self.git("commit", "-qm", "Ignore QStack state")
+        self.start()
+        nested = self.repo / "module" / ".lqh"
+        nested.mkdir(parents=True)
+        (nested / "config.txt").write_text("reviewable\n", encoding="utf-8")
+        context = self.cli("context", "R1")
+        self.assertEqual([entry["path"] for entry in context["files"]], ["module/.lqh/config.txt"])
+
 
 class RedmineTests(unittest.TestCase):
     @patch.dict(os.environ, {"LQH_REDMINE_URL": "https://redmine.example.invalid/work", "LQH_REDMINE_API_KEY": "fake"})
