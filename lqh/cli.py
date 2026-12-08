@@ -259,7 +259,9 @@ def agent_prompt(root, task, args):
         "proven or suspected, or severity note with state note. Use "
         'side "before" or "after", anchor "changed" or "context", trigger, impact and evidence. '
         "A changed anchor must cite a removed line on before or an added line on after, rather than "
-        "an unchanged hunk line. Proven needs a reproducible trigger and traced consequence, at level 3. "
+        "an unchanged hunk line. Proven needs a reachable trigger and traced consequence, at level 3. "
+        "If the trigger depends on an unseen caller or an unverified runtime precondition, mark it "
+        "suspected and state the evidence needed. A hypothetical call alone does not establish reachability. "
         "Context anchors cite a file from unchanged_context using side after. Include a related object "
         "with path, integer line, side and reason connecting it to an added or removed line. "
         "Identify V1 legacy behavior, V2 failure paths, V3 hangs, V4 lifecycle, V5 directory users, "

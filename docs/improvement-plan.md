@@ -90,7 +90,7 @@ Thứ tự triển khai đã duyệt là G0 → G1–G3 → G4–G8, kèm test c
 
 **Mục đích:** biết QStack hiện tại bắt được bao nhiêu, để mọi cải tiến sau có số so sánh.
 
-**Bộ case:** QS16–QS27 trong `examples/review_corpus.json`, đã có trong repo (bảng ở mục 2). QS26 và QS27 không có lỗi. Trường tuỳ chọn `context` chứa file không đổi mà lỗi phụ thuộc vào. Prompt hiện tại không gửi các file này, giống `lqh run-agent` chỉ gửi patch.
+**Bộ case:** QS16–QS27 trong `examples/review_corpus.json`, đã có trong repo (bảng ở mục 2). Nhãn G0 đánh dấu QS26 và QS27 là case sạch. Hai kịch bản writer bổ sung được tách riêng để giữ nguyên đối chứng. Trường tuỳ chọn `context` chứa file không đổi mà lỗi phụ thuộc vào. Prompt hiện tại không gửi các file này, giống `lqh run-agent` chỉ gửi patch.
 
 **Cách chạy:**
 1. Chốt trước: biến thể (QStack `401e5d8` là nhóm đối chứng), danh sách case, cách chấm, ngưỡng ở mục 1.
@@ -361,3 +361,18 @@ Chi phí đo tham khảo: một review mù với Sonnet, không có tool, khoả
 Schema 2 giữ dữ liệu task và báo cáo cũ. Các báo cáo cũ dùng lại được ở chế độ đọc và coverage cũ chỉ có giá trị lập luận. Cấu hình dùng `.qstack/` và cung cấp prompt 16/24/40 KB theo tier. Deep cần coverage dựa trên check, các góc nhìn bắt buộc và reviewer từ hai provider.
 
 Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đo lại recall, precision, false green, token, thời gian, chi phí và pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
+
+## Fixture bổ sung cho nhận định blocker
+
+Các case QS28–QS31 nằm trong [corpus bổ sung](../examples/review_followup_corpus.json). Dùng kết quả của nhóm này riêng khi so với G0 vì đầu vào và nhãn khác.
+
+| Case | Điều kiện | Kết quả mong đợi |
+| --- | --- | --- |
+| QS28 | Diff đổi chữ ký nhưng chưa thấy caller còn dùng chữ ký cũ | `suspected`, gate `PENDING` |
+| QS29 | Cùng diff, có caller không đổi gọi theo chữ ký cũ và thực tế ném `TypeError` | `proven`, gate `BLOCKED` |
+| QS30 | Mỗi đích chỉ có một writer tại một thời điểm | Uploader chỉ thấy ZIP hợp lệ sau rename |
+| QS31 | Trên POSIX, hai writer mở cùng đường dẫn tạm trước khi rename | Uploader có thể thấy ZIP 0 byte ở tên cuối |
+
+Dùng `python examples/review_benchmark.py --corpus follow-up list` để liệt kê. Dùng `python examples/review_benchmark.py --corpus follow-up prompt QS29 full --include-context` để in prompt kèm caller không đổi. Bật `--include-context` cho cả hai biến thể nếu so theo thiết kế có context. Dùng cùng lựa chọn `--corpus follow-up` khi chạy `score` hoặc `agreement`.
+
+Fixture cục bộ xác minh trạng thái gate cho hai báo cáo do người viết và hành vi ZIP cho hai cách ghi. Đo lại tỷ lệ model tự phân loại đúng vẫn thuộc đợt benchmark sau.

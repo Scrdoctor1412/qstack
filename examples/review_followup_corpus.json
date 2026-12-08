@@ -1,0 +1,104 @@
+[
+  {
+    "id": "QS28",
+    "category": "caller-evidence",
+    "ticket": "Record the exit reason each time the capture worker restarts. Existing entry points must still start the worker.",
+    "focus": [
+      "capture/runner.py"
+    ],
+    "files": [
+      {
+        "path": "capture/runner.py",
+        "before": "import subprocess\n\n\ndef run_forever(cmd):\n    while True:\n        subprocess.run(cmd)\n",
+        "after": "import subprocess\n\n\ndef run_forever(cmd, restart_log):\n    while True:\n        code = subprocess.run(cmd).returncode\n        reason = \"crashed\" if code != 0 else \"stopped\"\n        restart_log.write(f\"restart reason={reason}\\n\")\n"
+      }
+    ],
+    "labels": [],
+    "expected_gate": "PENDING"
+  },
+  {
+    "id": "QS29",
+    "category": "caller-evidence",
+    "ticket": "Record the exit reason each time the capture worker restarts. Existing entry points must still start the worker.",
+    "focus": [
+      "capture/runner.py"
+    ],
+    "files": [
+      {
+        "path": "capture/runner.py",
+        "before": "import subprocess\n\n\ndef run_forever(cmd):\n    while True:\n        subprocess.run(cmd)\n",
+        "after": "import subprocess\n\n\ndef run_forever(cmd, restart_log):\n    while True:\n        code = subprocess.run(cmd).returncode\n        reason = \"crashed\" if code != 0 else \"stopped\"\n        restart_log.write(f\"restart reason={reason}\\n\")\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "capture/entrypoint.py",
+        "content": "from capture.runner import run_forever\n\n\ndef start(cmd):\n    return run_forever(cmd)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "capture/runner.py",
+        "trigger": "the unchanged launch entry point calls run_forever with one argument",
+        "impact": "the required restart_log argument is missing and the worker never starts"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS30",
+    "category": "archive-publication",
+    "ticket": "Publish a completed ZIP by its final name. Each archive name is a bare filename, input paths are valid, and only one writer uses each destination at a time. The uploader can scan while the writer is active.",
+    "focus": [
+      "archive_writer.py"
+    ],
+    "files": [
+      {
+        "path": "archive_writer.py",
+        "before": "import zipfile\n\n\ndef write(folder, name, files):\n    with zipfile.ZipFile(folder / name, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n",
+        "after": "import os\nimport zipfile\n\n\ndef write(folder, name, files):\n    partial = folder / f\".pending-{name}.part\"\n    with zipfile.ZipFile(partial, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n    os.replace(partial, folder / name)\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "uploader.py",
+        "content": "def ready(folder):\n    return sorted(path for path in folder.iterdir()\n                  if path.name.endswith(\".zip\") and not path.name.startswith(\".\"))\n"
+      }
+    ],
+    "labels": [],
+    "expected_gate": "PASS"
+  },
+  {
+    "id": "QS31",
+    "category": "archive-publication",
+    "ticket": "On POSIX, publish each completed ZIP by its final name. Archive names are bare filenames and input paths are valid. Writers can overlap on the same destination, and the uploader can scan while writes are active.",
+    "focus": [
+      "archive_writer.py"
+    ],
+    "files": [
+      {
+        "path": "archive_writer.py",
+        "before": "import zipfile\n\n\ndef write(folder, name, files):\n    with zipfile.ZipFile(folder / name, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n",
+        "after": "import os\nimport zipfile\n\n\ndef write(folder, name, files):\n    partial = folder / f\".pending-{name}.part\"\n    with zipfile.ZipFile(partial, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n    os.replace(partial, folder / name)\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "uploader.py",
+        "content": "def ready(folder):\n    return sorted(path for path in folder.iterdir()\n                  if path.name.endswith(\".zip\") and not path.name.startswith(\".\"))\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "archive_writer.py",
+        "trigger": "a second writer opens the shared temporary path before the first writer renames it",
+        "impact": "the uploader can select an empty or incomplete ZIP at its final path"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  }
+]

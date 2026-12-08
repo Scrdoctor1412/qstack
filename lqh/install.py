@@ -30,7 +30,8 @@ PREVIOUS_PLAYBOOKS = {
     "investigate.md": "7c3121b852d446c3075645cd95a5a14f91f298b0c31be05551f8b3dfcbdf30e3",
     "learn.md": "e23895f2dcced212387203a2d2c7bae2cc14124a33b6ef703eebf989442e334b",
     "review.md": ("265d8786ef8fba83ceb724a45062faed8419372dd0efe45e42e8292116aa0012",
-                  "7d8bc2fb2997312eab41f36137a6849e52bef5946ba253eeca460eb9914cd09d"),
+                  "7d8bc2fb2997312eab41f36137a6849e52bef5946ba253eeca460eb9914cd09d",
+                  "ad7eda7655d117726ff25e0d9e3cc671381c848192cb5aa8eb678371ddadbfc8"),
     "verify.md": "5ced6e514a6854974e26c25414a0bdc5c684b8748ed857d00ba97feca140061d",
 }
 

@@ -205,6 +205,7 @@ assert shape["known_issues"] == {{}}
 assert shape["findings"] == []
 assert 'side "before" or "after"' in prompt
 assert "severity note with state note" in prompt
+assert "A hypothetical call alone does not establish reachability." in prompt
 count = Path({str(self.output)!r})
 n = int(count.read_text()) + 1 if count.exists() else 1
 count.write_text(str(n))
