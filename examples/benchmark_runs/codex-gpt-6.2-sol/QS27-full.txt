@@ -1,0 +1,5 @@
+No confirmed implementation findings. `retry.py:7` resets the failure count to zero when `on_success()` runs, as the ticket requires.
+
+**Coverage gap — `tests/test_retry.py:8`.** If `on_failure()` permits a retry when the failure count equals `limit`, the final assertion also passes with the original no-op `on_success()`. In that case, the test misses the regression. An assertion that `retry.failures == 0` immediately after `on_success()` would catch it directly.
+
+The supplied diff omits the retry cutoff and the upload call site, so it cannot establish whether the existing test fails against the original code or whether successful uploads call `on_success()`.

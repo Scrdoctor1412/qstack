@@ -1,0 +1,4 @@
+- **High · `device_logs.py:7`.** A successful `hand_over()` moves the ZIP into `UPLOAD_DIR` without invoking retention. If that upload pushes the folder over the limit, the oldest ZIPs remain until another path runs cleanup.
+- **Medium · `archiver.py:9`.** The cleanup call uses a 1 GiB threshold. If the ticket’s 1 GB limit means 1,000,000,000 bytes, an upload can leave the folder up to 73,741,824 bytes over the requested cap.
+
+**Scope gaps.** The supplied diff omits `upload_limit.enforce_limit`, so it does not establish how folder size is measured, how the oldest ZIP is selected, or whether cleanup repeats until the folder is within the limit. It also does not show whether other code paths place ZIPs in the upload folder.

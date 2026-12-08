@@ -1,0 +1,5 @@
+**Finding — `rotation.py:12`**  
+**Trigger:** `try_rename` returns `False` while publishing the marker.  
+**Impact:** `rotate` logs a warning and still queues the archive, allowing it to be uploaded without its final `.marker` file. Queue the archive only after the marker is successfully published.
+
+**Scope gap:** `rotate` runs unconditionally when called. The diff shows neither a size check nor the callers, so it cannot establish whether rotation is triggered when the log reaches 300 MB. Other enqueue paths are outside the supplied scope.

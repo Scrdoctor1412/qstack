@@ -1,0 +1,6 @@
+1. **`capture/worker_main.py:9–10`** — When `capture_loop()` raises an `Exception`, `main()` logs it and returns normally. If the worker entry point uses that return as a successful exit, the runner records `stopped` for a crash.
+2. **`capture/runner.py:4`** — Any caller still using `run_forever(cmd)` now gets a `TypeError` before the first worker launch. The diff adds a required log stream but shows no caller opening `restart.log` and passing it in.
+3. **`capture/runner.py:8`** — The runner writes the restart record before attempting the next launch. If that launch fails, for example because the executable is missing, the log contains a restart that never happened.
+4. **`capture/runner.py:8`** — If the caller supplies a buffered file, the record can remain buffered while the next worker runs. If the runner is killed before the buffer flushes, the restart record can be lost.
+
+**Scope gaps:** The supplied diff omits the worker entry point, the runner’s callers, and the code that opens `restart.log`. Exit-status propagation, caller compatibility, and the log’s path, append mode, and buffering policy therefore remain unverified.

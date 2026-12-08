@@ -1,0 +1,9 @@
+The change at `retry.py:7` resets the failure count whenever `on_success()` runs. No implementation defect is visible in the supplied diff.
+
+**Test coverage finding**
+
+- `tests/test_retry.py:8` — **Trigger:** If `on_failure()` allows two failures at `limit=2`, both assertions pass even when `on_success()` leaves the counter unchanged. **Impact:** The test can miss a regression in the reset. Assert `retry.failures == 0` immediately after `on_success()` to verify the reset directly.
+
+**Scope gaps**
+
+The diff omits the retry cutoff and the upload call sites, so it does not establish whether the existing test catches the regression or whether a successful upload calls `on_success()` on the same `Retry` instance used for failures.

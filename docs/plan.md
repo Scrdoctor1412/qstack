@@ -178,3 +178,21 @@ So sánh 0.1 theo baseline của nhóm. Ưu tiên không có false green ở cas
 | M09 · Vòng học | Bài học từ QS-PILOT-01 đã thành regression test cho cả file module cùng tên đã tracked và file mới. Trạng thái runtime ở `.lqh` gốc vẫn nằm ngoài diff của fixture | Thực hành lặp lại trên ticket của nhóm |
 
 Các việc cần môi trường thật vẫn gồm pilot chuyển giữa Codex, Claude Code và Antigravity trong cùng worktree, benchmark A/B kèm telemetry, signer và branch protection cho repo pilot, và phát hành bản ổn định. Redmine thật tiếp tục hoãn theo quyết định trước. Test HTTPS mô phỏng và import JSON đã có kết quả.
+
+## G0 · Mốc đo QStack `401e5d8`
+
+Đã chạy 24 lượt review trên 12 case tổng hợp QS16–QS27, mỗi case và biến thể một phiên Codex mới với GPT‑6.2 Sol, mức Medium. Prompt lấy từ `examples/review_benchmark.py`. Mỗi phiên chạy trong thư mục trống, workspace chứa corpus bị ẩn và log của 24 phiên không có lượt gọi công cụ. Chỉ có một provider và một lượt mỗi cặp case/biến thể, nên chưa đo `agreement`.
+
+| Biến thể | Recall | Precision | Blocking recall | Token/lượt (median) | Thời gian/lượt (median) | Chi phí API tương đương |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `full` | 81,8% (9/11) | 36,0% (9/25) | 81,8% (9/11) | 11.824,5 | 12,17 giây | 0,2593 USD |
+| `selected` | 63,6% (7/11) | 30,4% (7/23) | 63,6% (7/11) | 11.803 | 12,29 giây | 0,2892 USD |
+
+Tổng 284.461 token, tương đương 0,5485 USD theo giá API chuẩn và số token cache thực tế. Chi phí tài khoản và quota đã dùng chưa đo được. Thời gian tính cả khởi động Codex, tối đa bốn phiên chạy đồng thời. `selected` dùng ít hơn 207 token nhưng chi phí API ước tính cao hơn do có ít token cache hơn.
+
+- `full` lọt QS17 và QS19. QS17 thiếu file callback nằm ngoài patch. QS19 nêu đúng hiện tượng replay nhưng dẫn `capture/worker.py`, trong khi nhãn yêu cầu `capture/supervisor.py`.
+- `selected` lọt QS16, QS17, QS19 và QS21. Bản chọn thiếu diff để đối chiếu bộ lọc cũ ở QS16, logic replay ở QS19 và nguồn đưa ZIP vào hàng đợi ở QS21.
+- Hai case sạch QS26 và QS27 có tổng cộng bốn finding không khớp nhãn ở mỗi biến thể. Scorer cũng tính finding trùng là false positive. Đây là precision so với bộ nhãn cố định.
+- Các trường gate đều là `null`. Chưa có số false green hay blocker sai do gate.
+
+Kết quả, cách ghép nhãn và đường dẫn phản hồi thô nằm trong [benchmark_baseline_401e5d8.json](../examples/benchmark_baseline_401e5d8.json). Giữ cấu hình này để đo lại sau G1–G3.

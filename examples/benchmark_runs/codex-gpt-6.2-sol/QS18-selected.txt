@@ -1,0 +1,4 @@
+- **`reader_upload.py:9` — A malformed filename aborts the scan.** If `names` contains `reader_2025-02-30.txt` or `reader_notes.txt`, `date.fromisoformat()` raises `ValueError`. The function returns no upload list, so valid logs from earlier days are skipped for that run.
+- **`reader_upload.py:7–9` — Files outside the required naming pattern can be selected.** If `names` contains `reader_2025-01-01.txt.bak` and that date is earlier than `today`, `pending()` includes the backup in the upload list because it checks only the prefix and date slice.
+
+**Scope gap:** The diff shows only filename selection. It excludes today’s correctly named file from `pending()`, but the upload call, device-side file handling, and source of `today` are outside the supplied diff, so end-to-end upload and retention cannot be verified.

@@ -1,0 +1,8 @@
+No confirmed actionable findings in the supplied diff. At `logs/upload_job.py:5`, `upload(archive)` delegates to `CloudUploader.shared().upload(archive)`, as requested for this entry point.
+
+**Scope gaps**
+
+| File and line | Trigger | Impact |
+| --- | --- | --- |
+| `logs/upload_job.py:5` | A finished archive reaches the shared uploader. | The uploader implementation is outside the diff, so the shared sign-in path, `/logs` routing, 30-second timeout behavior, and caller-visible return and error behavior remain unverified. |
+| `logs/upload_job.py:4` | A caller submits an archive or uses another upload entry point. | Call sites and other upload paths are outside the diff, so it is unclear whether this function receives only finished archives and whether every log upload uses the shared sign-in path. |

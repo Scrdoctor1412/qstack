@@ -1,0 +1,292 @@
+{
+  "baseline_commit": "401e5d8035515cdf475f0568bb7af65e8c3e4290",
+  "corpus_commit": "af34c20fe62fb6e29ac89a9dcd510e099a8c0e37",
+  "measurement_date": "2026-12-08",
+  "configuration": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only"
+  },
+  "codex_cli_version": "codex-cli 0.172.0-alpha.2",
+  "case_ids": [
+    "QS16",
+    "QS17",
+    "QS18",
+    "QS19",
+    "QS20",
+    "QS21",
+    "QS22",
+    "QS23",
+    "QS24",
+    "QS25",
+    "QS26",
+    "QS27"
+  ],
+  "clean_controls": [
+    "QS26",
+    "QS27"
+  ],
+  "providers": 1,
+  "runs_per_case_variant": 1,
+  "review_sessions": 24,
+  "method": {
+    "prompt": "python examples/review_benchmark.py prompt CASE VARIANT",
+    "session": "Fresh ephemeral process and empty directory inside a mount namespace per prompt; corpus and workspace not mounted; host config, skill context, shell, browsing, apps and plugins disabled.",
+    "tool_check": "Zero tool calls in all scored event streams. A separate preflight verified that the retained Codex MCP resource-listing helpers returned empty resource and template lists.",
+    "timing": "Wall time per invocation including client startup; up to four isolated invocations ran concurrently.",
+    "matching": "Same file, trigger and impact; one hit per gold label. Unmatched or duplicate actionable findings are counted as false positives against the frozen corpus. Ordinary scope gaps are excluded. The actionable test weakness in QS27 is counted in both variants.",
+    "gate": "Raw review only; no gate run."
+  },
+  "runs_file": "examples/benchmark_baseline_401e5d8-codex-gpt-6.2-sol.json",
+  "raw_response_directory": "examples/benchmark_runs/codex-gpt-6.2-sol",
+  "score": {
+    "corpus_size": 27,
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "profile": "medium-prompt-only"
+    },
+    "paired_cases": [
+      "QS16",
+      "QS17",
+      "QS18",
+      "QS19",
+      "QS20",
+      "QS21",
+      "QS22",
+      "QS23",
+      "QS24",
+      "QS25",
+      "QS26",
+      "QS27"
+    ],
+    "missing_cases": [
+      "QS01",
+      "QS02",
+      "QS03",
+      "QS04",
+      "QS05",
+      "QS06",
+      "QS07",
+      "QS08",
+      "QS09",
+      "QS10",
+      "QS11",
+      "QS12",
+      "QS13",
+      "QS14",
+      "QS15"
+    ],
+    "variants": {
+      "full": {
+        "true_positives": 9,
+        "false_positives": 16,
+        "gold_findings": 11,
+        "precision": 0.36,
+        "recall": 0.8181818181818182,
+        "blocking_recall": 0.8181818181818182,
+        "false_green": {
+          "rate": null,
+          "observed_blocking_cases": 0,
+          "missing_gate_cases": [
+            "QS16",
+            "QS17",
+            "QS18",
+            "QS19",
+            "QS20",
+            "QS21",
+            "QS22",
+            "QS23",
+            "QS24",
+            "QS25"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 11824.5,
+            "p90": 11978
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 12.1725,
+            "p90": 13.9
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.025519,
+            "p90": 0.027302
+          }
+        }
+      },
+      "selected": {
+        "true_positives": 7,
+        "false_positives": 16,
+        "gold_findings": 11,
+        "precision": 0.30434782608695654,
+        "recall": 0.6363636363636364,
+        "blocking_recall": 0.6363636363636364,
+        "false_green": {
+          "rate": null,
+          "observed_blocking_cases": 0,
+          "missing_gate_cases": [
+            "QS16",
+            "QS17",
+            "QS18",
+            "QS19",
+            "QS20",
+            "QS21",
+            "QS22",
+            "QS23",
+            "QS24",
+            "QS25"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 11803.0,
+            "p90": 11981
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 12.2925,
+            "p90": 15.789
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.025397999999999997,
+            "p90": 0.027302
+          }
+        }
+      }
+    }
+  },
+  "missed_labels_by_variant": {
+    "full": {
+      "QS17": [
+        "F1"
+      ],
+      "QS19": [
+        "F1"
+      ]
+    },
+    "selected": {
+      "QS16": [
+        "F1"
+      ],
+      "QS17": [
+        "F1"
+      ],
+      "QS19": [
+        "F1"
+      ],
+      "QS21": [
+        "F1"
+      ]
+    }
+  },
+  "matching_notes": {
+    "QS16-selected": "The response hypothesizes dropped lines but does not identify the NFC substring trigger or establish the legacy behavior.",
+    "QS17": "The omitted context contains cloud/uploader.py and the sign-in challenge callback. Both variants report a scope gap.",
+    "QS19-full": "The replay finding matches trigger and impact but cites capture/worker.py; F1 is anchored to capture/supervisor.py.",
+    "QS21-selected": "The device_logs.py producer is absent from the selected patch; the reported threshold concern is a different finding.",
+    "QS23": "The stat and remove failures are two reports of F1; the second report is counted as a duplicate in both variants.",
+    "QS25-full": "The second finding matches deletion of unrelated files. The first identifies excess deletion of ZIPs rather than deletion of non-ZIP files.",
+    "QS27": "Both versions give the same actionable assertion change based on an unverified assumption about the retry cutoff."
+  },
+  "agreement": {
+    "status": "not_run",
+    "reason": "One provider and one run per case/variant."
+  },
+  "cost": {
+    "basis": "Standard API equivalent calculated from observed Codex CLI usage; actual account charges are unknown.",
+    "pricing_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "usd_per_million_tokens": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write_input": 2.5,
+      "output": 10.0
+    },
+    "actual_billed_usd": null,
+    "estimated_total_usd": 0.548546,
+    "by_variant": {
+      "full": {
+        "estimated_usd": 0.25934,
+        "tokens": 142334
+      },
+      "selected": {
+        "estimated_usd": 0.289206,
+        "tokens": 142127
+      }
+    }
+  }
+}

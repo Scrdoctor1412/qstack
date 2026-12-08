@@ -1,0 +1,7 @@
+| File and line | Trigger | Impact |
+|---|---|---|
+| `device_info.py:5` | `su` waits indefinitely for authorization or `getprop` hangs. | `serial()` has no timeout, so a synchronous call during startup can prevent the service from becoming ready. |
+| `device_info.py:5` | `su` is missing or cannot be executed. | `subprocess.run()` raises `OSError` before the `"unknown"` fallback, so an uncaught exception can abort startup. |
+| `device_info.py:7` | The command exits unsuccessfully and leaves nonempty stdout. | `serial()` returns that output as the device serial because it ignores the exit status. |
+
+**Scope gap.** The diff adds the root-shell lookup to `serial()` but shows no service startup code or caller. It therefore does not establish that the lookup runs when the service starts.

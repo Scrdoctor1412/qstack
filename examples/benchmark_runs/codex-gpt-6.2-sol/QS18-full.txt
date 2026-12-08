@@ -1,0 +1,4 @@
+- `reader_upload.py:9` — A name such as `reader_2026-12-07.txt.bak` passes the prefix and date checks. If its date is earlier than `today`, `pending()` selects a file outside the ticket’s `reader_YYYY-MM-DD.txt` format.
+- `reader_upload.py:9` — A name such as `reader_2026-02-30.txt` raises `ValueError` and aborts `pending()`. Valid earlier-day logs in the same listing are never returned.
+
+The supplied diff covers file selection only. It excludes a correctly named file dated `today` from the returned list. The upload and device cleanup code are outside the supplied scope, so the diff does not establish that earlier logs are uploaded or that today’s file stays on the device.

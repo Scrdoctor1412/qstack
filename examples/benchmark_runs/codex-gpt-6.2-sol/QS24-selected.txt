@@ -1,0 +1,3 @@
+**Finding — `rotation.py`, line 12.** When `try_rename` returns `False` and no final marker exists, `rotate()` logs a warning and still queues the archive. The uploader can receive an archive without its size-limit marker, violating the ticket. Queue the archive only after the marker is in place.
+
+**Scope gap.** The diff shows no size check or call sites for `rotate()`, so it cannot establish whether rotation is triggered when the log reaches 300 MB.

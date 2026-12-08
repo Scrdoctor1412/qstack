@@ -1,0 +1,10 @@
+**Finding — `collector/line_filter.py:5`**
+
+- **Trigger:** The collector uses `keep()` on a line the app currently saves whose tag is outside `Reader`, `CardService`, and `NfcService`.
+- **Impact:** The collector drops the line, violating the ticket’s requirement to preserve the app’s log output. The filter also ignores `message`, so it cannot reproduce any message-based rules the app may have.
+- **Action:** Compare the predicate with the app’s existing selection rules and carry those rules over. The supplied diff does not establish that either case occurs.
+
+**Scope gaps**
+
+- `app/device_logger.py` is listed as changed, but its diff is missing. The existing selection rules and removal of the app logger cannot be verified.
+- The supplied diff only defines a predicate. It does not show the collector calling it, capturing device logs, or saving the selected lines.
