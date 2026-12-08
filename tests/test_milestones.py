@@ -19,7 +19,7 @@ REPORT = {"scope": "service.py", "coverage": {"AC1": {"status": "covered", "evid
 class BenchmarkTests(unittest.TestCase):
     def test_blind_prompts_and_paired_scoring(self):
         cases = review_benchmark.corpus()
-        self.assertEqual(len(cases), 15)
+        self.assertEqual(len(cases), 27)
         for case in cases.values():
             all_prompt, all_bytes = review_benchmark.prompt(case, "full")
             selected, selected_bytes = review_benchmark.prompt(case, "selected")
@@ -27,6 +27,8 @@ class BenchmarkTests(unittest.TestCase):
             self.assertNotIn("matched_labels", all_prompt)
             for label in case["labels"]:
                 self.assertNotIn(label["impact"], selected)
+            for context in case.get("context", []):
+                self.assertNotIn(context["content"], all_prompt)
         common = {"provider": "fixture", "model": "fixture-model", "profile": "same",
                   "false_positives": 0, "seconds": 1.0}
         results = [
@@ -86,7 +88,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(result["label_overlap"], 0)
         self.assertEqual(result["runs"][1]["first_only"], ["F1"])
         self.assertEqual(result["missing_peer"], [{"case": "QS05", "variant": "selected"}])
-        self.assertEqual(len(result["missing_both"]), 27)
+        self.assertEqual(len(result["missing_both"]), 51)
         self.assertIn({"case": "QS02", "variant": "full"}, result["missing_both"])
         self.assertIsNone(review_benchmark.agreement(case, first[:1], second[1:])["label_overlap"])
 

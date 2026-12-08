@@ -121,7 +121,7 @@ python examples/review_benchmark.py score results.json
 python examples/review_benchmark.py agreement first-review.json second-review.json
 ```
 
-Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
+Bộ case có 27 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Trường `context` tuỳ chọn chứa file không đổi mà lỗi phụ thuộc vào. Prompt hiện tại không gửi các file này, giống `lqh run-agent` chỉ gửi patch. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
 
 ```json
 [
