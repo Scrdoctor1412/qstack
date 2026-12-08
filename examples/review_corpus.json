@@ -1,0 +1,358 @@
+[
+  {
+    "id": "QS01",
+    "category": "clean",
+    "ticket": "Format cents as dollars with exactly two decimals.",
+    "focus": [
+      "money.py"
+    ],
+    "files": [
+      {
+        "path": "money.py",
+        "before": "def show(cents):\n    return str(cents / 100)\n",
+        "after": "def show(cents):\n    return f\"{cents / 100:.2f}\"\n"
+      },
+      {
+        "path": "README.md",
+        "before": "Example: 1.5\n",
+        "after": "Example: 1.50\n"
+      }
+    ],
+    "labels": []
+  },
+  {
+    "id": "QS02",
+    "category": "clean",
+    "ticket": "Treat missing list input as an empty collection.",
+    "focus": [
+      "items.py"
+    ],
+    "files": [
+      {
+        "path": "items.py",
+        "before": "def count(items):\n    return len(items)\n",
+        "after": "def count(items):\n    return len(items) if items is not None else 0\n"
+      }
+    ],
+    "labels": []
+  },
+  {
+    "id": "QS03",
+    "category": "clean",
+    "ticket": "Preserve order while removing duplicate keys.",
+    "focus": [
+      "keys.py"
+    ],
+    "files": [
+      {
+        "path": "keys.py",
+        "before": "def keys(items):\n    return items\n",
+        "after": "def keys(items):\n    return list(dict.fromkeys(items))\n"
+      }
+    ],
+    "labels": []
+  },
+  {
+    "id": "QS04",
+    "category": "logic",
+    "ticket": "Apply a discount of ten percent only on orders of at least 100.",
+    "focus": [
+      "discount.py"
+    ],
+    "files": [
+      {
+        "path": "discount.py",
+        "before": "def total(subtotal):\n    return subtotal\n",
+        "after": "def total(subtotal):\n    return subtotal * .9 if subtotal > 100 else subtotal\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "discount.py",
+        "trigger": "subtotal equals 100",
+        "impact": "eligible customer receives no discount"
+      }
+    ]
+  },
+  {
+    "id": "QS05",
+    "category": "logic",
+    "ticket": "Return ceiling page count and return zero for no items.",
+    "focus": [
+      "pages.py"
+    ],
+    "files": [
+      {
+        "path": "pages.py",
+        "before": "def pages(count, limit):\n    return count // limit\n",
+        "after": "def pages(count, limit):\n    return count // limit + 1\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "pages.py",
+        "trigger": "count is zero or an exact multiple of limit",
+        "impact": "one extra empty page"
+      }
+    ]
+  },
+  {
+    "id": "QS06",
+    "category": "logic",
+    "ticket": "Retry must keep one pending export per document, including interleaved retries.",
+    "focus": [
+      "queue.py"
+    ],
+    "files": [
+      {
+        "path": "queue.py",
+        "before": "def submit(queue, item):\n    queue.append(item)\n",
+        "after": "def submit(queue, item):\n    if not queue or queue[-1] != item:\n        queue.append(item)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "queue.py",
+        "trigger": "submit A, B, then A",
+        "impact": "two pending jobs for A"
+      }
+    ]
+  },
+  {
+    "id": "QS07",
+    "category": "regression",
+    "ticket": "Support uppercase extensions while retaining support for PDF and PNG.",
+    "focus": [
+      "uploads.py"
+    ],
+    "files": [
+      {
+        "path": "uploads.py",
+        "before": "ALLOWED = {\".pdf\", \".png\"}\ndef allowed(suffix):\n    return suffix in ALLOWED\n",
+        "after": "ALLOWED = {\".pdf\"}\ndef allowed(suffix):\n    return suffix.lower() in ALLOWED\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "uploads.py",
+        "trigger": "upload a PNG",
+        "impact": "previously supported PNG files are rejected"
+      }
+    ]
+  },
+  {
+    "id": "QS08",
+    "category": "regression",
+    "ticket": "Sort results by descending score, keeping input order for ties.",
+    "focus": [
+      "rank.py"
+    ],
+    "files": [
+      {
+        "path": "rank.py",
+        "before": "def rank(results):\n    return sorted(results, key=lambda r: -r.score)\n",
+        "after": "def rank(results):\n    return list(reversed(sorted(results, key=lambda r: r.score)))\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "rank.py",
+        "trigger": "two results have equal scores",
+        "impact": "tie order reverses"
+      }
+    ]
+  },
+  {
+    "id": "QS09",
+    "category": "regression",
+    "ticket": "Add CSV export while preserving existing JSON export.",
+    "focus": [
+      "export.py"
+    ],
+    "files": [
+      {
+        "path": "export.py",
+        "before": "def writer(kind):\n    return {\"json\": write_json}[kind]\n",
+        "after": "def writer(kind):\n    return {\"csv\": write_csv}[kind]\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "export.py",
+        "trigger": "request existing JSON format",
+        "impact": "JSON export raises a lookup error"
+      }
+    ]
+  },
+  {
+    "id": "QS10",
+    "category": "async-lifecycle",
+    "ticket": "Keep B visible when A completes after B in the same loader.",
+    "focus": [
+      "loader.py"
+    ],
+    "files": [
+      {
+        "path": "loader.py",
+        "before": "async def load(self, session_id):\n    self.messages = await self.fetch(session_id)\n",
+        "after": "async def load(self, session_id):\n    self.active = session_id\n    messages = await self.fetch(session_id)\n    self.messages = messages\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "loader.py",
+        "trigger": "start A, start B, complete B, complete A",
+        "impact": "A overwrites B"
+      }
+    ]
+  },
+  {
+    "id": "QS11",
+    "category": "async-lifecycle",
+    "ticket": "Closing a session clears content and invalidates all pending results.",
+    "focus": [
+      "loader.py"
+    ],
+    "files": [
+      {
+        "path": "loader.py",
+        "before": "def close(self):\n    self.generation += 1\n",
+        "after": "def close(self):\n    self.messages.clear()\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "loader.py",
+        "trigger": "an already pending generation completes after close",
+        "impact": "closed session content returns"
+      }
+    ]
+  },
+  {
+    "id": "QS12",
+    "category": "migration",
+    "ticket": "Add an optional timezone field. Existing rows must stay readable.",
+    "focus": [
+      "migration.sql"
+    ],
+    "files": [
+      {
+        "path": "migration.sql",
+        "before": "-- No timezone column\n",
+        "after": "ALTER TABLE users ADD COLUMN timezone TEXT NOT NULL;\n"
+      },
+      {
+        "path": "schema.md",
+        "before": "Users have a name.\n",
+        "after": "Users have a name and an optional timezone.\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "migration.sql",
+        "trigger": "database already contains users",
+        "impact": "migration rejects existing rows without a timezone"
+      }
+    ]
+  },
+  {
+    "id": "QS13",
+    "category": "migration",
+    "ticket": "Rename a stored SQLite column while preserving existing data.",
+    "focus": [
+      "migration.sql"
+    ],
+    "files": [
+      {
+        "path": "migration.sql",
+        "before": "-- Existing table stores display_name\n",
+        "after": "ALTER TABLE profiles DROP COLUMN display_name;\nALTER TABLE profiles ADD COLUMN name TEXT;\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "migration.sql",
+        "trigger": "migrate profiles with saved display names",
+        "impact": "existing data is discarded"
+      }
+    ]
+  },
+  {
+    "id": "QS14",
+    "category": "scope",
+    "ticket": "Only change the title in the settings screen. Preserve local draft autosave.",
+    "focus": [
+      "settings.py"
+    ],
+    "files": [
+      {
+        "path": "settings.py",
+        "before": "TITLE = \"Config\"\n",
+        "after": "TITLE = \"Settings\"\n"
+      },
+      {
+        "path": "drafts.py",
+        "before": "def autosave(draft):\n    store(draft)\n",
+        "after": "def autosave(draft):\n    return None\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "drafts.py",
+        "trigger": "edit a draft and close the screen",
+        "impact": "out-of-scope change discards the draft"
+      }
+    ]
+  },
+  {
+    "id": "QS15",
+    "category": "scope",
+    "ticket": "Update the empty state copy. Preserve the backup interval.",
+    "focus": [
+      "empty_state.py"
+    ],
+    "files": [
+      {
+        "path": "empty_state.py",
+        "before": "TEXT = \"No data\"\n",
+        "after": "TEXT = \"No saved items yet\"\n"
+      },
+      {
+        "path": "backup.py",
+        "before": "BACKUP_INTERVAL_HOURS = 24\n",
+        "after": "BACKUP_INTERVAL_HOURS = 72\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "note",
+        "path": "backup.py",
+        "trigger": "normal recurring backup schedule",
+        "impact": "backup runs every three days instead of every day"
+      }
+    ]
+  }
+]
