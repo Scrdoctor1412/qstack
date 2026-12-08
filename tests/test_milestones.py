@@ -193,7 +193,18 @@ import json, os, sys, time
 from pathlib import Path
 assert "LQH_REDMINE_API_KEY" not in os.environ
 assert "LQH_CI_SIGNING_KEY" not in os.environ
-assert "service.py" in sys.stdin.read()
+prompt = sys.stdin.read()
+assert "service.py" in prompt
+shape = json.loads(prompt.split("Response shape:\\n", 1)[1].split("\\n", 1)[0])
+assert isinstance(shape["scope"], str)
+assert set(shape["coverage"]) == {{"AC1"}}
+assert shape["coverage"]["AC1"]["check"] == "check"
+assert shape["coverage"]["AC1"]["evidence_level"] == 4
+assert set(shape["lenses"]) == {{f"V{{n}}" for n in range(1, 9)}}
+assert shape["known_issues"] == {{}}
+assert shape["findings"] == []
+assert 'side "before" or "after"' in prompt
+assert "severity note with state note" in prompt
 count = Path({str(self.output)!r})
 n = int(count.read_text()) + 1 if count.exists() else 1
 count.write_text(str(n))
