@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from . import state
+from . import ci, state
 from .repository import LqhError
 
 MAX_OUTPUT = 2_000_000
@@ -125,7 +125,8 @@ def kill_child(process):
 
 
 def invoke(argv, prompt, timeout, stopped):
-    env = {key: value for key, value in os.environ.items() if key != "LQH_REDMINE_API_KEY"}
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("LQH_REDMINE_API_KEY", ci.KEY_VARIABLE)}
     with (
         tempfile.TemporaryDirectory(prefix="lqh-agent-") as cwd,
         tempfile.TemporaryFile() as stdin,

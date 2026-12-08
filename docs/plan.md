@@ -161,4 +161,9 @@ Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi log
 
 So sánh 0.1 theo baseline của nhóm. Ưu tiên không có false green ở case blocking, giữ recall các lỗi có tác động, sau đó giảm median token và thời gian. Fixture đi kèm chứng minh hành vi của CLI. Số byte của một patch mẫu chưa cho biết precision, recall hoặc chi phí chạy model.
 
-Bản 0.1 dùng workflow tương tác và gate cục bộ. Gate kiểm tra snapshot, trạng thái test và hình thức evidence. Chất lượng lập luận và độ độc lập của review dựa vào phiên reviewer. Phạm vi kiểm thử headless, client có đăng nhập và Redmine thật được ghi trong các mốc bên trên.
+## Triển khai mốc 0.5 và bản RC 1.0
+
+- Gate CI xuất manifest cho commit đã có check và review, ghi fingerprint, contract hash, repository và issuer. Mặc định là report-only. Enforce yêu cầu chữ ký từ nơi tin cậy, đúng commit, repository, issuer và contract hash đã cấu hình. Workflow thử nghiệm dùng commit tổng hợp và giữ branch protection hiện tại.
+- Phiên bản đóng gói `1.0.0rc1` thêm định danh schema cho SQLite, sao lưu database qua lệnh `lqh backup`, hướng dẫn nâng cấp và khôi phục. Database 0.1.0 được đọc theo cấu trúc cũ và nâng metadata trong giao dịch, giữ nội dung task. Schema mới hơn được từ chối.
+- Pilot nâng cấp đã tạo task, checkpoint và check bằng CLI 0.1.0. Bản RC sao lưu schema 0, nâng database lên schema 1 và cho cùng kết quả `resume`.
+- Còn cần kiểm chứng workflow enforce với nguồn ký tin cậy của một repo thật, quy trình rollout và quay về report-only trong branch protection, cùng các phiên provider đã đăng nhập và benchmark model thật nêu ở các mốc trước. Redmine thật tiếp tục được hoãn. Bản ổn định 1.0.0 chỉ được phát hành khi phạm vi hỗ trợ được xác nhận.

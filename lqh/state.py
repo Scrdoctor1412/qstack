@@ -1,13 +1,16 @@
 """Transactional local task state, validation, and gate rules."""
 from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
+import tempfile
 
 from .repository import LqhError, changes, valid_anchor
 
 TIERS = {"fast": (8000, 2400, 1), "standard": (22000, 6400, 1), "deep": (60000, 12000, 2)}
+SCHEMA_VERSION = 1
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 HIGH_RISK = re.compile(
     r"(?:^|[/_.-])(auth|payment|billing|migration[s]?|permission[s]?|"
@@ -53,10 +56,22 @@ def workspace(root, *, create=False):
 
 @contextmanager
 def database(root, *, write=False):
-    db = sqlite3.connect(workspace(root) / "tasks.sqlite3", timeout=10)
+    path = workspace(root) / "tasks.sqlite3"
+    db = (sqlite3.connect(path, timeout=10) if write else
+          sqlite3.connect(path.resolve().as_uri() + "?mode=ro", timeout=10, uri=True))
     try:
         if write:
             db.execute("BEGIN IMMEDIATE")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise LqhError(f"Task database schema {version} requires a newer QStack")
+        if write and version == 0:
+            db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+            columns = {row[1]: (row[2].upper(), row[3], row[5])
+                       for row in db.execute("PRAGMA table_info(tasks)")}
+            if columns != {"id": ("TEXT", 0, 1), "body": ("TEXT", 1, 0)}:
+                raise LqhError("Unrecognized legacy task database schema")
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         yield db
     finally:
         if db.in_transaction:
@@ -67,8 +82,25 @@ def database(root, *, write=False):
 def init(root):
     workspace(root, create=True)
     with database(root, write=True) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
         db.commit()
+
+
+def backup(root, destination):
+    destination = Path(destination).absolute()
+    if destination.exists():
+        raise LqhError("Backup destination already exists")
+    with database(root) as source, tempfile.TemporaryDirectory(
+        prefix=".qstack-backup-", dir=destination.parent,
+    ) as folder:
+        temporary = Path(folder) / "tasks.sqlite3"
+        target = sqlite3.connect(temporary)
+        try:
+            source.backup(target)
+            version = target.execute("PRAGMA user_version").fetchone()[0]
+        finally:
+            target.close()
+        os.link(temporary, destination)
+    return {"file": str(destination), "schema": version}
 
 
 def load(db, task_id):

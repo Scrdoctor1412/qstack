@@ -12,10 +12,15 @@ class LqhError(Exception):
     """An actionable workflow error."""
 
 
+def git_environment(env=None):
+    return {key: value for key, value in (os.environ if env is None else env).items()
+            if key not in ("LQH_CI_SIGNING_KEY", "LQH_REDMINE_API_KEY")}
+
+
 def git(cwd, *args, env=None):
     result = subprocess.run(
         ["git", "--no-optional-locks", "--literal-pathspecs", *args], cwd=cwd,
-        env=env, capture_output=True, check=False,
+        env=git_environment(env), capture_output=True, check=False,
     )
     if result.returncode:
         raise LqhError(result.stderr.decode("utf-8", "replace").strip() or "Git failed")
@@ -48,7 +53,7 @@ def snapshot(root, base):
     real_index = Path(os.fsdecode(index_name.rstrip(b"\r\n")))
     with tempfile.TemporaryDirectory(prefix="lqh-index-") as temp:
         index = Path(temp) / "index"
-        env = {**os.environ, "GIT_INDEX_FILE": str(index)}
+        env = {**git_environment(), "GIT_INDEX_FILE": str(index)}
         staged_tree = head
         if real_index.exists():
             shutil.copyfile(real_index, index)
@@ -86,7 +91,7 @@ def bounded_patch(root, target, limit, paths):
         "--ignore-submodules=none", "--unified=3", target["base"], target["tree"], "--", *paths,
     ]
     with tempfile.TemporaryFile() as stderr, subprocess.Popen(
-        args, cwd=root, stdout=subprocess.PIPE, stderr=stderr,
+        args, cwd=root, env=git_environment(), stdout=subprocess.PIPE, stderr=stderr,
     ) as process:
         patch = process.stdout.read(limit + 1)
         if len(patch) > limit:
