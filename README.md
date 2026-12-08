@@ -63,7 +63,7 @@ Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity
 
 Từ terminal khác, chạy `lqh stop-agent R1234 review-1` để yêu cầu dừng. Chạy lại lệnh ban đầu với `--resume` để mở phiên mới từ cùng candidate và giữ lịch sử các lần thử. Khi fingerprint hay cài đặt provider đổi, đặt ID lần chạy mới. Lần chạy đã thành công trả lại kết quả đã lưu. Retry tự động dành cho lỗi thoáng qua được nhận diện, còn lỗi đăng nhập được báo qua trạng thái `login-required`.
 
-Các lượt chạy có telemetry lưu số liệu provider trả về trong `agent-status`. Khi dữ liệu chưa có tổng token, báo cáo giữ các trường gốc đã nhận. Kiểm thử end-to-end trên các CLI đã đăng nhập đang chờ môi trường phù hợp. Trên Windows dùng executable gốc của provider. Stop trên Windows hiện dừng tiến trình CLI trực tiếp và còn cần kiểm chứng việc dọn tiến trình phụ trên client thật.
+Các lượt chạy có telemetry lưu số liệu provider trả về trong `agent-status`. Khi dữ liệu chưa có tổng token, báo cáo giữ các trường gốc đã nhận. Kiểm thử end-to-end trên các CLI đã đăng nhập đang chờ môi trường phù hợp. Trên Windows dùng executable gốc của provider. Khi CLI còn chạy, QStack yêu cầu Windows dừng cây tiến trình của CLI và thử dừng tiến trình trực tiếp nếu cần. Tiến trình đã tự tách hoặc tiếp tục chạy từ xa cần kiểm thử riêng trên client thật.
 
 ## Phạm vi kiểm chứng
 
@@ -118,6 +118,7 @@ python examples/review_benchmark.py list
 python examples/review_benchmark.py prompt QS14 full
 python examples/review_benchmark.py prompt QS14 selected
 python examples/review_benchmark.py score results.json
+python examples/review_benchmark.py agreement first-review.json second-review.json
 ```
 
 Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
@@ -133,6 +134,8 @@ Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corp
 ```
 
 `false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng case thiếu cặp. Chi phí và tỷ lệ false green dùng mẫu có số đo tương ứng ở cả hai biến thể.
+
+`agreement` nhận hai tập kết quả đã ghép finding về nhãn gốc. Lệnh so cùng case và biến thể, báo tỷ lệ trùng toàn bộ, độ giao nhau của các tập nhãn, những lượt thiếu một reviewer và lượt cả hai chưa chạy. Một cặp cùng rỗng được tính vào tỷ lệ trùng toàn bộ. Độ giao nhau trả `null` khi cả hai phía không ghép được nhãn nào.
 
 Tài liệu tích hợp chính thức
 

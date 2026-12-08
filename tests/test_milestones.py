@@ -70,6 +70,26 @@ class BenchmarkTests(unittest.TestCase):
         _, line = agent.command("antigravity", "agy", None, "prompt")
         self.assertEqual(json.loads(line)["message"]["content"], "prompt")
 
+    def test_reviewer_agreement_pairs_only_matching_cases_and_variants(self):
+        case = review_benchmark.corpus()
+        template = {"provider": "fixture", "model": "fixture-model", "profile": "same",
+                    "false_positives": 0, "gate": None, "variant": "full", "matched_labels": []}
+        first = [
+            {**template, "case": "QS01"},
+            {**template, "case": "QS04", "matched_labels": ["F1"]},
+            {**template, "case": "QS05", "variant": "selected"},
+        ]
+        second = [{**template, "case": "QS04"}, {**template, "case": "QS01"}]
+        result = review_benchmark.agreement(case, first, second)
+        self.assertEqual(result["compared_runs"], 2)
+        self.assertEqual(result["exact_match_rate"], .5)
+        self.assertEqual(result["label_overlap"], 0)
+        self.assertEqual(result["runs"][1]["first_only"], ["F1"])
+        self.assertEqual(result["missing_peer"], [{"case": "QS05", "variant": "selected"}])
+        self.assertEqual(len(result["missing_both"]), 27)
+        self.assertIn({"case": "QS02", "variant": "full"}, result["missing_both"])
+        self.assertIsNone(review_benchmark.agreement(case, first[:1], second[1:])["label_overlap"])
+
     def test_local_process_and_run_lock(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root)
@@ -86,6 +106,38 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual((status, code, output.strip()), ("completed", 0, "prompt"))
                 hang = [sys.executable, "-c", "import time; time.sleep(5)"]
                 self.assertEqual(agent.invoke(hang, "", .1, lambda: False)[0], "timed-out")
+
+    def test_stop_cleans_up_spawned_process_tree(self):
+        with tempfile.TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            heartbeat = root / "heartbeat"
+            stop_fixture = root / "stop-fixture"
+            worker = """
+import sys
+import time
+from pathlib import Path
+
+heartbeat, stop = map(Path, sys.argv[1:])
+while not stop.exists():
+    with heartbeat.open("ab") as stream:
+        stream.write(b"x")
+    time.sleep(.03)
+"""
+            provider = "import subprocess, sys; subprocess.run([sys.executable, '-c', *sys.argv[1:]], check=True)"
+            command = [sys.executable, "-c", provider, worker, str(heartbeat), str(stop_fixture)]
+
+            def worker_started():
+                return heartbeat.exists() and heartbeat.stat().st_size > 0
+
+            try:
+                status, _, _ = agent.invoke(command, "", 15, worker_started)
+                self.assertEqual(status, "stopped")
+                self.assertTrue(worker_started())
+                count = heartbeat.stat().st_size
+                time.sleep(.25)
+                self.assertEqual(heartbeat.stat().st_size, count)
+            finally:
+                stop_fixture.touch()
 
 
 @unittest.skipIf(os.name == "nt", "The provider process fixture uses a POSIX executable script")

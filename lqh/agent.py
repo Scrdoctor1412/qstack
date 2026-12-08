@@ -115,7 +115,16 @@ def query(root, task_id, run_id, stop=False):
 
 def kill_child(process):
     if os.name == "nt":
-        process.kill()
+        system = Path(os.environ.get("SystemRoot", r"C:\Windows"))
+        taskkill = system / "System32" / "taskkill.exe"
+        try:
+            subprocess.run([str(taskkill), "/PID", str(process.pid), "/T", "/F"],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=5, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if process.poll() is None:
+            process.kill()
     else:
         try:
             os.killpg(process.pid, signal.SIGKILL)
