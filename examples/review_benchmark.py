@@ -90,6 +90,8 @@ def score(cases, rows):
     complete = sorted(cid for cid, pair in paired.items() if len(pair) == 2)
     blockers = {cid: {label["id"] for label in data["labels"] if label["severity"] == "blocker"}
                 for cid, data in cases.items()}
+    blocking_cases = [cid for cid in complete if blockers[cid]]
+    observed_gates = [cid for cid in blocking_cases if all(paired[cid][v]["gate"] is not None for v in VARIANTS)]
     metrics = {}
     for variant in VARIANTS:
         evaluations = [paired[cid][variant] for cid in complete]
@@ -98,8 +100,7 @@ def score(cases, rows):
         total = sum(len(cases[cid]["labels"]) for cid in complete)
         blocking_hits = sum(len(blockers[row["case"]].intersection(row["matched_labels"])) for row in evaluations)
         blocking_total = sum(len(blockers[cid]) for cid in complete)
-        observed_gates = [row for row in evaluations if blockers[row["case"]] and row["gate"] is not None]
-        false_green = [row["case"] for row in observed_gates if row["gate"] == "PASS"]
+        false_green = [cid for cid in observed_gates if paired[cid][variant]["gate"] == "PASS"]
         measurements = {}
         for key in MEASUREMENTS:
             both_measured = [cid for cid in complete if all(paired[cid][v].get(key) is not None for v in VARIANTS)]
@@ -109,7 +110,9 @@ def score(cases, rows):
             "precision": ratio(tp, tp + fp), "recall": ratio(tp, total),
             "blocking_recall": ratio(blocking_hits, blocking_total),
             "false_green": {"rate": ratio(len(false_green), len(observed_gates)),
-                            "observed_blocking_cases": len(observed_gates), "cases": false_green},
+                            "observed_blocking_cases": len(observed_gates),
+                            "missing_gate_cases": [cid for cid in blocking_cases if cid not in observed_gates],
+                            "cases": false_green},
             "measurements": measurements,
         }
     config = {key: rows[0][key] for key in ("provider", "model", "profile")} if rows else None

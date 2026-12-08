@@ -185,8 +185,13 @@ def record_agent_review(root, task, args, fingerprint, report):
     target = candidate(root, task)
     if target["fingerprint"] != fingerprint:
         raise LqhError("Candidate or contract changed during the agent run. Start a new run")
-    return record_review(root, task, target, {**report, "reviewer": args.reviewer,
-                                               "fingerprint": fingerprint})
+    raw = {**report, "reviewer": args.reviewer, "fingerprint": fingerprint}
+    if args.path:
+        files = changes(root, target)
+        selected = [entry for entry in files if entry["path"] in args.path]
+        if len(selected) < len(files):
+            return {"review": state.review_record(raw, task, root, target, selected), "recorded": False}
+    return record_review(root, task, target, raw)
 
 
 def mutate(root, args):
@@ -317,6 +322,8 @@ def parser():
     ci_gate.add_argument("--repository", help="Expected owner/repo. Defaults to GITHUB_REPOSITORY")
     ci_gate.add_argument("--commit", help="Expected commit SHA. Defaults to GITHUB_SHA")
     ci_gate.add_argument("--issuer", required=True)
+    ci_gate.add_argument("--base", help="Expected review base. Defaults to LQH_CI_BASE")
+    ci_gate.add_argument("--min-tier", choices=state.TIERS, help="Required review tier floor")
     ci_gate.add_argument("--contract-hash", help="Optional expected acceptance contract hash")
     ci_gate.add_argument("--mode", choices=("report", "enforce"), default="report")
     setup = sub.add_parser("install", help="Install provider-specific project skill entrypoints")

@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from lqh.repository import git_environment
+
 SOURCE = Path(__file__).resolve().parents[1]
 TEST_KEY = "0123456789abcdef0123456789abcdef"
 
@@ -73,9 +75,14 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         return ("ci-export", "T", path, "--repository", "owner/repo", "--issuer", "trusted-review")
 
     def gate(self, path, commit, *, mode="enforce", issuer="trusted-review", repo="owner/repo",
-             contract_hash=None, expect=0, env=None):
+             contract_hash=None, base=None, tier="standard", expect=0, env=None):
         digest = self.contract_hash if contract_hash is None else contract_hash
         args = ("--contract-hash", digest) if digest else ()
+        expected_base = self.base if base is None else base
+        if expected_base:
+            args += ("--base", expected_base)
+        if tier:
+            args += ("--min-tier", tier)
         return self.cli("ci-gate", path, "--repository", repo, "--commit", commit, "--issuer", issuer,
                         "--mode", mode, *args, expect=expect, env=env, cwd=self.directory)
 
@@ -99,6 +106,12 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         self.cli(*self.export_args(path))
         self.assertTrue(self.gate(path, commit, contract_hash=contract_hash)["accepted"])
         self.assertIn("Issuer does not match", self.gate(path, commit, issuer="other", expect=2)["problems"])
+        self.assertIn("Review base does not match", self.gate(path, commit, base=commit, expect=2)["problems"])
+        self.assertIn("Evidence tier is below the expected minimum",
+                      self.gate(path, commit, tier="deep", expect=2)["problems"])
+        missing_policy = self.gate(path, commit, base="", tier="", expect=2)
+        self.assertIn("An expected review base is required for acceptance", missing_policy["problems"])
+        self.assertIn("An expected minimum tier is required for acceptance", missing_policy["problems"])
         self.assertIn("Repository does not match", self.gate(path, commit, repo="other/repo", expect=2)["problems"])
         self.assertIn("Contract hash does not match", self.gate(path, commit, contract_hash="0" * 64, expect=2)["problems"])
         self.assertIn("An expected contract hash is required for acceptance",
@@ -114,7 +127,8 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         self.assertFalse(self.gate(unsigned, commit, expect=2, env=no_key)["accepted"])
         self.assertFalse(self.gate(path, commit, mode="report", env=no_key)["accepted"])
         github_env = {**self.env, "GITHUB_REPOSITORY": "owner/repo", "GITHUB_SHA": commit,
-                      "LQH_CI_CONTRACT_HASH": contract_hash}
+                      "LQH_CI_CONTRACT_HASH": contract_hash, "LQH_CI_BASE": self.base,
+                      "LQH_CI_MIN_TIER": "standard"}
         self.assertTrue(self.cli("ci-gate", path, "--issuer", "trusted-review", "--mode", "enforce",
                                  env=github_env, cwd=self.directory)["accepted"])
 
@@ -164,3 +178,7 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         with closing(sqlite3.connect(path)) as db, db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT id FROM tasks").fetchone()[0], "T")
+
+    def test_git_subprocess_environment_excludes_signing_key(self):
+        explicit = {"LQH_CI_SIGNING_KEY": TEST_KEY, "LQH_REDMINE_API_KEY": "fixture", "GIT_INDEX_FILE": "index"}
+        self.assertEqual(git_environment(explicit), {"GIT_INDEX_FILE": "index"})

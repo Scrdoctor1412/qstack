@@ -154,7 +154,7 @@ Chọn 15–30 diff đã được phép dùng. Bao gồm bản sạch, lỗi log
 | --- | --- |
 | Precision | Finding đúng / tổng finding |
 | Recall | Lỗi có nhãn bắt được / tổng lỗi có nhãn. Tách thêm tỷ lệ lỗi blocking |
-| False green | Case chứa blocker có gate PASS / tổng case chứa blocker |
+| False green | Case chứa blocker có gate PASS / số case chứa blocker có kết quả gate ở cả hai biến thể. Báo riêng case thiếu kết quả |
 | Thời gian | Median và p90 từ intake đến gate, tách thời gian kỹ sư tham gia |
 | Chi phí | Input/output/cache token nếu có telemetry, chi phí thực nếu có biểu phí |
 | Công sức review | Số lượt mở thêm file, vòng sửa, dismiss và coverage gaps |

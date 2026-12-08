@@ -59,7 +59,7 @@ lqh agent-status R1234 review-1
 lqh gate R1234
 ```
 
-Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi patch vượt giới hạn, chọn file bằng `--path`. Nếu phần code cần review nằm ngoài context đã chọn, dùng review tương tác để xử lý coverage gap.
+Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi dùng `--path` để chỉ gửi một phần diff, kết quả nằm trong `agent-status` với `review_recorded: false`. Dùng review tương tác đầy đủ để đưa bằng chứng vào gate.
 
 Từ terminal khác, chạy `lqh stop-agent R1234 review-1` để yêu cầu dừng. Chạy lại lệnh ban đầu với `--resume` để mở phiên mới từ cùng candidate và giữ lịch sử các lần thử. Khi fingerprint hay cài đặt provider đổi, đặt ID lần chạy mới. Lần chạy đã thành công trả lại kết quả đã lưu. Retry tự động dành cho lỗi thoáng qua được nhận diện, còn lỗi đăng nhập được báo qua trạng thái `login-required`.
 
@@ -78,12 +78,12 @@ Commit candidate trước, rồi chạy lại check và review để evidence g�
 
 ```sh
 lqh ci-export R1234 .lqh/evidence.json --repository owner/repo --issuer review-ci
-lqh ci-gate .lqh/evidence.json --repository owner/repo --commit "$EXPECTED_COMMIT" --issuer review-ci --mode report
+lqh ci-gate .lqh/evidence.json --repository owner/repo --commit "$EXPECTED_COMMIT" --base "$EXPECTED_BASE" --min-tier deep --issuer review-ci --mode report
 ```
 
 `report` in kết quả và trả mã 0 cho manifest có cấu trúc hợp lệ. `accepted` cho biết kết quả có đủ điều kiện để enforce hay chưa. Lỗi đọc file hoặc sai schema trả mã 1. `enforce` trả mã 2 nếu evidence thiếu chữ ký hợp lệ, sai binding hoặc gate chưa PASS.
 
-Chỉ bật enforce trên workflow tin cậy. Cấu hình `LQH_CI_SIGNING_KEY` bằng bí mật riêng do nơi ký và nơi xác minh quản lý, tối thiểu 32 byte. Workflow CI cần lấy repository, commit, issuer và contract hash mong đợi từ cấu hình tin cậy. Contract hash có thể truyền bằng `--contract-hash` hoặc `LQH_CI_CONTRACT_HASH`. `GITHUB_REPOSITORY` và `GITHUB_SHA` là giá trị mặc định khi chạy trên Actions. Nếu cần kiểm tra SHA của PR head, truyền SHA đó từ sự kiện tin cậy thay cho SHA của merge commit tạm.
+Chỉ bật enforce trên workflow tin cậy. Cấu hình `LQH_CI_SIGNING_KEY` bằng bí mật riêng do nơi ký và nơi xác minh quản lý, tối thiểu 32 byte. Lấy repository, commit, base, issuer, tier tối thiểu và contract hash mong đợi từ cấu hình tin cậy. Có thể đặt `LQH_CI_BASE`, `LQH_CI_MIN_TIER` và `LQH_CI_CONTRACT_HASH`. `GITHUB_REPOSITORY` và `GITHUB_SHA` là giá trị mặc định khi chạy trên Actions. Nếu cần kiểm tra SHA của PR head, truyền SHA đó từ sự kiện tin cậy thay cho SHA của merge commit tạm. Xuất và chọn manifest mới từ quy trình tin cậy sau mỗi lượt gate cần xác minh.
 
 Giữ key trong job ký và bước xác minh tin cậy. Nơi ký cần tự thu thập kết quả check và review từ quy trình đã xác thực. Workflow PR thông thường chạy report-only và dùng dữ liệu mẫu. Evidence chỉ chứa metadata gate và chữ ký, giữ các log và ticket nội bộ trong máy dự án. Khi cần quay về chế độ báo cáo, dùng `--mode report` và gỡ yêu cầu bắt buộc của job enforce khỏi branch protection nếu đã bật.
 
@@ -97,7 +97,7 @@ lqh init
 lqh resume R1234
 ```
 
-Giữ bản backup ở thư mục riêng. Nếu cần khôi phục, dừng các tiến trình QStack và giữ lại thư mục `.lqh` hiện tại làm bản đối chiếu. Trong worktree khôi phục, dùng cùng repo, commit và candidate như phiên đã lưu. Chép bản sao vào `.lqh/tasks.sqlite3` ở worktree đó, rồi chạy `lqh resume R1234`. QStack từ chối mở schema mới hơn phiên bản đang chạy. Dùng wheel 0.1.0 hoặc 1.0.0rc1 theo mục đích kiểm tra và giữ bản backup gốc cho tới khi xác nhận resume thành công.
+Giữ bản backup ở thư mục riêng trên hệ thống tệp hỗ trợ hard link để QStack tạo file an toàn. Nếu cần khôi phục, dừng các tiến trình QStack và giữ lại thư mục `.lqh` hiện tại làm bản đối chiếu. Trong worktree khôi phục, dùng cùng repo, commit và candidate như phiên đã lưu. Chép bản sao vào `.lqh/tasks.sqlite3` ở worktree đó, rồi chạy `lqh resume R1234`. QStack từ chối mở schema mới hơn phiên bản đang chạy. Dùng wheel 0.1.0 hoặc 1.0.0rc1 theo mục đích kiểm tra và giữ bản backup gốc cho tới khi xác nhận resume thành công.
 
 ## Tái lập
 
@@ -132,7 +132,7 @@ Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corp
 ]
 ```
 
-`false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng các case thiếu cặp và chỉ so sánh chi phí trên những cặp có dữ liệu cho cả hai biến thể.
+`false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng case thiếu cặp. Chi phí và tỷ lệ false green dùng mẫu có số đo tương ứng ở cả hai biến thể.
 
 Tài liệu tích hợp chính thức
 

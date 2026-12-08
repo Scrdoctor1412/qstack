@@ -89,8 +89,14 @@ def gate(args):
         raise LqhError("Pass a full expected commit SHA or run with GITHUB_SHA")
     expected_issuer = state.identifier(args.issuer)
     contract_hash = args.contract_hash or os.environ.get("LQH_CI_CONTRACT_HASH")
+    target_base = args.base or os.environ.get("LQH_CI_BASE")
+    min_tier = args.min_tier or os.environ.get("LQH_CI_MIN_TIER")
     if contract_hash and not DIGEST.fullmatch(contract_hash):
         raise LqhError("Expected contract hash must be a SHA-256 digest")
+    if target_base and not OBJECT_ID.fullmatch(target_base):
+        raise LqhError("Expected base must be a full Git object ID")
+    if min_tier and min_tier not in state.TIERS:
+        raise LqhError("Expected minimum tier must be fast, standard or deep")
     key = signing_key()
     mac = raw.get("signature")
     signature_valid = bool(key and isinstance(mac, str) and DIGEST.fullmatch(mac)
@@ -102,6 +108,14 @@ def gate(args):
         problems.append("Commit does not match")
     if evidence["issuer"] != expected_issuer:
         problems.append("Issuer does not match")
+    if not target_base:
+        problems.append("An expected review base is required for acceptance")
+    elif evidence["base"] != target_base:
+        problems.append("Review base does not match")
+    if not min_tier:
+        problems.append("An expected minimum tier is required for acceptance")
+    elif state.TIERS[evidence["tier"]][0] < state.TIERS[min_tier][0]:
+        problems.append("Evidence tier is below the expected minimum")
     if not contract_hash:
         problems.append("An expected contract hash is required for acceptance")
     if contract_hash and evidence["contract_hash"] != contract_hash:
@@ -113,5 +127,5 @@ def gate(args):
     accepted = not problems
     summary = {"mode": args.mode, "accepted": accepted, "signature_valid": signature_valid,
                "repository": target_repo, "commit": target_sha, "recorded_status": evidence["status"],
-               "problems": problems}
+               "recorded_base": evidence["base"], "recorded_tier": evidence["tier"], "problems": problems}
     return summary, (2 if args.mode == "enforce" and not accepted else 0)

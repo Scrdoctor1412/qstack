@@ -39,6 +39,15 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(stats["variants"]["selected"]["false_green"]["cases"], ["QS14"])
         self.assertEqual(stats["variants"]["full"]["measurements"]["tokens"]["samples"], 0)
         self.assertIsNone(stats["variants"]["selected"]["precision"])
+        missing = [
+            {**results[0], "case": "QS04", "gate": "PASS"},
+            {**results[1], "case": "QS04", "gate": None},
+        ]
+        paired = review_benchmark.score(cases, results + missing)
+        for name in ("full", "selected"):
+            sample = paired["variants"][name]["false_green"]
+            self.assertEqual(sample["observed_blocking_cases"], 1)
+            self.assertEqual(sample["missing_gate_cases"], ["QS04"])
         with self.assertRaisesRegex(ValueError, "same provider"):
             review_benchmark.score(cases, [results[0], {**results[1], "model": "different"}])
 
@@ -50,7 +59,8 @@ class BenchmarkTests(unittest.TestCase):
             {"type": "turn.completed", "usage": {"input_tokens": 15, "cached_input_tokens": 5, "output_tokens": 2}},
         ]))
         report2, usage, session = agent.parse_output("codex", codex)
-        self.assertEqual((report2, usage["total_tokens"], session), (REPORT, 17, "codex-id"))
+        self.assertEqual((report2, usage, session),
+                         (REPORT, {"input_tokens": 15, "cached_input_tokens": 5, "output_tokens": 2}, "codex-id"))
         self.assertEqual(agent.parse_output("claude", json.dumps({"result": report, "session_id": "claude-id"})),
                          (REPORT, {}, "claude-id"))
         agy = {"event": "result", "result": {"status": "SUCCESS", "response": report, "conversation_id": "agy-id",
@@ -68,6 +78,8 @@ class BenchmarkTests(unittest.TestCase):
                 with self.assertRaisesRegex(LqhError, "already active"):
                     with agent.job_lock(source, "T", "one"):
                         self.fail("The active lock was acquired twice")
+            with agent.job_lock(source, "T-a", "b"), agent.job_lock(source, "T", "a-b"):
+                self.assertTrue(source.exists())
             with agent.job_lock(source, "T", "one"):
                 echo = [sys.executable, "-c", "import sys; print(sys.stdin.read())"]
                 status, code, output = agent.invoke(echo, "prompt", 5, lambda: False)
@@ -143,10 +155,21 @@ print(json.dumps({{"type":"turn.completed","usage":{{"input_tokens":10,"output_t
         self.binary("if n == 1: sys.exit(75)")
         result = self.cli(*self.args("trial", "--retries", 1))
         self.assertEqual([item["status"] for item in result["attempts"]], ["transient", "completed"])
-        self.assertEqual(result["usage"]["total_tokens"], 12)
+        self.assertEqual(result["usage"], {"input_tokens": 10, "output_tokens": 2})
         self.assertEqual(self.cli("gate", "T")["status"], "PASS")
         self.assertEqual(self.cli(*self.args("trial")), result)
         self.assertEqual(self.output.read_text(), "2")
+
+    def test_partial_patch_cannot_satisfy_full_review_coverage(self):
+        (self.repo / "other.py").write_text("value = 2\n")
+        self.cli("check", "T", "check", "--", *self.check)
+        self.binary()
+        preview = self.cli(*self.args("preview", "--path", "service.py"))
+        self.assertFalse(preview["review_recorded"])
+        self.assertEqual(self.cli("gate", "T", expected=2)["reviewer_ids"], [])
+        complete = self.cli(*self.args("complete"))
+        self.assertTrue(complete["review_recorded"])
+        self.assertEqual(self.cli("gate", "T")["status"], "PASS")
 
     def test_timeout_resume_and_authentication(self):
         self.binary("if n == 1: time.sleep(10)")
