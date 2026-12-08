@@ -80,14 +80,12 @@ def parse_output(provider, output):
     raw_usage = envelope.get("usage")
     usage = {key: raw_usage[key] for key in TOKEN_FIELDS if isinstance(raw_usage, dict)
              and type(raw_usage.get(key)) is int and raw_usage[key] >= 0}
-    if provider == "codex" and "input_tokens" in usage and "output_tokens" in usage:
-        usage.setdefault("total_tokens", usage["input_tokens"] + usage["output_tokens"])
     return report, usage, session if isinstance(session, str) else None
 
 
 @contextmanager
 def job_lock(root, task_id, run_id):
-    with (state.workspace(root) / f"agent-{task_id}-{run_id}.lock").open("a+b") as lock:
+    with (state.workspace(root) / f"agent-{task_id}.{run_id}.lock").open("a+b") as lock:
         lock.seek(0)
         if os.name == "nt":
             import msvcrt
@@ -210,6 +208,8 @@ def start(root, args, capture, save_review):
                 job = runs[run_id] = {"id": run_id, "settings": settings, "attempts": []}
             job.update(status="running", stop_requested=False)
             job.pop("error", None)
+            job.pop("usage", None)
+            job.pop("provider_session", None)
             state.save(db, task)
 
         argv, stdin = command(args.provider, executable, args.model, prompt)
@@ -224,6 +224,7 @@ def start(root, args, capture, save_review):
                 job = task["agent_runs"][run_id]
                 if job["stop_requested"]:
                     result, retry = "stopped", False
+                attempt_details = {}
                 if result == "completed":
                     try:
                         report, usage, session = parse_output(args.provider, output)
@@ -231,6 +232,7 @@ def start(root, args, capture, save_review):
                         result = "invalid-output"
                     else:
                         job.update(usage=usage, provider_session=session)
+                        attempt_details.update(usage=usage, provider_session=session)
                         try:
                             review = save_review(root, task, args, fingerprint, report)
                         except LqhError as exc:
@@ -238,7 +240,8 @@ def start(root, args, capture, save_review):
                             job["error"] = str(exc)
                         else:
                             job["review"] = review["review"]
-                job["attempts"].append({"status": result, "exit_code": code})
+                            job["review_recorded"] = review.get("recorded", True)
+                job["attempts"].append({"status": result, "exit_code": code, **attempt_details})
                 job["status"] = "running" if retry else result
                 state.save(db, task)
             if not retry:

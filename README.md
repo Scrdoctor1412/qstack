@@ -59,7 +59,7 @@ lqh agent-status R1234 review-1
 lqh gate R1234
 ```
 
-Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi patch vượt giới hạn, chọn file bằng `--path`. Nếu phần code cần review nằm ngoài context đã chọn, dùng review tương tác để xử lý coverage gap.
+Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi dùng `--path` để chỉ gửi một phần diff, kết quả nằm trong `agent-status` với `review_recorded: false`. Dùng review tương tác đầy đủ để đưa bằng chứng vào gate.
 
 Từ terminal khác, chạy `lqh stop-agent R1234 review-1` để yêu cầu dừng. Chạy lại lệnh ban đầu với `--resume` để mở phiên mới từ cùng candidate và giữ lịch sử các lần thử. Khi fingerprint hay cài đặt provider đổi, đặt ID lần chạy mới. Lần chạy đã thành công trả lại kết quả đã lưu. Retry tự động dành cho lỗi thoáng qua được nhận diện, còn lỗi đăng nhập được báo qua trạng thái `login-required`.
 
@@ -104,7 +104,7 @@ Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corp
 ]
 ```
 
-`false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng các case thiếu cặp và chỉ so sánh chi phí trên những cặp có dữ liệu cho cả hai biến thể.
+`false_positives` bao gồm finding sai và finding trùng. Dùng `null` khi thiếu số đo hoặc chưa có gate. Các trường tùy chọn gồm `tokens`, `seconds`, `human_seconds`, `cost_usd`, `extra_files_opened`, `review_rounds`, `dismissals` và `coverage_gaps`. Scorer báo riêng case thiếu cặp. Chi phí và tỷ lệ false green dùng mẫu có số đo tương ứng ở cả hai biến thể.
 
 Tài liệu tích hợp chính thức
 

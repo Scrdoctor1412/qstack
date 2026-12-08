@@ -184,8 +184,13 @@ def record_agent_review(root, task, args, fingerprint, report):
     target = candidate(root, task)
     if target["fingerprint"] != fingerprint:
         raise LqhError("Candidate or contract changed during the agent run. Start a new run")
-    return record_review(root, task, target, {**report, "reviewer": args.reviewer,
-                                               "fingerprint": fingerprint})
+    raw = {**report, "reviewer": args.reviewer, "fingerprint": fingerprint}
+    if args.path:
+        files = changes(root, target)
+        selected = [entry for entry in files if entry["path"] in args.path]
+        if len(selected) < len(files):
+            return {"review": state.review_record(raw, task, root, target, selected), "recorded": False}
+    return record_review(root, task, target, raw)
 
 
 def mutate(root, args):
