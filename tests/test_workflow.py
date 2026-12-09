@@ -102,6 +102,65 @@ class WorkflowTests(unittest.TestCase):
         (self.repo / "new.py").write_text("new = 1\n", encoding="utf-8")
         self.assertEqual(self.cli("gate", "R1", expect=2)["status"], "PENDING")
 
+    def prepare_passing_check_candidate(self, *, correct):
+        requirement = "Return two for valid amounts and reject negative amounts."
+        self.ticket.write_text(requirement, encoding="utf-8")
+        self.contract["criteria"][0].update(behavior=requirement, source_quote=requirement)
+        self.start(tier="standard")
+        negative_branch = 'raise ValueError("negative amount")' if correct else "return 2"
+        (self.repo / "service.py").write_text(
+            f"def total(amount=0):\n    if amount < 0:\n        {negative_branch}\n    return 2\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.run_check()["exit_code"], 0)
+        return subprocess.run(
+            [sys.executable, "-B", "-c",
+             "from service import total\n"
+             "try:\n    total(-1)\n"
+             "except ValueError:\n    pass\n"
+             "else:\n    raise AssertionError('negative amount was accepted')"],
+            cwd=self.repo, capture_output=True, text=True, check=False, timeout=10,
+        )
+
+    def test_gate_with_passing_happy_path_and_confirmed_defect(self):
+        truth = self.prepare_passing_check_candidate(correct=False)
+        self.assertEqual(truth.returncode, 1)
+        self.assertIn("negative amount was accepted", truth.stderr)
+
+        # The supplied review claims complete coverage from a narrow passing check.
+        self.cli("review", "R1", self.data(self.review()))
+        self.assertEqual(self.cli("gate", "R1")["status"], "PASS")
+
+        suspected = {
+            "id": "F1", "severity": "blocker", "state": "suspected", "evidence_level": 2,
+            "path": "service.py", "line": 3, "trigger": "Call total(-1)",
+            "impact": "An invalid amount is accepted",
+            "evidence": "The changed branch returns a value. Verify the negative-input case.",
+        }
+        self.cli("review", "R1", self.data(self.review([suspected], reviewer="reviewer-2")))
+        pending = self.cli("gate", "R1", expect=2)
+        self.assertEqual(pending["status"], "PENDING")
+        self.assertEqual(pending["missing"], ["suspected findings need verification"])
+        self.assertEqual([item["id"] for item in pending["suspected"]], ["F1"])
+
+        proven = {**suspected, "state": "proven", "evidence_level": 3,
+                  "evidence": "total(-1) takes the changed branch and returns 2 instead of raising."}
+        self.cli("review", "R1", self.data(self.review([proven], reviewer="reviewer-2")))
+        blocked = self.cli("gate", "R1", expect=2)
+        self.assertEqual(blocked["status"], "BLOCKED")
+        self.assertEqual(blocked["missing"], ["unresolved blocking findings"])
+        self.assertEqual([item["id"] for item in blocked["blockers"]], ["F1"])
+        self.assertEqual(blocked["checks"]["test"]["exit_code"], 0)
+
+    def test_gate_with_passing_check_and_clean_candidate(self):
+        truth = self.prepare_passing_check_candidate(correct=True)
+        self.assertEqual(truth.returncode, 0, truth.stderr)
+        self.cli("review", "R1", self.data(self.review()))
+        clean = self.cli("gate", "R1")
+        self.assertEqual(clean["status"], "PASS")
+        self.assertEqual(clean["missing"], [])
+        self.assertEqual(clean["checks"]["test"]["exit_code"], 0)
+
     def test_contract_edit_invalidates_a_same_diff_report(self):
         self.start()
         self.source(2)

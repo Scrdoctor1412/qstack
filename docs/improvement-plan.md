@@ -336,6 +336,20 @@ Validator chấp nhận 24/24 báo cáo. Ở `full`, QS27 `PASS` và 11 case cò
 Trong các case có nhãn blocker, cả 10 lượt full và 7 lượt selected có gate đều `PENDING`. Các case này thiếu check pass nên chưa kiểm chứng được khả năng tránh false green khi những điều kiện khác để `PASS` đã đủ. Phiên đo duy nhất cũng chưa kiểm chứng độ ổn định qua nhiều lượt và provider. Precision và blocking recall còn dưới ngưỡng. QStack tiếp tục ở chế độ báo cáo. Pilot Android và Flutter vẫn chờ thực hiện.
 
 
+#### Kiểm chứng cục bộ khi check của gate đã pass
+
+Fixture có một yêu cầu từ chối số âm và một check chỉ gọi đầu vào hợp lệ. Cùng một candidate có lỗi và cùng kết quả check đã pass được đưa qua ba báo cáo cố định.
+
+| Báo cáo review | Gate quan sát được |
+| --- | --- |
+| Tuyên bố đủ coverage và bỏ sót lỗi | `PASS` sai. Phép thử độc lập xác nhận số âm vẫn được chấp nhận. |
+| Ghi lỗi là `suspected` | `PENDING` |
+| Nâng finding lên `proven` với đường đi cụ thể | `BLOCKED` |
+| Case sạch, phép thử độc lập xác nhận số âm bị từ chối | `PASS` |
+
+Fixture xác minh logic gate bằng báo cáo viết sẵn. Tỷ lệ model tự phát hiện và phân loại đúng khi check đã pass vẫn cần đo riêng.
+
+
 ---
 
 ## 5. Phụ thuộc và công sức ước tính
