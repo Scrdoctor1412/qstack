@@ -57,6 +57,18 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "same provider"):
             review_benchmark.score(cases, [results[0], {**results[1], "model": "different"}])
 
+    def test_scoring_one_variant_uses_its_own_gate_and_measurements(self):
+        cases = review_benchmark.corpus()
+        row = {"case": "QS14", "variant": "full", "provider": "fixture", "model": "test",
+               "profile": "same", "matched_labels": [], "false_positives": 0, "gate": "PASS", "tokens": 200}
+        self.assertEqual(review_benchmark.score(cases, [row])["paired_cases"], [])
+        result = review_benchmark.score(cases, [row], single_variant="full")
+        self.assertEqual(result["scored_cases"], ["QS14"])
+        self.assertEqual(set(result["variants"]), {"full"})
+        full = result["variants"]["full"]
+        self.assertEqual(full["false_green"]["cases"], ["QS14"])
+        self.assertEqual(full["measurements"]["tokens"]["median"], 200)
+
     def test_provider_envelopes(self):
         report = json.dumps(REPORT)
         codex = "\n".join(map(json.dumps, [
@@ -187,7 +199,7 @@ class AgentLifecycleTests(unittest.TestCase):
         self.assertEqual(completed.returncode, expected, completed.stdout + completed.stderr)
         return json.loads(completed.stdout) if completed.stdout else completed.stderr
 
-    def binary(self, prelude=""):
+    def binary(self, prelude="", *, response=REPORT, verification=False):
         fixture = f"""#!{sys.executable}
 import json, os, sys, time
 from pathlib import Path
@@ -195,23 +207,30 @@ assert "LQH_REDMINE_API_KEY" not in os.environ
 assert "LQH_CI_SIGNING_KEY" not in os.environ
 prompt = sys.stdin.read()
 assert "service.py" in prompt
-shape = json.loads(prompt.split("Response shape:\\n", 1)[1].split("\\n", 1)[0])
-assert isinstance(shape["scope"], str)
-assert set(shape["coverage"]) == {{"AC1"}}
-assert shape["coverage"]["AC1"]["check"] == "check"
-assert shape["coverage"]["AC1"]["evidence_level"] == 4
-assert set(shape["lenses"]) == {{f"V{{n}}" for n in range(1, 9)}}
-assert shape["known_issues"] == {{}}
-assert shape["findings"] == []
-assert 'side "before" or "after"' in prompt
-assert "severity note with state note" in prompt
-assert "A hypothetical call alone does not establish reachability." in prompt
+if {verification!r}:
+    inputs = json.loads(prompt.split("Review input:\\n", 1)[1].split("\\n", 1)[0])
+    assert inputs["finding"]["id"] == "F1"
+    assert set(inputs["check_observations"]) == {{"check"}}
+    assert "An unrelated issue" not in prompt
+else:
+    shape = json.loads(prompt.split("Response shape:\\n", 1)[1].split("\\n", 1)[0])
+    assert isinstance(shape["scope"], str)
+    assert set(shape["coverage"]) == {{"AC1"}}
+    assert shape["coverage"]["AC1"]["status"] == "gap"
+    assert "check" not in shape["coverage"]["AC1"]
+    assert "A passing check name or exit status alone does not establish coverage." in prompt
+    assert set(shape["lenses"]) == {{f"V{{n}}" for n in range(1, 9)}}
+    assert shape["known_issues"] == {{}}
+    assert shape["findings"] == []
+    assert 'side "before" or "after"' in prompt
+    assert "severity note with state note" in prompt
+    assert "A hypothetical call alone does not establish reachability." in prompt
 count = Path({str(self.output)!r})
 n = int(count.read_text()) + 1 if count.exists() else 1
 count.write_text(str(n))
 {prelude}
 print(json.dumps({{"type":"thread.started", "thread_id":"test"}}))
-print(json.dumps({{"type":"item.completed","item":{{"type":"agent_message","text":{json.dumps(REPORT)!r}}}}}))
+print(json.dumps({{"type":"item.completed","item":{{"type":"agent_message","text":{json.dumps(response)!r}}}}}))
 print(json.dumps({{"type":"turn.completed","usage":{{"input_tokens":10,"output_tokens":2}}}}))
 """
         self.fixture.write_text(fixture)
@@ -268,6 +287,39 @@ assert "diagnostic" not in inputs["passing_checks"]
         self.source.write_text("def total():\n    return 3\n")
         error = self.cli(*self.args("stale-output", "--check-output", "diagnostic"), expected=1)
         self.assertIn("No candidate check result for 'diagnostic'", error)
+
+    def test_verify_finding_preserves_the_rest_of_the_review(self):
+        finding = {"id": "F1", "severity": "blocker", "state": "suspected", "evidence_level": 2,
+                   "path": "service.py", "line": 2, "trigger": "Fixture calls total",
+                   "impact": "Fixture observes a changed value", "evidence": "Caller needs confirmation"}
+        other = {**finding, "id": "F2", "state": "note", "severity": "note",
+                 "evidence_level": 1, "evidence": "An unrelated issue"}
+        self.binary(response={**REPORT, "findings": [finding, other]})
+        first = self.cli(*self.args("initial"))["review"]
+        self.assertEqual(self.cli("gate", "T", expected=2)["status"], "PENDING")
+        options = ("--verify-finding", "F1", "--check-output", "check")
+
+        self.binary(response={"state": "suspected", "evidence": "Still need caller"}, verification=True)
+        uncertain = self.cli(*self.args("uncertain", *options))
+        self.assertFalse(uncertain["review_recorded"])
+        self.assertEqual(uncertain["review"], first)
+
+        self.binary(response={"state": "proven", "evidence": "Fixture check reached the caller",
+                              "line": 8}, verification=True)
+        rejected = self.cli(*self.args("bad-anchor", *options), expected=1)
+        self.assertEqual(rejected["status"], "review-rejected")
+
+        self.binary(response={"state": "proven", "evidence": "The check calls total and sees the changed value"},
+                    verification=True)
+        upgraded = self.cli(*self.args("confirmed", *options))
+        self.assertTrue(upgraded["review_recorded"])
+        self.assertEqual(upgraded["review"]["findings"][0],
+                         {**first["findings"][0], "state": "proven", "evidence_level": 3,
+                          "evidence": "The check calls total and sees the changed value"})
+        self.assertEqual(upgraded["review"]["findings"][1], first["findings"][1])
+        self.assertEqual(upgraded["review"]["coverage"], first["coverage"])
+        self.assertEqual(self.cli("gate", "T", expected=2)["status"], "BLOCKED")
+        self.assertEqual(self.cli(*self.args("confirmed", *options)), upgraded)
 
     def test_timeout_resume_and_authentication(self):
         self.binary("if n == 1: time.sleep(10)")

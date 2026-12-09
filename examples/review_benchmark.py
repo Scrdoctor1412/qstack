@@ -91,15 +91,18 @@ def stats(values, eligible):
             "p90": values[ceil(len(values) * .9) - 1] if values else None}
 
 
-def score(cases, rows):
+def score(cases, rows, *, single_variant=None):
+    if single_variant is not None and single_variant not in VARIANTS:
+        raise ValueError(f"Unknown variant: {single_variant}")
     paired = validate_rows(cases, rows)
-    complete = sorted(cid for cid, pair in paired.items() if len(pair) == 2)
+    variants = (single_variant,) if single_variant else VARIANTS
+    complete = sorted(cid for cid, pair in paired.items() if all(variant in pair for variant in variants))
     blockers = {cid: {label["id"] for label in data["labels"] if label["severity"] == "blocker"}
                 for cid, data in cases.items()}
     blocking_cases = [cid for cid in complete if blockers[cid]]
-    observed_gates = [cid for cid in blocking_cases if all(paired[cid][v]["gate"] is not None for v in VARIANTS)]
+    observed_gates = [cid for cid in blocking_cases if all(paired[cid][v]["gate"] is not None for v in variants)]
     metrics = {}
-    for variant in VARIANTS:
+    for variant in variants:
         evaluations = [paired[cid][variant] for cid in complete]
         tp = sum(len(row["matched_labels"]) for row in evaluations)
         fp = sum(row["false_positives"] for row in evaluations)
@@ -109,8 +112,8 @@ def score(cases, rows):
         false_green = [cid for cid in observed_gates if paired[cid][variant]["gate"] == "PASS"]
         measurements = {}
         for key in MEASUREMENTS:
-            both_measured = [cid for cid in complete if all(paired[cid][v].get(key) is not None for v in VARIANTS)]
-            measurements[key] = stats([paired[cid][variant][key] for cid in both_measured], len(complete))
+            measured = [cid for cid in complete if all(paired[cid][v].get(key) is not None for v in variants)]
+            measurements[key] = stats([paired[cid][variant][key] for cid in measured], len(complete))
         metrics[variant] = {
             "true_positives": tp, "false_positives": fp, "gold_findings": total,
             "precision": ratio(tp, tp + fp), "recall": ratio(tp, total),
@@ -122,7 +125,8 @@ def score(cases, rows):
             "measurements": measurements,
         }
     config = {key: rows[0][key] for key in ("provider", "model", "profile")} if rows else None
-    return {"corpus_size": len(cases), "configuration": config, "paired_cases": complete,
+    case_key = "scored_cases" if single_variant else "paired_cases"
+    return {"corpus_size": len(cases), "configuration": config, case_key: complete,
             "missing_cases": sorted(set(cases) - set(complete)), "variants": metrics}
 
 
@@ -167,6 +171,7 @@ def main():
     prepare.add_argument("--include-context", action="store_true")
     report = commands.add_parser("score", help="Score a JSON array of matched run records")
     report.add_argument("results", type=Path)
+    report.add_argument("--single-variant", choices=VARIANTS, help="Score one variant without requiring paired results")
     compare = commands.add_parser("agreement", help="Compare matched findings across two independent reviews")
     compare.add_argument("first", type=Path)
     compare.add_argument("second", type=Path)
@@ -183,7 +188,7 @@ def main():
             return json.loads(path.read_text(encoding="utf-8"))
 
         try:
-            result = (score(cases, read(args.results)) if args.command == "score" else
+            result = (score(cases, read(args.results), single_variant=args.single_variant) if args.command == "score" else
                       agreement(cases, read(args.first), read(args.second)))
         except (KeyError, TypeError, ValueError, OSError) as exc:
             parser.error(str(exc))

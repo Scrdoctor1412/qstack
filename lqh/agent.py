@@ -254,6 +254,8 @@ def start(root, args, capture, save_review):
                         else:
                             job["review"] = review["review"]
                             job["review_recorded"] = review.get("recorded", True)
+                            if "verification" in review:
+                                job["verification"] = review["verification"]
                 job["attempts"].append({"status": result, "exit_code": code, **attempt_details})
                 job["status"] = "running" if retry else result
                 state.save(db, task)
