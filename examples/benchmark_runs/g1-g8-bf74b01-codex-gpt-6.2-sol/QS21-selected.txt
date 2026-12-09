@@ -1,0 +1,65 @@
+{
+  "scope": "Reviewed the supplied archiver.py hunk against AC1. The metadata lists device_logs.py as changed, but its hunk and the upload_limit implementation were not supplied. No unchanged context or passing checks were supplied. Folder sizes, eviction order, and runtime were unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "queue_zip calls enforce_limit after a successful move. The helper body and device_logs.py change are missing, so the review cannot verify oldest-first ZIP deletion, the final folder size, or coverage of other upload paths. No passing result was supplied for fixture-test."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archiver.py",
+      "line": 9,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A reachable caller successfully queues a ZIP that takes the folder above 1,000,000,000 bytes and below 1,073,741,824 bytes, and enforce_limit uses the supplied threshold in bytes.",
+      "impact": "The folder could retain more than the ticket's stated 1 GB after the upload.",
+      "evidence": "The added call passes 1024 ** 3, or 1,073,741,824 bytes, which is 1 GiB. The ticket specifies 1 GB. Confirm the intended unit and inspect the helper and a reachable caller to establish the resulting retention behavior.",
+      "related": {
+        "path": "archiver.py",
+        "line": 4,
+        "side": "after",
+        "reason": "The added import identifies the helper that receives and interprets the threshold on line 9."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The visible queue_zip path retains its original shutil.move call and destination, then adds enforcement. The device_logs.py hunk was unavailable."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "A move exception prevents enforcement. An exception raised by enforcement propagates after the ZIP has been moved. The helper body is needed to trace partial deletion and recovery."
+    },
+    "V3": {
+      "status": "gap",
+      "evidence": "The new helper runs synchronously. Its termination and handling of a directory that cannot be brought under the limit cannot be assessed from the supplied hunk."
+    },
+    "V4": {
+      "status": "checked",
+      "evidence": "The visible enqueue path invokes enforcement only after shutil.move returns successfully. The ordering on the device_logs.py path is unverified."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The hunk shows queue_zip using UPLOAD_DIR. Other writers and consumers of that directory are not shown."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The visible path retains the original shutil.move call and supplies no new replacement or collision handling. The listed device_logs.py change could not be reviewed."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The call passes a 1 GiB threshold for a ticket that says 1 GB. The helper is needed to verify ZIP selection, the definition of oldest, and the stopping condition."
+    },
+    "V8": {
+      "status": "gap",
+      "evidence": "The visible caller catches no exceptions. The helper and device_logs.py code are needed to assess whether scan or deletion errors are swallowed."
+    }
+  },
+  "known_issues": {}
+}

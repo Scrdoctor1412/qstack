@@ -1,0 +1,86 @@
+{
+  "scope": "Reviewed the archive_writer.py diff, the supplied uploader.py context, and the declared fixture-test and its reported pass. Writer call sites and other directory consumers were not supplied. Concurrent write frequency and failure rates are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "covered",
+      "check": "fixture-test",
+      "evidence_level": 4,
+      "evidence": "The passing fixture confirms that .pending-result.zip.part exists while the writer consumes the input, that ready() returns nothing at that point, and that ready() returns result.zip with the expected entry after write() returns. The fixture exercises one writer and one basename."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "Two writes for the same folder and name overlap, and both open the shared temporary path before either renames it.",
+      "impact": "One writer can publish the shared file while the other still has it open for writing. The uploader can then select the visible .zip while that file is still changing.",
+      "evidence": "Both calls derive the same temporary path and open it in write mode. On a filesystem that permits renaming an open file, the first replacement leaves the other writer's handle attached to the file now visible under the final name. Establishing reachability requires a caller trace showing that same-destination writes can overlap, plus confirmation of the deployment filesystem's rename behavior.",
+      "related": {
+        "path": "archive_writer.py",
+        "line": 10,
+        "side": "after",
+        "reason": "This replacement publishes the temporary file shared by both writers."
+      }
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A caller passes a relative archive name containing a directory component, such as reports/result.zip, and the destination directory exists while the corresponding prefixed directory does not.",
+      "impact": "A write that previously succeeded can now fail before creating the archive because opening the temporary path requires an additional directory.",
+      "evidence": "The old expression resolves the example to folder/reports/result.zip. The new expression attempts to open folder/.pending-reports/result.zip.part. Establishing reachability requires a production call site or supported-input documentation showing that directory-qualified names are accepted.",
+      "related": {
+        "path": "archive_writer.py",
+        "line": 5,
+        "side": "before",
+        "reason": "The removed line opened the requested destination directly without changing its parent directory."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "Entry iteration and archive member names are unchanged. The fixture demonstrates basename behavior. Caller evidence is missing for directory-qualified names that the previous path expression could handle."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "An exception during input iteration, entry writing, or archive close skips replacement. Once a temporary file has been created, those failures or a failed replacement can leave it behind because there is no cleanup path."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The diff adds a synchronous replacement call and introduces no polling, retries, or new loop. Filesystem latency and runtime hang behavior are unmeasured."
+    },
+    "V4": {
+      "status": "checked",
+      "evidence": "The ZIP context exits before replacement, so the single writer closes the archive before publication. Failure paths can leave temporary files, and overlapping same-destination writers can share the temporary path if callers permit that overlap."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The supplied uploader excludes the temporary basename because it starts with a dot and ends in .part. No other directory consumers were supplied."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "For a basename and one writer, the temporary and final paths share a directory. An existing final file stays in place while the new archive is written, and os.replace updates the destination after the ZIP context exits. The fixture starts with no existing final archive."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The declared fixture verifies temporary naming, uploader exclusion during writing, final visibility, and readable contents for one new archive. The contract gives no naming or concurrency restrictions that resolve the suspected cases."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed function adds no exception handler or suppressed-error return. Archive and replacement exceptions can propagate to the caller."
+    }
+  },
+  "known_issues": {}
+}

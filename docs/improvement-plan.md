@@ -321,6 +321,21 @@ Theo `reflect` và `encode-lessons-in-structure`.
 3. Ghi: lỗi QStack bắt được mà cách hiện tại bỏ sót, và ngược lại; thời gian thao tác của người; số lần gate báo sai.
 4. Đạt ngưỡng ở mục 1 thì bật gate bắt buộc trên một repo. Không đạt thì ghi lý do và quay lại giai đoạn tương ứng.
 
+#### Kết quả benchmark G1–G8
+
+Đã chạy 24 lượt mù ngày 09/12/2026 trên `bf74b01`, cùng Codex GPT-6.2 Sol Medium và bộ QS16–QS27 như Mốc 1. Context vẫn được cấp cho QS17 và QS26. Chỉ QS26 và QS27 có check chạy trước review. [Báo cáo và dữ liệu chấm](../examples/benchmark_g1_g8_bf74b01.json).
+
+| Chỉ số | G0 full | G1–G3 full | G1–G8 full | G0 selected | G1–G3 selected | G1–G8 selected |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recall và blocking recall trên findings thô | 81,8% | 81,8% | 81,8% | 63,6% | 63,6% | 72,7% |
+| Precision trên findings thô | 36,0% | 33,3% | 40,9% | 30,4% | 28,0% | 40,0% |
+| Tổng token | 142.334 | 161.785 | 161.013 | 142.127 | 160.950 | 160.770 |
+
+Validator chấp nhận 24/24 báo cáo. Ở `full`, QS27 `PASS` và 11 case còn lại `PENDING`. Ở `selected`, 9 case `PENDING` và 3 lượt là preview vì diff chưa đủ để ghi vào gate. Không có blocker theo nhãn được model xếp `proven`. Các lỗi khớp nhãn đều được xếp `suspected`. QS19 vẫn lọt ở cả hai biến thể, QS23 full bỏ sót lỗi xóa thừa do tổng dung lượng cũ.
+
+Trong các case có nhãn blocker, cả 10 lượt full và 7 lượt selected có gate đều `PENDING`. Các case này thiếu check pass nên chưa kiểm chứng được khả năng tránh false green khi những điều kiện khác để `PASS` đã đủ. Phiên đo duy nhất cũng chưa kiểm chứng độ ổn định qua nhiều lượt và provider. Precision và blocking recall còn dưới ngưỡng. QStack tiếp tục ở chế độ báo cáo. Pilot Android và Flutter vẫn chờ thực hiện.
+
+
 ---
 
 ## 5. Phụ thuộc và công sức ước tính
@@ -373,7 +388,7 @@ Chi phí đo tham khảo: một review mù với Sonnet, không có tool, khoả
 
 Schema 2 giữ dữ liệu task và báo cáo cũ. Các báo cáo cũ dùng lại được ở chế độ đọc và coverage cũ chỉ có giá trị lập luận. Cấu hình dùng `.qstack/` và cung cấp prompt 16/24/40 KB theo tier. Deep cần coverage dựa trên check, các góc nhìn bắt buộc và reviewer từ hai provider.
 
-Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Mốc G1–G3 đã đo trên findings thô. Mốc G1–G8 và pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
+Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đã đo G1–G3 và G1–G8 trên cùng tập QS16–QS27. Pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
 
 ## Fixture bổ sung cho nhận định blocker
 

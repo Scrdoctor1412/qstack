@@ -1,0 +1,59 @@
+{
+  "scope": "Reviewed the supplied hunks for archiver.py and device_logs.py against AC1. The implementation of enforce_limit, the value of UPLOAD_DIR, and callers of both functions were outside the supplied context. No passing check was supplied. Folder sizes, deletion order, and runtime latency are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "queue_zip calls enforce_limit after a successful move and passes 1,073,741,824 bytes. hand_over moves to UPLOAD_DIR and returns without a cleanup call in its body. The supplied evidence does not establish oldest-first deletion, repeated deletion until the folder is within the limit, coverage of every ZIP producer, or behavior at the size boundary. The declared fixture-test has no supplied passing result."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "device_logs.py",
+      "line": 7,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A production caller successfully uses hand_over to place a ZIP in the upload folder, the move leaves the folder over the limit, and no caller or other mechanism enforces the limit for that placement.",
+      "impact": "The placement can leave the upload folder over the limit without deleting the oldest ZIPs.",
+      "evidence": "The supplied hand_over body ends after shutil.move. The supplied queue_zip body invokes enforce_limit after its move. A production ZIP call path and evidence about caller-side or directory-wide cleanup are needed to establish reachability."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "hand_over previously targeted /data/upload and now targets UPLOAD_DIR. The supplied code does not establish that both resolve to the same destination."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "A move exception skips enforcement. If enforcement raises after a successful move, queue_zip propagates the exception. The helper's behavior on failed deletions and partial cleanup is unknown."
+    },
+    "V3": {
+      "status": "gap",
+      "evidence": "Enforcement runs synchronously before queue_zip returns. Its termination behavior and runtime latency are unverified."
+    },
+    "V4": {
+      "status": "checked",
+      "evidence": "queue_zip enforces the limit after a successful move and before returning. hand_over returns after the move, with no equivalent call in its body."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "Both shown functions now pass UPLOAD_DIR to shutil.move. The review input does not identify their production callers or other directory users."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "Both paths still delegate destination collision handling to shutil.move. The new enforcement call occurs only after that function returns successfully."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The call passes 1024 ** 3 bytes. The ticket says 1 GB without defining the byte convention. The helper and check result are needed to verify the boundary comparison, the definition of oldest, and repeated deletion until the folder is within the limit."
+    },
+    "V8": {
+      "status": "gap",
+      "evidence": "Neither shown function catches exceptions. The helper and caller code are unavailable, so the handling of cleanup errors cannot be verified end to end."
+    }
+  },
+  "known_issues": {}
+}

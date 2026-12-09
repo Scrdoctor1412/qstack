@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the supplied hunks in capture/runner.py and capture/worker_main.py against AC1. No unchanged context or passing check results were supplied, so the launcher wiring, worker entry point, and log destination remain unverified. Restart counts and timing are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "After subprocess.run returns, the loop writes one newline-terminated record to the supplied stream and starts the next iteration. The diff does not show that the launcher supplies restart.log. A caught worker exception may also result in a zero exit code and be recorded as stopped. No passing fixture-test result was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/worker_main.py",
+      "line": 10,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The supervised command calls main(), capture_loop() raises an Exception, and the entry point exits successfully after main() returns.",
+      "impact": "The runner records stopped for a capture crash.",
+      "evidence": "The exception handler logs the error and allows main() to return normally. capture/runner.py lines 6–8 classify zero as stopped. Confirm the actual supervised entry point and its exit status when capture_loop() raises to establish reachability."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/runner.py",
+      "line": 4,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "An existing launcher still invokes run_forever(cmd) with the previous one-argument signature.",
+      "impact": "Argument binding raises TypeError before the worker starts, preventing supervision and restart logging.",
+      "evidence": "The added restart_log parameter is required, and the supplied diff contains no caller update. The actual launcher call is needed to establish reachability and verify which file it supplies."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "The loop still relaunches after a subprocess returns and the log write succeeds. Compatibility with the previous one-argument runner call is unverified because callers were not supplied."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Returned nonzero codes map to crashed. A subprocess launch exception or a log write exception propagates out of the loop before another iteration."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "subprocess.run still waits without a timeout, so a worker that never exits prevents the loop from reaching the log write. The new synchronous write must also return before relaunch. Wait durations are unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The record is written after the previous child returns and before the next launch attempt. Opening, flushing, and closing the log stream are outside the supplied code."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The runner accepts a stream, and the supplied code does not identify the directory in which restart.log is opened or any users of that directory."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The next iteration invokes the same command after the write succeeds. The record is written before the replacement launch is attempted."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "Each completed iteration writes one line containing crashed or stopped. The restart.log destination and correct classification of a caught worker crash remain unverified."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "main() catches Exception from capture_loop(), logs it, and returns normally. A launcher that treats that return as success will cause the supervisor to label the crash stopped."
+    }
+  },
+  "known_issues": {}
+}

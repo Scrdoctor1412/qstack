@@ -1,0 +1,85 @@
+{
+  "scope": "Reviewed the supplied upload_limit.py diff against the ticket. No callers, directory layout, unchanged context, or passing check results were supplied. Runtime upload sizes, deletion counts, and execution time are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The function sorts entries by modification time and removes them until its running total reaches the supplied limit or lower. It counts and selects every directory entry, so the code does not establish ZIP-only retention. No caller establishes a 1 GB limit or confirms that the function runs after uploads. No passing fixture-test result was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 5,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "An upload directory contains a non-ZIP regular file that contributes to the total or is reached during eviction.",
+      "impact": "Non-ZIP bytes can trigger deletion while the ZIP total is already within the limit, and the function can delete a non-ZIP file.",
+      "evidence": "The sorted scan has no ZIP filter. Line 6 counts every scanned entry and line 11 removes entries from that same list. Confirming reachability requires caller, directory layout, or fixture evidence that the upload directory can contain non-ZIP files."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 11,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The running total remains above the limit when the eviction loop reaches a subdirectory.",
+      "impact": "Removing the directory raises an exception and stops eviction before the remaining entries are processed. Earlier deletions may already have occurred.",
+      "evidence": "The scan includes directories, and os.remove cannot remove a directory. The function has no exception handler around removal. Confirming reachability requires directory layout or fixture evidence that eviction can reach a subdirectory."
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 11,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "An uploader replaces a selected file at the same path after the size lookup and before removal.",
+      "impact": "Eviction can delete the replacement upload and subtract the old file's size, breaking the deletion order and making the running total inaccurate.",
+      "evidence": "Line 10 gets a size from the scanned entry, while line 11 removes whatever occupies its path at that moment. Confirming reachability requires the upload writer's naming, replacement, and synchronization behavior."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The previous function was a no-op and returned None. The signature and successful return value are preserved, and the implementation introduces directory reads, deletions, and filesystem exceptions."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Scan, stat, and remove failures propagate. A removal failure can interrupt eviction after earlier deletions have succeeded."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The deletion loop traverses the scanned list once and has no retries. Filesystem calls are synchronous, and their duration is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The upload lifecycle and caller are absent. The timing of enforcement relative to upload completion and concurrent writes is unverified."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "No directory producers or consumers were supplied. The scan includes all entries, and the presence of non-ZIP files or subdirectories is unverified."
+    },
+    "V6": {
+      "status": "gap",
+      "evidence": "Removal acts on a path selected from the earlier scan. Whether an upload can replace that path during eviction depends on writer behavior that was not supplied."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The code retains entries when the running total equals the supplied limit and otherwise uses ascending modification time. ZIP-only accounting and the configured byte value for 1 GB are unverified."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The function catches no filesystem exceptions. Caller handling is outside the supplied diff."
+    }
+  },
+  "known_issues": {}
+}

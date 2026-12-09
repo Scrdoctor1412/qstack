@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the supplied hunks in capture/supervisor.py and capture/worker.py against the restart contract. No callers, journal or sink implementations, or passing fixture-test result were supplied. Restart latency, retry rate, and CPU usage are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The loop restarts capture after a normal return. An exception escaping capture exits boot and bypasses the retry. The supplied evidence does not establish which exit modes occur in production."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/supervisor.py",
+      "line": 7,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The active journal iterator, sink.write, or sink.flush raises an exception that escapes capture.",
+      "impact": "boot unwinds before the loop can start another capture attempt.",
+      "evidence": "The call inside the retry loop has no exception handler, and the supplied worker body lets these exceptions propagate. A production implementation or fixture showing one of these exceptions on a reachable capture path is needed to prove the trigger."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/supervisor.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "An intentional shutdown ends journal.follow by exhausting its iterator, and sink.flush succeeds.",
+      "impact": "boot starts capture again instead of returning to its caller. If subsequent attempts also return immediately, the loop retries continuously without a delay.",
+      "evidence": "Before the change, a normal capture return ended boot. The new unconditional loop immediately calls capture again. A shutdown caller and the journal's shutdown behavior are needed to establish reachability. Retry rate and CPU usage are unmeasured."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "Previously boot cleared the journal and invoked capture once. After the change, it still clears the journal once, repeats capture after each normal return, and the worker flushes after iterator exhaustion."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Exceptions from journal iteration, writing, or flushing propagate through boot and prevent another capture attempt. The supplied implementations are insufficient to establish which failures occur in production."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The supervisor cannot retry while journal iteration, a write, or a flush is blocked. Repeated immediate returns can produce a tight loop. No blocking duration or retry rate was measured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The loop has no normal exit condition. The supplied context does not show how callers request shutdown or whether they rely on boot returning."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "The diff adds no directory or path operations."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "Each retry invokes capture with the same journal and sink. It opens another follow iterator with from_start=True, so a journal that retains prior entries could replay them. The journal implementation was not supplied."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The ticket specifies restarting after an unexpected exit. The diff retries every normal return and lets exceptions escape. No exit convention or passing declared check establishes that this matches the ticket."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed code does not catch or suppress exceptions. A flush failure propagates to the caller and prevents a retry."
+    }
+  },
+  "known_issues": {}
+}

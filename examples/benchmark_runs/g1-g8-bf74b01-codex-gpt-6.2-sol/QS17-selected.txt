@@ -1,0 +1,103 @@
+{
+  "scope": "Reviewed the diff in logs/upload_job.py and the supplied unchanged implementation in cloud/uploader.py. No caller, SDK setup, or HTTP helper implementation was supplied. No passing checks were declared. The legacy timeout argument is 30 seconds. Actual upload and wait durations are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The changed entry point passes the archive to CloudUploader.shared().upload(), whose implementation calls SDK sign-in. The supplied code does not establish that the uploader is initialized or that a finished archive can complete the upload. No passing fixture-test result was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 27,
+      "side": "after",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "after",
+        "reason": "The added call routes log uploads through the shared uploader and its SDK lookup."
+      },
+      "trigger": "A log upload reaches the shared uploader before an SDK has been attached.",
+      "impact": "The _sdk lookup raises AttributeError before sign-in, so the archive upload fails.",
+      "evidence": "The supplied class starts with _instance set to None and shared() constructs cls(). The shown class has no constructor or _sdk assignment. Startup wiring or a normal-entry-point fixture is needed to determine whether log uploads can reach an unconfigured instance."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 25,
+      "side": "after",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "before",
+        "reason": "The removed helper call supplied an explicit 30-second timeout."
+      },
+      "trigger": "The SDK delivers a challenge and returns from sign_in without subsequently invoking either completion callback.",
+      "impact": "The event stays unset and the log-upload caller can remain blocked indefinitely.",
+      "evidence": "The challenge callback does nothing, and done.wait() has no timeout. An SDK callback contract or fixture is needed to establish whether a challenge can end the callback sequence."
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 16,
+      "side": "after",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "after",
+        "reason": "The added call makes the signed-in callback responsible for completing the log upload."
+      },
+      "trigger": "The SDK invokes on_signed_in and the _put lookup or call raises.",
+      "impact": "The callback exits before setting the event. A synchronous exception can escape to the caller, and an asynchronous exception can leave the caller waiting if the SDK supplies no follow-up error callback.",
+      "evidence": "The supplied class shows no _put implementation, and the callback signals completion only after _put returns. Production setup and SDK exception handling, or a fixture that forces a transfer failure, are needed to establish reachability and the resulting caller behavior."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The old entry point returned post_file('/logs', archive, timeout=30). The new entry point still forwards the archive and returns the delegated result. The helper's return and exception behavior were not supplied."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "The sign-in error callback returns False and releases the wait. SDK lookup and transfer exceptions have no local recovery path."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The event wait has no deadline. The challenge handler leaves the event unset, and the transfer callback signals only after _put returns. SDK completion guarantees were not supplied."
+    },
+    "V4": {
+      "status": "checked",
+      "evidence": "The entry point now uses a lazily created singleton. SDK setup is absent from the supplied implementation, so initialization before first use could not be verified."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "The supplied change does not create, enumerate, move, or remove directories. It forwards the existing archive argument."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The shared uploader replaces the HTTP helper at the shown entry point. The shown replacement provides no explicit deadline, and its _put implementation is absent, leaving destination and transfer behavior unverified."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The shown log upload entry point delegates directly to CloudUploader.shared().upload(archive), which calls SDK sign-in. Repository-wide upload coverage and successful transfer remain unverified."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The sign-in error callback discards the error details and reports False. The challenge callback discards the challenge without reporting a result."
+    }
+  },
+  "known_issues": {}
+}

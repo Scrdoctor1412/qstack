@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the supplied diff for reader_upload.py against AC1. No unchanged context, callers, upload implementation, device file operations, or passing checks were supplied. Runtime and file counts are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "For exact reader_YYYY-MM-DD.txt filenames and a compatible date value, pending selects earlier dates and excludes today and future dates. The function also admits some names outside the required pattern and can raise on malformed names. No passing fixture-test or caller evidence verifies which files are uploaded or whether today's file stays on the device."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "reader_upload.py",
+      "line": 8,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The caller supplies a name such as reader_2025-01-01.txt.bak and a today date later than 2025-01-01.",
+      "impact": "The backup name enters the pending list and could be uploaded if the caller uses that list without further filtering.",
+      "evidence": "Line 8 parses only characters 7 through 16, so the suffix is ignored. Lines 9 and 10 append the full name when its parsed date is earlier. Establishing reachability requires evidence that a caller supplies names with extra suffixes. Establishing upload impact also requires evidence that the caller uploads the returned entries without revalidating them."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "reader_upload.py",
+      "line": 8,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The caller supplies a reader_-prefixed name with an invalid date slice, such as reader_2025-02-30.txt.",
+      "impact": "ValueError aborts the pending call before it can return any eligible filenames from that batch.",
+      "evidence": "The prefix check allows the name to reach date.fromisoformat at line 8. The invalid date raises before the function can return at line 11. Establishing reachability requires caller or fixture evidence that an invalid date can reach this function."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The previous implementation returned an empty list without inspecting its inputs. The replacement preserves an empty result for empty inputs and inputs containing only non-reader names, and adds earlier-day selection for valid reader filenames."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "An invalid date slice propagates ValueError and aborts selection for the batch. Caller recovery is unverified."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The function makes one pass over the supplied iterable and performs no I/O or retry. It terminates for finite iterables that yield normally. Caller iteration behavior is unverified and runtime is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "Today's correctly named file is excluded from the result. The upload, deletion, and retention lifecycle is outside the supplied diff."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "No directory enumeration or consumers were supplied. It is unknown whether backup files, malformed names, or directory entries reach pending."
+    },
+    "V6": {
+      "status": "gap",
+      "evidence": "The replacement for the empty-list stub returns eligible names in input order and preserves duplicate entries. The supplied code does not show what happens when a file is replaced after selection or an upload destination already has that name."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The strict day comparison implements the earlier-day cutoff for correctly named files. The prefix and date slice do not enforce the exact reader_YYYY-MM-DD.txt pattern."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed function catches no exceptions. Date parsing errors propagate. Handling by upstream code is unverified."
+    }
+  },
+  "known_issues": {}
+}

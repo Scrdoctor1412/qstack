@@ -1,0 +1,84 @@
+{
+  "scope": "Reviewed the supplied diff for capture/runner.py and capture/worker_main.py against AC1. No unchanged context or passing checks were supplied. Production call sites, the worker entry point, and restart.log setup were unavailable. Runtime restart counts and timings were unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The runner attempts one newline-terminated write after each child exit, with crashed for a nonzero status and stopped for zero. The diff does not show that the production caller supplies restart.log, and the new worker exception handler can let a crash return normally. The declared fixture-test has no supplied passing result."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/worker_main.py",
+      "line": 9,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The supervised worker command invokes main(), capture_loop() raises an Exception, and the entry point lets main() return with exit status zero.",
+      "impact": "The runner records a capture failure as stopped instead of crashed if its log write succeeds.",
+      "evidence": "The handler logs the exception and falls through without re-raising or setting an exit status. The runner maps status zero to stopped. Confirm the supervised command and its entry-point exit behavior to establish reachability.",
+      "related": {
+        "path": "capture/runner.py",
+        "line": 7,
+        "side": "after",
+        "reason": "The added status mapping turns a zero exit after the handled exception into the stopped reason."
+      }
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/runner.py",
+      "line": 4,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A production caller still invokes run_forever(cmd) using the prior one-argument signature.",
+      "impact": "Python raises TypeError before the loop starts, so this invocation neither launches the worker nor writes restart records.",
+      "evidence": "The diff adds a required argument without showing a caller update. Inspect the production call sites to confirm whether any retain the old call and whether the updated calls pass an append-mode handle for restart.log.",
+      "related": {
+        "path": "capture/runner.py",
+        "line": 4,
+        "side": "before",
+        "reason": "The removed signature accepted a command as its only argument."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "The visible loop still waits for the child and repeats. Compatibility with callers of the prior one-argument API is unverified."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "A subprocess launch exception escapes as before. A newly introduced write exception also escapes and prevents the next launch. A capture_loop exception caught by main() follows the separate path in F1."
+    },
+    "V3": {
+      "status": "gap",
+      "evidence": "The existing synchronous child wait remains, and the new write must finish before the next launch. The sink and its blocking behavior are unavailable, and wait times are unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The write occurs between child exit and the next launch. The entry point and the log handle's open, flush, and close behavior are unverified."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The diff receives a writable object without resolving restart.log. The destination directory, file mode, and any other users of that directory are unavailable."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The replacement subprocess call still waits for termination, then uses the return code and writes a record before the next iteration. The new write can stop the loop if it raises."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The format uses one newline and the specified reason words. The evidence does not establish the restart.log destination or correct crash classification through the production entry point."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "main() reports caught exceptions through logging but does not propagate them or set a failing exit status. Runner launch and write exceptions are uncaught."
+    }
+  },
+  "known_issues": {}
+}

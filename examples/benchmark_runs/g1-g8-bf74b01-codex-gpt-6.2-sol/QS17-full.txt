@@ -1,0 +1,103 @@
+{
+  "scope": "Reviewed both changed lines in logs/upload_job.py and the supplied unchanged context in cloud/uploader.py. The supplied evidence includes no callers, runtime initialization, SDK implementation, HTTP helper implementation, or passing checks. The former 30-second timeout is a configured value. Upload duration and failure frequency are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The wrapper removes its local HTTP helper call and delegates to CloudUploader.shared().upload(archive), whose implementation calls the SDK sign-in method. Successful upload through that path and routing of all finished archives through this wrapper remain unverified. No passing fixture-test result was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 27,
+      "side": "after",
+      "anchor": "context",
+      "trigger": "A finished archive reaches the wrapper before the shared uploader has been configured with _sdk.",
+      "impact": "The upload raises AttributeError before sign-in or archive transfer.",
+      "evidence": "CloudUploader.shared() can construct the shown class with cls(), and the supplied class does not initialize _sdk. Confirm that a finished-archive caller can reach the wrapper before runtime code attaches an SDK.",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "after",
+        "reason": "The added delegation reaches the SDK dereference through the shared uploader."
+      }
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 28,
+      "side": "after",
+      "anchor": "context",
+      "trigger": "The configured SDK calls on_challenge and returns from sign_in without delivering a later success or error callback.",
+      "impact": "The upload caller remains blocked and receives no result.",
+      "evidence": "The challenge handler leaves the event unset and the wait has no timeout. Confirm from the SDK callback contract or an observed run that log-upload sign-in can end in this state. Wait duration is unmeasured.",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "before",
+        "reason": "The removed HTTP helper call passed timeout=30. Its replacement reaches the uploader's unbounded wait."
+      }
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "cloud/uploader.py",
+      "line": 17,
+      "side": "after",
+      "anchor": "context",
+      "trigger": "Sign-in succeeds and the success callback raises because _put is missing or the transfer raises, with no subsequent error callback.",
+      "impact": "An exception propagated through sign_in aborts the upload. If the callback runs asynchronously and its exception is confined to that execution context, the upload caller can remain blocked.",
+      "evidence": "The supplied class does not define _put, and the success callback calls it before setting the completion event. Confirm runtime transfer wiring, a reachable transfer exception, and the SDK's callback exception handling to establish the applicable outcome.",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "after",
+        "reason": "The added delegation puts the log transfer inside the shared uploader's sign-in success callback."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The previous wrapper passed /logs, the archive, and timeout=30 to post_file and returned its result directly. The helper implementation was unavailable, so its return values and timeout semantics could not be verified."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "The sign-in error callback records False and releases the waiter. The review also traced the conditional failure paths for missing SDK wiring and exceptions in the transfer callback."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The replacement reaches an unbounded Event.wait(). A challenge without a subsequent terminal callback or an asynchronous transfer exception without error delivery can leave the event unset. Runtime reachability and elapsed wait times are unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The class creates and retains a shared instance and allocates completion state per upload. Startup configuration, concurrent first use, and shutdown behavior are unverified."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "The changed wrapper and supplied uploader context perform no directory operations and change no directory ownership or layout."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The replacement forwards the same archive and returns the shared uploader's result. The effective destination, return-value compatibility, and timeout behavior could not be verified from the supplied implementations."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The changed wrapper selects the shared uploader, which invokes SDK sign-in. The evidence does not establish that every finished log archive uses this route or that the route completes an upload."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The sign-in error callback discards the error value and returns False through the wrapper. Transfer exceptions have no local handler, and their visibility depends on SDK callback handling."
+    }
+  },
+  "known_issues": {}
+}

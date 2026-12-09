@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the supplied queue_cleanup.py diff against AC1. No uploader code, trim callers, unchanged context, or passing checks were supplied. Runtime behavior and queue sizes are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "For a stable directory of regular ZIP files, trim orders entries by modification time and removes them until the sum of their recorded sizes is within the limit. The evidence does not establish that trim is called, that modification time represents queue age, or that trimming and uploader deletion work together. The declared fixture-test has no supplied result."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "queue_cleanup.py",
+      "line": 11,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The uploader deletes a ZIP after trim selects it for eviction and before trim calls os.remove on its path.",
+      "impact": "os.remove raises FileNotFoundError and trim exits. Other queued ZIPs can remain above the size limit.",
+      "evidence": "Line 11 removes a path collected earlier and has no missing-file handling. Establishing reachability requires the trim and uploader call sites or a concurrency test showing that both can delete the same path without coordination."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "queue_cleanup.py",
+      "line": 5,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The scanned directory contains a subdirectory whose name ends in .zip, and trim reaches that entry while its recorded total is above the limit.",
+      "impact": "The subdirectory's metadata size is counted toward the limit, and os.remove raises when asked to delete the directory. Trimming stops before it can process any remaining entries.",
+      "evidence": "The filter checks only the name suffix. Establishing reachability requires a caller or fixture showing that a directory passed to trim can contain a .zip-named subdirectory."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The previous trim implementation was a no-op. The signature and implicit None return on normal completion are preserved. The uploader's existing behavior cannot be verified from the supplied code."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Scan, stat, and removal errors propagate. The diff has no recovery path if an entry disappears before stat or removal, or if deletion fails after earlier evictions."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The eviction loop makes one pass over a finite snapshot and has no retry, polling, or thread wait. Filesystem latency is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "trim performs synchronous cleanup. Without the uploader lifecycle or trim call sites, the timing of eviction relative to upload completion and shutdown is unverified."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "No other directory users or directory contents were supplied. The uploader can conflict with eviction if both paths can delete the same file, and suffix-only selection admits any .zip-named subdirectory that is present."
+    },
+    "V6": {
+      "status": "gap",
+      "evidence": "Eviction uses a previously scanned path. If another process replaces the file at that path before removal, trim can delete the replacement while subtracting the originally recorded size. Whether queue paths can be reused is unverified."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The implementation uses modification time for age and the sum of recorded byte sizes for the limit. The supplied evidence does not establish that modification time tracks queue age or that the uploader continues to delete completed uploads."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed function catches no exceptions. The stat call after removal can reuse the DirEntry result cached during sorting and size summation. Caller-level exception handling is unverified."
+    }
+  },
+  "known_issues": {}
+}
