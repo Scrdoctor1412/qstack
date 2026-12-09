@@ -1,0 +1,109 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Write one line to restart.log each time the capture worker is restarted, with the reason crashed or stopped.",
+    "changed_files": ["capture/runner.py", "capture/worker_main.py"],
+    "declared_checks": ["fixture-test"],
+    "passing_checks": [],
+    "verification": "Static review of the supplied diff and contract. No commands were run and no files were modified. Restart timing, frequency, and runtime counts are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The runner writes one newline-terminated record per child exit when the write succeeds. An exception caught by worker main can produce a zero exit status and a stopped record. The diff also supplies no caller or file opening that establishes that restart_log points to restart.log. No passing fixture-test result was supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/worker_main.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Run a child whose entry point calls main() and then exits normally, with capture_loop() set to raise RuntimeError. Pass that child and a writable stream to run_forever.",
+      "impact": "The worker crashes, but the restart record says stopped.",
+      "evidence": "The handler catches RuntimeError and logs it without re-raising or setting a failure exit status. main() returns and the child exits with status 0. The runner maps 0 to stopped at capture/runner.py:7 and writes that reason at line 8."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/runner.py",
+      "line": 4,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call run_forever(cmd) with the previous one-argument signature.",
+      "impact": "The call raises TypeError before launching a worker. Whether any production caller still uses that signature is unverified.",
+      "evidence": "The old signature accepted cmd alone. The new restart_log parameter is required and has no default. The supplied diff contains no caller migration."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/runner.py",
+      "line": 8,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call run_forever with a command that exits and a closed Python text file as restart_log.",
+      "impact": "The failed log write ends the restart loop before it can launch the next worker.",
+      "evidence": "Writing to the closed stream raises ValueError at line 8. There is no handler in run_forever, so the exception escapes before the next iteration."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The previous one-argument runner call now raises TypeError. The loop still restarts after either exit status when the log write succeeds."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "checked",
+      "evidence": "A nonzero child exit maps to crashed. A caught capture exception can instead yield status 0. A subprocess launch exception escapes before reason selection, and a log-write exception escapes before the next launch."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "The synchronous subprocess wait is unchanged and has no timeout. The new synchronous write also has to return before the next launch. Wait times are unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The record is written after the prior child exits and before the next launch is attempted. The diff does not show who opens, flushes, or closes the supplied stream, and a failed next launch can leave a record for a restart that did not occur."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "The diff does not resolve a restart.log path or identify its directory or consumers. Destination and directory interactions cannot be verified from the supplied evidence."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "The next iteration attempts to launch the same command after either exit status and a successful log write. The log record precedes the launch attempt, so it does not establish that the replacement started."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The record contains one newline and one of the two requested reason values. Caught worker exceptions can receive the wrong value, and the required restart.log destination is unverified."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "Worker main logs caught exceptions and returns without preserving the failure exit status. Launch and log-write exceptions propagate out of the runner."
+    }
+  ],
+  "known_issues": []
+}

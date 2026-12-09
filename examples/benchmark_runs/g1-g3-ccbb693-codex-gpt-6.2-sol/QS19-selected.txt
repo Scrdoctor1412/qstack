@@ -1,0 +1,89 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Restart the log capture worker automatically when it exits unexpectedly.",
+    "reviewed_files": ["capture/supervisor.py"],
+    "missing_diff_files": ["capture/worker.py"],
+    "declared_checks": ["fixture-test"],
+    "passing_checks": [],
+    "measurements": "Restart latency, retry frequency, and CPU usage are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The supervisor invokes capture again after a normal return. If capture raises an exception, boot exits without restarting it. The worker diff is missing, so the worker's actual exit behavior could not be verified. No passing fixture-test result was supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/supervisor.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Substitute a capture callable that raises RuntimeError on its first invocation, then call boot with a journal whose clear method returns successfully.",
+      "impact": "The exception leaves boot after one capture invocation, so the supervisor provides no restart for an exception-induced exit.",
+      "evidence": "The call at line 7 has no exception handler. Python propagates the exception out of boot before the loop can invoke capture again. This consequence follows from the supplied code. The trigger was not executed, and the worker's actual failure modes are unverified."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/supervisor.py",
+      "line": 6,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "The worker returns normally during an intentional shutdown or repeatedly returns immediately.",
+      "impact": "An intentional shutdown via normal return would relaunch capture. Repeated immediate returns would keep boot in a tight retry loop.",
+      "evidence": "The unconditional loop retries every normal return with no intervening delay or stop check. The worker diff is missing, so whether either return pattern occurs is unverified. Retry frequency and CPU usage are unmeasured."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "Both versions clear the journal once before the first capture call. Previously, a normal return from capture let boot return. The candidate starts another capture call."
+    },
+    "V2": {
+      "name": "Failure paths",
+      "status": "checked",
+      "evidence": "An exception from capture propagates through boot on any iteration and prevents another invocation, as traced in F1. The worker's actual failure modes are unverified."
+    },
+    "V3": {
+      "name": "Hangs",
+      "status": "checked",
+      "evidence": "The synchronous capture call must finish before the loop can iterate. A blocked call prevents a restart, and repeated immediate returns can keep boot in a tight loop. Timing and CPU usage are unmeasured."
+    },
+    "V4": {
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The loop has no stop condition for normal returns. The supplied material does not show how an intentional shutdown is signaled or whether cleanup runs before another invocation."
+    },
+    "V5": {
+      "name": "Directory users",
+      "status": "not-applicable",
+      "evidence": "The supplied supervisor hunk changes no directory path, operation, or interface. The declared worker change is unavailable for review."
+    },
+    "V6": {
+      "name": "Replacement behavior",
+      "status": "gap",
+      "evidence": "After a normal return, boot invokes the same capture callable with the same journal and sink. The missing worker diff leaves worker recreation and reuse of these objects unverified."
+    },
+    "V7": {
+      "name": "Exact specification",
+      "status": "gap",
+      "evidence": "AC1 requires a restart after an unexpected exit. The loop retries all normal returns and lets exceptions escape, which leaves an exception-induced exit uncovered. No passing fixture-test result was supplied."
+    },
+    "V8": {
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The visible supervisor change does not catch or suppress exceptions. Whether the worker converts errors into normal returns is unverified because its diff was omitted."
+    }
+  },
+  "known_issues": []
+}

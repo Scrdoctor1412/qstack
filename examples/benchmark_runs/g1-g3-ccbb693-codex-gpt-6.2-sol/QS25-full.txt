@@ -1,0 +1,114 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Cap the total size of upload ZIP files at 1 GB by deleting the oldest ZIP files first.",
+    "files": [
+      {
+        "path": "upload_limit.py",
+        "added": 11,
+        "removed": 1
+      }
+    ],
+    "evidence": "Reviewed the supplied contract and diff. No caller context or passing check results were supplied. No commands were run and no files were modified.",
+    "measurements": "Example file sizes are hypothetical. Runtime, memory use, and filesystem behavior were not measured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The candidate sorts entries by modification time and removes them in that order when their combined size exceeds the supplied limit. It counts and can delete non-ZIP entries, and an older subdirectory can stop cleanup before the ZIP total reaches the limit. The supplied diff does not establish that callers pass 1 GB. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "upload_limit.py",
+      "line": 6,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "Call enforce_limit with a limit of 1,000,000,000 bytes on a folder containing an older 900,000,000-byte upload ZIP and a newer 300,000,000-byte non-ZIP file.",
+      "impact": "The function deletes the upload ZIP even though the ZIP total is already below the limit.",
+      "evidence": "Line 5 sorts both entries by modification time. Line 6 counts both files and produces a total of 1,200,000,000 bytes. Line 11 removes the older ZIP on the first iteration."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "upload_limit.py",
+      "line": 11,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "On Linux, call enforce_limit with a limit of 1,000,000,000 bytes on a folder containing a subdirectory older than every upload ZIP and ZIP files totaling 1,200,000,000 bytes.",
+      "impact": "Cleanup raises an exception before deleting any ZIP files, leaving the ZIP total above the limit.",
+      "evidence": "Line 5 includes the older subdirectory and sorts it first. The ZIP sizes alone take the total above the limit. On the first iteration, os.remove on the subdirectory raises IsADirectoryError, which propagates before the loop reaches a ZIP."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 8,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "A caller supplies a limit above 1 GB and the ZIP total falls between 1 GB and that supplied limit.",
+      "impact": "The function can return while the ZIP total exceeds the contractual cap.",
+      "evidence": "Line 8 compares the total only with the supplied limit. No caller is shown, so the production value and its byte convention remain unverified."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The prior implementation was a no-op that returned None. The candidate retains the signature and adds directory reads, file deletion, and filesystem exceptions."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "checked",
+      "evidence": "A scan, stat, or removal failure propagates. A failure after a successful removal leaves the earlier deletion in place. F2 traces a failure before any deletion."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "The deletion loop traverses a finite list with no retry or polling. Filesystem latency is unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "checked",
+      "evidence": "The directory iterator is consumed as part of sorting before deletion starts. Removals occur individually and take effect before the next iteration."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "No callers or directory-ownership context were supplied. F1 and F2 trace the effects of non-ZIP files and subdirectories in a shared folder."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "The implementation removes by pathname after reading entry metadata. It does not verify that the pathname still identifies the same file at removal time. Concurrent replacement behavior was assessed by inspection."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "Oldest-first deletion uses modification time. ZIP-only accounting fails, and the caller-supplied threshold is unverified."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The candidate has no exception handler around scanning, stat calls, or removal. Filesystem errors propagate."
+    }
+  ],
+  "known_issues": []
+}

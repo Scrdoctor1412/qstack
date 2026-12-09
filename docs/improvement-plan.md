@@ -251,6 +251,19 @@ Thứ tự triển khai đã duyệt là G0 → G1–G3 → G4–G8, kèm test c
 
 Chạy lại G0 với cùng provider, model và số lần chạy. Ghi bảng trước và sau, chi phí tăng bao nhiêu, case nào vẫn lọt và lý do. Mốc đo này xác định liệu false green đã về 0 ở G1–G3. Dùng commit G1–G3 [`ccbb693`](https://github.com/Scrdoctor1412/qstack/commit/ccbb693ac0fa81b6a64a5bb03b4e160e7477772d) để đo mốc này sau khi hoàn tất triển khai.
 
+Đã thực hiện 24 lượt mù ngày 09/12/2026 với Codex GPT-6.2 Sol Medium trên `ccbb693`. Mỗi lượt dùng một phiên mới. Đã đưa file context không đổi vào QS17 và QS26, đồng thời cấp kết quả check cục bộ cho QS26 và QS27. Số đo so sánh hai workflow với cùng nhãn G0. Context và check được cấp thêm có thể ảnh hưởng kết quả.
+
+| Chỉ số trên findings thô | G0 full | G1–G3 full | G0 selected | G1–G3 selected |
+| --- | ---: | ---: | ---: | ---: |
+| Recall và blocking recall | 81,8% (9/11) | 81,8% (9/11) | 63,6% (7/11) | 63,6% (7/11) |
+| Precision | 36,0% | 33,3% | 30,4% | 28,0% |
+| Tổng token | 142.334 | 161.785 | 142.127 | 160.950 |
+
+QS17 được tìm thấy ở cả hai biến thể khi có context. QS25 full nêu sai hậu quả theo nhãn, còn QS23 selected bỏ sót lỗi xóa thừa do tổng dung lượng cũ. QS19 full mô tả đúng replay nhưng trỏ sang file worker, nên vẫn không khớp quy tắc chấm theo file. Tổng token tăng 13,5%. Chi phí API tương đương theo biểu phí đã ghi ở G0 là 0,8217 USD so với 0,5485 USD. Mức tăng chịu ảnh hưởng của token cache. Chi phí tài khoản thực tế chưa được đo.
+
+Validator tại mốc lịch sử từ chối cả 24 báo cáo vì model trả `coverage` dưới dạng danh sách. Mốc này chưa có số đo false green hay blocker sai của gate. Bản đầy đủ đã có bản sửa cấu trúc prompt ở commit `940b952`, sẽ dùng ở lượt kiểm chứng G1–G8. [Tổng hợp và cách đo](../examples/benchmark_g1_g3_ccbb693.json).
+
+
 ---
 
 ### G4. Reviewer khác provider ở mức deep
@@ -360,7 +373,7 @@ Chi phí đo tham khảo: một review mù với Sonnet, không có tool, khoả
 
 Schema 2 giữ dữ liệu task và báo cáo cũ. Các báo cáo cũ dùng lại được ở chế độ đọc và coverage cũ chỉ có giá trị lập luận. Cấu hình dùng `.qstack/` và cung cấp prompt 16/24/40 KB theo tier. Deep cần coverage dựa trên check, các góc nhìn bắt buộc và reviewer từ hai provider.
 
-Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đo lại recall, precision, false green, token, thời gian, chi phí và pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
+Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Mốc G1–G3 đã đo trên findings thô. Mốc G1–G8 và pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
 
 ## Fixture bổ sung cho nhận định blocker
 

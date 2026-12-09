@@ -1,0 +1,86 @@
+{
+  "schema": 2,
+  "scope": {
+    "changed_files": [
+      {
+        "path": "rotation.py",
+        "added": 9,
+        "removed": 0
+      }
+    ],
+    "basis": "Static review of the supplied contract and diff.",
+    "passing_checks": [],
+    "measurements": "Runtime behavior, the file size at rotation, and test coverage are unmeasured. No commands were run."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The function stages a marker and attempts to publish it before enqueueing. When try_rename returns false without creating the final marker, the function still queues the archive. The supplied code does not show where the 300 MB threshold is enforced, and fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "rotation.py",
+      "line": 12,
+      "side": "candidate",
+      "anchor": "context",
+      "related": {
+        "path": "rotation.py",
+        "line": 10,
+        "side": "candidate",
+        "reason": "The new rename-failure branch falls through to the unchanged queue call."
+      },
+      "trigger": "Call rotate with an archive whose final .marker path is absent. Let the staged write succeed, stub try_rename to return false without creating the final marker, and let queue.add succeed.",
+      "impact": "The archive is queued for upload without its final marker, violating AC1.",
+      "evidence": "Line 9 writes only the staged .marker.tmp file. A false result at line 10 leads to a warning at line 11. Control then reaches queue.add at line 12 with the final .marker path still absent."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "The original function archived and then enqueued. The successful candidate path preserves that order and inserts marker publication between the two calls. Marker operations that raise now prevent enqueueing."
+    },
+    {
+      "id": "V2",
+      "status": "checked",
+      "evidence": "A staged-write or rename exception exits before enqueueing. A false rename result falls through to enqueueing, as traced in F1."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "The changed code adds no retry loop or explicit wait. The blocking behavior of the filesystem calls and try_rename is unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "checked",
+      "evidence": "The visible lifecycle is archive creation, staged-marker write, attempted publication, and enqueue. On a false rename result, the function neither removes the staged marker nor prevents enqueueing."
+    },
+    {
+      "id": "V5",
+      "status": "gap",
+      "evidence": "The diff creates .marker.tmp in the archive directory. No directory consumers are supplied, so their treatment of staged markers cannot be verified."
+    },
+    {
+      "id": "V6",
+      "status": "gap",
+      "evidence": "The try_rename implementation is absent, so behavior when the final marker already exists cannot be verified."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "The final marker path is next to the archive, but the marker-before-queue invariant fails in F1. The 300 MB trigger is outside the supplied code."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "A false rename result is reduced to a warning and execution proceeds to enqueueing. Raised exceptions are not caught by rotate."
+    }
+  ],
+  "known_issues": []
+}

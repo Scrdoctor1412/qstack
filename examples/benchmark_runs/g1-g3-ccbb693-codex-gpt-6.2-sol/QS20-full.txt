@@ -1,0 +1,112 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Write one line to restart.log each time the capture worker is restarted, with the reason: crashed or stopped.",
+    "risk": "normal",
+    "reviewed_paths": [
+      "capture/runner.py",
+      "capture/worker_main.py"
+    ],
+    "review_basis": "Supplied contract, diff, and evidence. No unchanged caller context or passing checks were supplied. No commands were run and no files were modified.",
+    "measurements": "Runtime restart counts and log visibility timing are unmeasured."
+  },
+  "coverage": [
+    {
+      "criterion_id": "AC1",
+      "status": "gap",
+      "evidence": "The runner writes one line to the supplied stream after each subprocess return. The diff does not establish that the production caller supplies restart.log. A capture exception caught by main can also reach the runner as exit status zero and be recorded as stopped. No passing result was supplied for the declared fixture-test check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/worker_main.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Run a worker subprocess whose entry point calls main() and then exits, with capture_loop() raising RuntimeError.",
+      "impact": "The runner records a crashed worker as stopped before relaunching it.",
+      "evidence": "Lines 9–10 catch and log RuntimeError, then main returns normally. The subprocess exits with status zero in the stated invocation. capture/runner.py lines 6–8 map that status to stopped and write the incorrect reason."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/runner.py",
+      "line": 4,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "An unchanged caller invokes run_forever(cmd), or a caller supplies a stream backed by a destination other than restart.log.",
+      "impact": "The first case raises TypeError before the worker starts. The second can restart workers without writing to restart.log.",
+      "evidence": "The signature adds a required restart_log argument, and line 8 writes directly to that object. The supplied diff contains no caller change, and the supplied context does not establish the production call or destination."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/runner.py",
+      "line": 8,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Let the first worker exit, then have restart_log.write() raise OSError, for example by passing a stream whose write method raises that exception.",
+      "impact": "The runner exits before launching the replacement worker.",
+      "evidence": "The write is inside the loop after subprocess.run() and before the next iteration. No handler catches the exception, so it unwinds run_forever. The old loop had no log write between launches."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "gap",
+      "evidence": "run_forever(cmd) now requires a second argument. main() now returns normally after logging exceptions that previously escaped."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "A subprocess launch exception still propagates. The new log write can also raise and terminate the restart loop, as traced in F3."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "subprocess.run(cmd) still waits synchronously for worker exit, so a hung worker never reaches the restart path. The new write is also synchronous. Hang durations and write latency are unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The runner borrows a stream, and the supplied code does not establish who opens, flushes, or closes restart.log. With a buffered file, a replacement can start before the line is visible to a separate reader."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "not-applicable",
+      "evidence": "The supplied changes take an open stream and introduce no directory argument, directory operation, or path resolution."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "After a subprocess returns and the write succeeds, the next iteration launches the same cmd. A write failure prevents that launch, as traced in F3."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The write emits one newline-terminated record using crashed or stopped. The production restart.log destination is unverified, and a caught capture exception can produce the wrong reason."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "gap",
+      "evidence": "main() logs caught Exceptions and returns normally. The capture failure therefore no longer propagates to the subprocess exit status in the invocation traced in F1."
+    }
+  ],
+  "known_issues": []
+}

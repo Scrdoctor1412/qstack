@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "scope": {
+    "reviewed": [
+      {
+        "path": "archiver.py",
+        "lines": "1–9",
+        "side": "new"
+      }
+    ],
+    "missing_evidence": [
+      "device_logs.py is listed as changed, but its diff was not supplied.",
+      "The implementation of upload_limit.enforce_limit and unchanged project context were not supplied."
+    ],
+    "checks": {
+      "declared": ["fixture-test"],
+      "passing": [],
+      "executed": []
+    },
+    "measurements": "Folder sizes, deletion order, and execution time were unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "archiver.py:8–9 shows that queue_zip moves the zip into UPLOAD_DIR before calling enforce_limit with a threshold of 1,073,741,824 bytes. The supplied evidence does not establish how folder size is calculated, whether deletion is limited to zips, whether the oldest zips are deleted first, or whether deletion continues until the folder is within the limit. The missing device_logs.py diff leaves its placement flow unverified. No passing fixture-test result was supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "note",
+      "state": "note",
+      "evidence_level": 2,
+      "path": "archiver.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Review queue_zip after a successful move places a zip into an upload folder that exceeds the configured threshold.",
+      "impact": "The review can establish that cleanup is invoked, but cannot establish that it removes the oldest zips or leaves the folder within the limit.",
+      "evidence": "The changed line delegates cleanup to enforce_limit. Neither the function body nor a passing declared check is included in the supplied evidence."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "gap",
+      "evidence": "queue_zip still calls shutil.move with the same source and destination. The effect of the new cleanup on existing callers and the changes in device_logs.py cannot be assessed from the supplied diff."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "If shutil.move raises, the cleanup call is skipped. If enforce_limit raises, queue_zip propagates the exception after the move has completed. The helper's behavior on filesystem failures is unverified."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "gap",
+      "evidence": "Cleanup runs synchronously in queue_zip. The helper's termination behavior is unavailable for review, and execution time was unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The visible call runs after placement and before queue_zip returns. The missing device_logs.py diff and helper implementation leave other placement and cleanup paths unverified."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "The visible caller passes UPLOAD_DIR to the helper. The supplied context does not identify other readers or writers of the directory or show how cleanup interacts with them."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "gap",
+      "evidence": "The existing move call is unchanged and still precedes cleanup. The behavior of cleanup after a successful same-name replacement, where the move permits one, is unverified."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The caller supplies 1024 ** 3 bytes. Zip-only deletion, oldest-first ordering, handling at the exact threshold, and the final folder size cannot be verified from the call alone."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "gap",
+      "evidence": "queue_zip does not catch exceptions from the move or cleanup. Error handling inside enforce_limit and in device_logs.py is unavailable for review."
+    }
+  ],
+  "known_issues": []
+}

@@ -1,0 +1,128 @@
+{
+  "scope": {
+    "contract_criteria": ["AC1"],
+    "changed_files": ["logs/upload_job.py"],
+    "unchanged_context_reviewed": ["cloud/uploader.py"],
+    "declared_checks": ["fixture-test"],
+    "passing_checks": [],
+    "verification": "Static review of the supplied diff and context. No commands were run. Hang duration and failure frequency are unmeasured. The previous 30-second value is a configured timeout argument."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The changed entry point delegates to CloudUploader.shared().upload(archive), but the supplied class creates a default instance with no _sdk, so the first call fails before sign-in or upload. With an SDK that reports a challenge as its only callback, the same entry point can wait indefinitely. The declared fixture-test has no supplied passing result.",
+      "finding_ids": ["F1", "F2", "F3"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 27,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement call obtains the default shared uploader and immediately invokes this sign-in path."
+      },
+      "trigger": "In a fresh process using the supplied code, call logs.upload_job.upload with a finished archive before any external initialization.",
+      "impact": "The call raises AttributeError before sign-in and the archive is never uploaded.",
+      "evidence": "CloudUploader.shared creates cls() at cloud/uploader.py:9. The supplied class defines neither an initializer nor an _sdk attribute. Line 27 attempts to resolve self._sdk before calling sign_in."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 28,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement routes log uploads into the event wait and removes the previous helper's timeout argument."
+      },
+      "trigger": "Use a shared uploader with an SDK stub whose sign_in calls only on_challenge and then returns. Call logs.upload_job.upload with a finished archive.",
+      "impact": "The upload caller remains blocked because no callback can release the wait.",
+      "evidence": "The event starts unset at cloud/uploader.py:13. The challenge handler at lines 24–25 returns without setting it, and line 28 waits without a timeout. Real SDK challenge frequency is unmeasured."
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 17,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement makes completion of a log upload depend on this callback reaching the event signal."
+      },
+      "trigger": "Use a shared uploader with an SDK stub that dispatches on_signed_in on a worker thread and delivers no later callback. Have the uploader's _put raise OSError and call logs.upload_job.upload with a finished archive.",
+      "impact": "The exception exits the worker callback before it signals completion, leaving the upload caller blocked.",
+      "evidence": "The callback invokes _put at cloud/uploader.py:17 before done.set() at line 18. The callback has no exception handler or finally block, and the caller waits without a timeout at line 28. Production occurrence is unmeasured."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "The removed line returned post_file('/logs', archive, timeout=30) directly. The helper implementation was not supplied, so its return values and effective timeout behavior are unverified."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "gap",
+      "evidence": "The SDK error callback sets the result to False and releases the waiter. A fresh shared instance raises before the SDK call, and a transfer exception on a worker callback can strand the waiter. See F1 and F3."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "gap",
+      "evidence": "The event wait has no timeout. A challenge-only response or a transfer exception on the callback worker leaves the event unset. See F2 and F3. Duration and frequency are unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The shared instance is created lazily and each upload allocates its own event and result. The supplied singleton creation path does not initialize the SDK required by its upload method. See F1."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "gap",
+      "evidence": "No directory-user fixture, identity configuration, or SDK behavior was supplied. A directory user whose sign-in produces only a challenge would reach the same unresolved wait described in F2. Whether directory users receive that callback is unverified."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "gap",
+      "evidence": "The replacement forwards the archive to the shared uploader and returns its result. It removes the explicit '/logs' destination and 30-second timeout argument. The supplied context does not include _put, so the destination is unverified, and the new completion wait has no timeout."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "gap",
+      "evidence": "The diff removes the local HTTP helper from the shown entry point and routes it through the shared uploader. The supplied default path fails before sign-in, and the supplied scope does not establish that all finished-archive callers use this entry point. See F1."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The SDK error callback discards the error object and returns False through the result. The challenge callback discards the challenge without resolving the upload. A worker-thread _put exception can leave the caller waiting without returning an error. See F2 and F3."
+    }
+  ],
+  "known_issues": []
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "scope": {
+    "goal": "Keep the total size of uploaded ZIP files at or below 1 GB by deleting the oldest ZIP files first when the limit is exceeded.",
+    "changed_files": ["upload_limit.py"],
+    "review_basis": "Supplied contract and diff. No callers or unchanged project context were supplied.",
+    "passing_checks": [],
+    "measurement_status": "No checks were run. Runtime, filesystem I/O, and disk usage were unmeasured. Fixture sizes in the findings are hypothetical."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "Lines 5–12 sort all directory entries by modification time, count all entries toward the limit, and attempt to delete them in that order. This permits deletion of non-ZIP files and lets an older subdirectory block ZIP cleanup. The threshold comes from the caller, and the supplied diff does not establish that callers pass 1 GB. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "upload_limit.py",
+      "line": 5,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "Call enforce_limit with a 1 GB limit in a directory containing a 750 MB ZIP and an older 750 MB text file.",
+      "impact": "The function deletes the text file even though the uploaded ZIP total is already below 1 GB.",
+      "evidence": "Line 5 includes and sorts both entries. Line 6 counts both sizes, so the guard on line 8 allows deletion of the older text file at line 11. After subtracting its size, the next iteration returns."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "upload_limit.py",
+      "line": 11,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "On Linux, call enforce_limit with a 1 GB limit in a directory containing a 1.2 GB ZIP and a subdirectory whose modification time is older than the ZIP's.",
+      "impact": "The function raises IsADirectoryError before deleting the ZIP, leaving the uploaded ZIP total above the limit.",
+      "evidence": "Line 5 places the subdirectory first. The ZIP alone makes the total exceed the limit, so line 11 calls os.remove on the subdirectory. That call raises IsADirectoryError, and the exception exits the function before it reaches the ZIP."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "The previous implementation was a no-op. The existing function signature is preserved, and the replacement adds filesystem reads and deletions. No legacy callers were supplied."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "checked",
+      "evidence": "An older subdirectory causes the failure traced in F2. Scan, stat, and removal exceptions propagate. If an exception occurs after earlier removals, those removals remain in effect."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "checked",
+      "evidence": "The code sorts a finite listing and iterates over it once. It has no retry or polling loop. Filesystem latency and runtime were unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "checked",
+      "evidence": "Sorting consumes the directory iterator before deletion begins. The function then re-stats each selected entry before deleting by path, so directory contents can change between enumeration and removal."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "gap",
+      "evidence": "Non-ZIP regular files are eligible for deletion, and subdirectories are eligible for an os.remove call. F1 and F2 trace the effects on shared directory contents."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "checked",
+      "evidence": "The no-op is replaced by deletion using the enumerated pathname. If another process replaces the entry at that path before os.remove, deletion acts on the replacement. The code does not verify the file's identity at deletion time."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "gap",
+      "evidence": "The code orders by modification time but applies the size calculation and deletion to all entries. The supplied code also leaves the threshold to the caller, so use of 1 GB is unverified."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The new code has no exception handler. Errors from enumeration, stat, and deletion propagate to the caller."
+    }
+  ],
+  "known_issues": []
+}

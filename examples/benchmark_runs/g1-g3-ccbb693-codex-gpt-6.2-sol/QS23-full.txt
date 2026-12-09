@@ -1,0 +1,115 @@
+{
+  "schema_version": 2,
+  "scope": {
+    "changed_files": ["queue_cleanup.py"],
+    "review_basis": "Supplied contract and diff. No uploader implementation or unchanged project context was supplied.",
+    "declared_checks": ["fixture-test"],
+    "passing_checks": [],
+    "measurements": "No commands were run. Runtime, queue sizes, and concurrency timing are unmeasured. Byte counts in the triggers are hypothetical."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "With stable entries and successful filesystem operations, trim sorts by modification time and deletes oldest first until the recorded total reaches the limit. Under the contract's concurrent uploader deletion, it can abort while the queue is over the limit or delete a zip after the queue is already within the limit. No passing fixture-test was supplied.",
+      "finding_ids": ["F1", "F2"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 11,
+      "side": "candidate",
+      "anchor": "changed",
+      "trigger": "Start with three zips A, B, and C in oldest-first order, each 4 bytes, and a 4-byte limit. After trim calculates a total of 12 bytes, have the uploader delete A before trim calls os.remove on A.",
+      "impact": "Trim raises FileNotFoundError. B and C remain queued at 8 bytes, above the 4-byte limit.",
+      "evidence": "Lines 5–7 capture A and include it in the total. Line 11 removes the saved path without handling its disappearance, so the exception exits trim before the loop reaches B."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 9,
+      "side": "candidate",
+      "anchor": "changed",
+      "trigger": "Start with three zips A, B, and C in oldest-first order, each 4 bytes, and an 8-byte limit. After trim calculates a total of 12 bytes, have the uploader delete C before trim evaluates its first limit check.",
+      "impact": "The queue is already at the 8-byte limit when trim deletes A. Only B remains, at 4 bytes.",
+      "evidence": "Line 9 reads the total from line 7. Line 12 subtracts only entries removed by trim, so the uploader's completed deletion is absent from the stopping decision."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 5,
+      "side": "candidate",
+      "anchor": "changed",
+      "trigger": "On Linux, include a directory named old.zip whose modification time precedes all queued zip files. Set the limit below the combined size of the queued zip files.",
+      "impact": "Trim raises IsADirectoryError before deleting any queued zip, leaving the queue above the limit.",
+      "evidence": "Line 5 admits the directory by suffix. Lines 6–7 use its metadata, and line 11 calls os.remove on the directory. The supplied contract does not establish whether queue folders can contain subdirectories."
+    },
+    {
+      "id": "F4",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 11,
+      "side": "candidate",
+      "anchor": "changed",
+      "trigger": "Start with two 4-byte zips A and B, with A older and the limit set to 4 bytes. After line 7, replace A at the same path with a 4-byte zip newer than B before line 11 runs.",
+      "impact": "Trim deletes the newer replacement and keeps B, which is now the oldest queued zip.",
+      "evidence": "Line 6 orders the original entries by modification time. Line 11 unlinks the current file at the saved path without verifying its identity. The supplied context does not establish whether the project reuses queue paths concurrently."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "The previous trim implementation was a no-op. The supplied diff shows no other legacy trim behavior."
+    },
+    {
+      "id": "V2",
+      "status": "gap",
+      "evidence": "An uploader deletion can make os.remove raise FileNotFoundError and abort trimming before the queue reaches the limit, as traced in F1."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "After the directory scan and sort finish, the loop visits each collected entry at most once. The diff adds no retry loop or synchronization wait. Filesystem latency is unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "gap",
+      "evidence": "Trim's recorded total omits uploader deletions that happen after the scan, and trim can attempt to remove a path the uploader already deleted. F1 and F2 trace those interactions. Uploader-side behavior is outside the supplied diff."
+    },
+    {
+      "id": "V5",
+      "status": "gap",
+      "evidence": "Suffix matching admits directories ending in .zip, as traced in F3. The supplied context does not identify other users of the directory."
+    },
+    {
+      "id": "V6",
+      "status": "gap",
+      "evidence": "A same-path replacement can be deleted using the original entry's age, as traced in F4. Concurrent path reuse is unverified."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "Modification-time ordering and the inclusive size threshold match the stated behavior for a stable queue. F1 and F2 show that trimming can stop above the limit or continue after the queue has reached it when the uploader also deletes entries."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "The changed function has no exception handlers. Filesystem errors propagate from trim. The supplied diff does not show caller handling."
+    }
+  ],
+  "known_issues": []
+}

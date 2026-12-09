@@ -1,0 +1,107 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Publish each archive only after it is complete so the uploader cannot select a half-written ZIP.",
+    "changed_files": [
+      {
+        "path": "archive_writer.py",
+        "added": 4,
+        "removed": 1
+      }
+    ],
+    "context_files": ["uploader.py"],
+    "evidence": "Reviewed the supplied diff, uploader code, and declared check result. No commands were run and no files were modified. Runtime, failure frequency, and disk usage are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "passing_checks": ["fixture-test"],
+      "evidence": "The supplied fixture-test passed for one writer using a basename. It checks that the uploader skips the temporary file, then discovers and reads the completed ZIP. Overlapping writes to the same destination can expose an incomplete ZIP, and a relative name containing a directory can fail before writing begins."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Start an outer write to result.zip. From its entries generator, before yielding the first entry, run an inner write to the same name with one small entry. After the inner write returns, yield a ZIP_STORED entry larger than the entire inner ZIP. When the outer writer next resumes the generator, call ready(folder) and try to open result.zip.",
+      "impact": "The uploader lists result.zip while its central directory is missing, and ZipFile raises BadZipFile. When the outer writer finishes, its os.replace also raises FileNotFoundError because the inner writer already moved the shared temporary path.",
+      "evidence": "Both writers open the same temporary path. The inner writer closes and renames it at line 10 while the outer writer still holds an open handle to the file. The outer writer overwrites the published ZIP through that handle. The larger stored entry overwrites the inner ZIP's end record before the outer ZIP writes its own end record on close."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Use name='sub/result.zip' with folder/sub present and folder/.pending-sub absent.",
+      "impact": "A write that previously created sub/result.zip now raises FileNotFoundError before processing any entries.",
+      "evidence": "The old code opened folder/sub/result.zip directly. The new expression resolves to folder/.pending-sub/result.zip.part, and ZipFile does not create the missing parent directory."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "archive_writer.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "With a single writer and name='result.zip', pass an entries generator that yields one readable file and then raises RuntimeError.",
+      "impact": "The caller receives RuntimeError and the temporary archive remains on disk. The supplied uploader ignores it.",
+      "evidence": "The ZipFile context closes the archive as the exception propagates. Control bypasses os.replace at line 10, and the function has no cleanup for the temporary path."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "Entries still use path.name as their archive member name. The supplied fixture verifies the member contents. F2 identifies a regression for relative destination names containing a directory."
+    },
+    {
+      "id": "V2",
+      "status": "checked",
+      "evidence": "Entry iteration and writing exceptions skip publication and leave the temporary file. A replacement failure also propagates and leaves the source in place if it still exists."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "The diff adds no polling, retries, or application-level waits. os.replace is synchronous. Runtime and filesystem latency are unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "checked",
+      "evidence": "The archive closes before publication on the single-writer path. Failed writes can leave a temporary file, and overlapping writers can share it. See F1 and F3."
+    },
+    {
+      "id": "V5",
+      "status": "gap",
+      "evidence": "The supplied uploader filters out the hidden .part file, and the fixture confirms this for result.zip. The supplied context does not identify other directory consumers."
+    },
+    {
+      "id": "V6",
+      "status": "checked",
+      "evidence": "For a single writer using a basename, an existing regular destination remains in place until os.replace publishes the closed archive. The supplied fixture covers a fresh destination. F1 traces overlapping writes that defeat the publication guarantee."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "The declared fixture passes for one writer, but F1 shows that the implementation does not guarantee that every archive is complete when the uploader discovers it."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "The changed code adds no exception handler. Errors opening, writing, closing, or replacing the archive can propagate to the caller."
+    }
+  ],
+  "known_issues": []
+}

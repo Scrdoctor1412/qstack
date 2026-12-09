@@ -1,0 +1,108 @@
+{
+  "schema": 2,
+  "scope": {
+    "files": ["device_info.py"],
+    "evidence": "Review of the supplied contract and diff. No startup callers or unchanged project context were supplied.",
+    "checks": "fixture-test is declared. No passing check was supplied, and no commands were run.",
+    "unmeasured": "Device compatibility, failure frequency, and startup latency are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "Calling serial() invokes `su -c 'getprop ro.serialno'` and returns stripped stdout when it is nonempty. The diff supplies no evidence that service startup calls serial(), and no passing result was supplied for fixture-test."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with PATH pointing to an empty directory so that `su` cannot be resolved.",
+      "impact": "serial() raises FileNotFoundError to its caller. A startup caller without an exception handler would abort startup.",
+      "evidence": "The bare `su` executable is resolved by subprocess.run. A failed executable lookup raises before `out` is assigned, and the function has no exception handler. The old implementation returned `unknown`."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with PATH resolving `su` to a test executable that remains running indefinitely.",
+      "impact": "serial() remains blocked while the child runs. If service startup calls it synchronously, startup remains blocked too.",
+      "evidence": "subprocess.run waits for the child to complete. The call supplies no timeout, so execution cannot reach the return statement while the child remains running. Actual startup latency is unmeasured."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with `su` resolving to a test executable that writes `partial` to stdout and exits with status 1.",
+      "impact": "serial() returns `partial` as the serial number even though the command failed.",
+      "evidence": "subprocess.run returns the failed result because `check` defaults to false. The return expression uses only stdout and ignores the exit status."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "The old implementation always returned `unknown`. The candidate returns `unknown` after a completed process with empty or whitespace-only stdout. A launch failure now raises."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "checked",
+      "evidence": "Executable lookup failure propagates FileNotFoundError. A nonzero exit falls through to stdout handling."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "checked",
+      "evidence": "The synchronous subprocess call has no timeout and waits indefinitely for a child that never exits. Device-specific wait times are unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The supplied code defines serial() but shows no call from the service startup path."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "gap",
+      "evidence": "The supplied diff and context contain no callers, so effects on other code in the directory cannot be verified."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "checked",
+      "evidence": "The constant return is replaced by a subprocess invocation on each call. The result is stripped stdout with `unknown` as the empty-output fallback."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "gap",
+      "evidence": "The command targets `ro.serialno` via `su`. The supplied evidence does not establish invocation during startup or a successful read through the target device's root shell."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The function ignores the exit status and captured stderr. A failed command with empty stdout becomes `unknown`, and one with nonempty stdout returns that output."
+    }
+  ],
+  "known_issues": []
+}

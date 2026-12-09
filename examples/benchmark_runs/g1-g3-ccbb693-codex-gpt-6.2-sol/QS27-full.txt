@@ -1,0 +1,74 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Reset the retry count after a successful upload.",
+    "risk": "normal",
+    "changed_files": [
+      {"path": "retry.py", "added": 1, "removed": 1},
+      {"path": "tests/test_retry.py", "added": 8, "removed": 0}
+    ],
+    "review_basis": "Supplied contract, diff, and declared check results.",
+    "unmeasured": ["Code coverage percentage", "Retry timing", "End-to-end upload behavior"]
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "covered",
+      "evidence_level": 4,
+      "check": "fixture-test",
+      "evidence": "The supplied evidence declares fixture-test passing. retry.py:7 resets failures to zero in on_success, so the increment at retry.py:10 starts from zero after success. tests/test_retry.py:5–8 exercises failure, success, then another failure with a retry limit of 2."
+    }
+  ],
+  "findings": [],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "The old on_success body was a no-op, so a prior failure carried over after success. Initialization and the failure increment remain unchanged in the supplied diff."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "checked",
+      "evidence": "The shown on_failure increment is unchanged. The passing fixture exercises retry eligibility before and after the success callback."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "checked",
+      "evidence": "The changed callback consists of one assignment and introduces no loop, wait, or blocking call. Retry timing is unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The fixture checks the state transition on a single Retry instance by calling on_success directly. The supplied diff does not show where completed uploads invoke that callback or how Retry instances are reused."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "not-applicable",
+      "evidence": "The change touches an in-memory counter and its fixture. It introduces no directory operations."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "checked",
+      "evidence": "The assignment at retry.py:7 replaces the no-op inside the existing on_success method. The method signature is unchanged."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "checked",
+      "evidence": "on_success assigns zero, the same value used at initialization, so all accumulated failures are cleared."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The changed method adds no exception handling or error suppression."
+    }
+  ],
+  "known_issues": []
+}
