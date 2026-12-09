@@ -241,6 +241,34 @@ print(json.dumps({{"type":"turn.completed","usage":{{"input_tokens":10,"output_t
         self.assertTrue(complete["review_recorded"])
         self.assertEqual(self.cli("gate", "T")["status"], "PASS")
 
+    def test_agent_shares_only_requested_current_check_output(self):
+        contract = self.root / "contract.json"
+        data = json.loads(contract.read_text())
+        diagnostic = [sys.executable, "-c", "print('x' * 5000); print(chr(122) * 5); raise SystemExit(1)"]
+        data["checks"]["diagnostic"] = diagnostic
+        contract.write_text(json.dumps(data))
+        self.cli("contract", "T", contract)
+        self.cli("check", "T", "check", "--", *self.check)
+        self.cli("check", "T", "diagnostic", "--", *diagnostic, expected=1)
+
+        self.binary("assert 'check_observations' not in prompt and 'zzzzz' not in prompt")
+        self.cli(*self.args("without-output"))
+
+        self.binary(r"""
+inputs = json.loads(prompt.split("Review input:\n", 1)[1].split("\n", 1)[0])
+assert set(inputs["check_observations"]) == {"diagnostic"}
+result = inputs["check_observations"]["diagnostic"]
+assert result["outcome"] == "exited" and result["exit_code"] == 1
+assert result["truncated"] and result["output_tail"].endswith("zzzzz\n")
+assert len(result["output_tail"]) == 4096
+assert "diagnostic" not in inputs["passing_checks"]
+""")
+        self.cli(*self.args("with-output", "--check-output", "diagnostic", "--check-output", "diagnostic"))
+
+        self.source.write_text("def total():\n    return 3\n")
+        error = self.cli(*self.args("stale-output", "--check-output", "diagnostic"), expected=1)
+        self.assertIn("No candidate check result for 'diagnostic'", error)
+
     def test_timeout_resume_and_authentication(self):
         self.binary("if n == 1: time.sleep(10)")
         failed = self.cli(*self.args("trial", "--timeout", 1), expected=1)
