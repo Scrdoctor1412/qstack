@@ -296,7 +296,7 @@ assert "diagnostic" not in inputs["passing_checks"]
         tail = "\n" * 7 + "NEARBY_CONTEXT_SENTINEL = True\n"
         self.source.write_text("def total():\n    return 1\n" + tail)
         self.git("add", "service.py")
-        self.git("commit", "-qm", "Baseline with nearby context")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Baseline with nearby context")
         self.cli("run", "W", "--ticket", self.root / "ticket.md", "--author", "author")
         self.cli("contract", "W", self.root / "contract.json")
         self.source.write_text("def total():\n    return 2\n" + tail)
