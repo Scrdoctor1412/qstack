@@ -247,6 +247,10 @@ def start(root, args, capture, save_review):
                         job.update(usage=usage, provider_session=session)
                         attempt_details.update(usage=usage, provider_session=session)
                         try:
+                            if getattr(args, "triage_review", False):
+                                _, current_prompt = capture(root, task, args)
+                                if current_prompt != prompt:
+                                    raise LqhError("Triage input changed during the agent run. Start a new run")
                             review = save_review(root, task, args, fingerprint, report)
                         except LqhError as exc:
                             result = "review-rejected"
@@ -254,8 +258,9 @@ def start(root, args, capture, save_review):
                         else:
                             job["review"] = review["review"]
                             job["review_recorded"] = review.get("recorded", True)
-                            if "verification" in review:
-                                job["verification"] = review["verification"]
+                            for field in ("verification", "triage"):
+                                if field in review:
+                                    job[field] = review[field]
                 job["attempts"].append({"status": result, "exit_code": code, **attempt_details})
                 job["status"] = "running" if retry else result
                 state.save(db, task)

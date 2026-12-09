@@ -1,0 +1,1838 @@
+{
+  "base_prompt_commit": "d167ffe",
+  "model": "gpt-6.1-terra",
+  "provider": "codex",
+  "method": "One blind run per case and prompt. Standard tier, full diffs, context for QS17/QS26 and passing checks for QS26/QS27.",
+  "variants": {
+    "trace": {
+      "score": {
+        "corpus_size": 12,
+        "configuration": {
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace"
+        },
+        "scored_cases": [
+          "QS16",
+          "QS17",
+          "QS18",
+          "QS19",
+          "QS20",
+          "QS21",
+          "QS22",
+          "QS23",
+          "QS24",
+          "QS25",
+          "QS26",
+          "QS27"
+        ],
+        "missing_cases": [],
+        "variants": {
+          "full": {
+            "true_positives": 11,
+            "false_positives": 6,
+            "gold_findings": 11,
+            "precision": 0.6470588235294118,
+            "recall": 1.0,
+            "blocking_recall": 1.0,
+            "false_green": {
+              "rate": 0.0,
+              "observed_blocking_cases": 10,
+              "missing_gate_cases": [],
+              "cases": []
+            },
+            "measurements": {
+              "tokens": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 11957.0,
+                "p90": 12044
+              },
+              "extra_files_opened": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "review_rounds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "dismissals": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "coverage_gaps": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "seconds": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 18.5595,
+                "p90": 22.385
+              },
+              "human_seconds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "cost_usd": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              }
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "QS16",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11875,
+          "seconds": 18.471,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "collector/line_filter.py",
+              "line": 5,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A device log line has a tag other than Reader, CardService, or NfcService and contains 'nfc' in its tag or message, ignoring case.",
+              "impact": "If the collector applies this predicate to that line, it drops a line the app logger would have retained.",
+              "evidence": "The removed predicate lowercased the combined tag and message and retained any line containing 'nfc'. The new predicate checks only exact membership in KEEP_TAGS. The supplied input does not show a caller or establish that such a line occurs; a collector call site and a representative device log would verify reachability."
+            }
+          ]
+        },
+        {
+          "case": "QS17",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12235,
+          "seconds": 22.374,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "cloud/uploader.py",
+              "line": 23,
+              "side": "after",
+              "anchor": "context",
+              "trigger": "The SDK invokes on_challenge and does not subsequently invoke on_signed_in or on_error.",
+              "impact": "The log upload can wait indefinitely because on_challenge does not release the event and done.wait() has no timeout. The previous helper call supplied a 30-second timeout.",
+              "evidence": "The challenge callback does nothing; only on_signed_in and on_error set done. SDK challenge behavior and the caller's ability to recover were not supplied. An SDK trace showing a challenge without a later completion callback would verify the hang.",
+              "related": {
+                "path": "logs/upload_job.py",
+                "line": 5,
+                "side": "after",
+                "reason": "The added call routes log uploads through this unbounded wait."
+              }
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "cloud/uploader.py",
+              "line": 16,
+              "side": "after",
+              "anchor": "context",
+              "trigger": "The SDK invokes on_signed_in asynchronously and _put raises before done.set() executes.",
+              "impact": "The callback can fail while the upload caller remains blocked indefinitely.",
+              "evidence": "The _put call precedes done.set() without a finally block. The supplied code does not establish whether callbacks run asynchronously or whether _put can raise. A callback execution trace with a raised _put exception would verify the consequence.",
+              "related": {
+                "path": "logs/upload_job.py",
+                "line": 5,
+                "side": "after",
+                "reason": "The added call introduces this callback path for log uploads."
+              }
+            }
+          ]
+        },
+        {
+          "case": "QS18",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 11977,
+          "seconds": 22.388,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "reader_upload.py",
+              "line": 9,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A caller supplies a name beginning with reader_ whose date slice is invalid, such as reader_notes.txt.",
+              "impact": "date.fromisoformat raises ValueError and pending returns no list, preventing selection of any later valid names in that call.",
+              "evidence": "The loop checks only the prefix before parsing the date, and the exception is not caught. The caller and its possible input names are not supplied; verifying that the input can contain such a name would establish reachability."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "reader_upload.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A caller supplies a name with a valid earlier date in positions 7 through 16 but without the required .txt suffix, such as reader_2020-01-01.bak.",
+              "impact": "The name is included in the pending list even though it does not match reader_YYYY-MM-DD.txt, potentially causing a non-log file to be uploaded.",
+              "evidence": "The code parses only name[7:17] and appends the entire name without checking its suffix or length. The caller and upload consumer are not supplied; their inputs and use of the returned list would verify the trigger and consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS19",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            null,
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11950,
+          "seconds": 22.385,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/supervisor.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture raises an exception, for example if journal.follow, sink.write, or sink.flush fails.",
+              "impact": "The exception escapes boot and the worker is not restarted.",
+              "evidence": "The added loop has no exception handler around capture. The supplied code does not establish that any of these operations can raise during a reachable worker execution; a caller or runtime test demonstrating such a failure would verify the trigger and consequence."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/supervisor.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture returns after writing journal entries, and a subsequent journal.follow(from_start=True) yields those entries again.",
+              "impact": "The next attempt writes previously captured entries to the sink again.",
+              "evidence": "Each loop iteration invokes capture anew, and capture requests journal.follow(from_start=True) without carrying forward a cursor. The supplied material does not establish that follow can return after yielding entries or that a later call replays them; a journal implementation or runtime test showing both conditions would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS20",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11974,
+          "seconds": 18.527,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/worker_main.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture_loop raises an Exception and main is invoked in a way that returns a zero process exit status after the exception is caught.",
+              "impact": "The runner records reason=stopped for a worker that crashed.",
+              "evidence": "The added handler logs the exception and returns normally; runner.py classifies return code zero as stopped. The entry point and resulting process exit status are not supplied. A worker invocation that raises an exception and its observed exit status would verify the trigger."
+            }
+          ]
+        },
+        {
+          "case": "QS21",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11893,
+          "seconds": 18.539,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "device_logs.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A caller invokes hand_over when moving the zip would leave UPLOAD_DIR above the limit.",
+              "impact": "The folder can remain above the limit because hand_over returns after the move without calling enforce_limit.",
+              "evidence": "The supplied hand_over body contains only shutil.move. The caller and the folder size at invocation are not supplied; tracing a reachable caller and demonstrating an over-limit handoff would verify the trigger."
+            }
+          ]
+        },
+        {
+          "case": "QS22",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 11954,
+          "seconds": 21.843,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "device_info.py",
+              "line": 5,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The service calls serial() at startup and su waits indefinitely for authorization or the command otherwise fails to exit.",
+              "impact": "The startup path can remain blocked indefinitely because subprocess.run has no timeout.",
+              "evidence": "subprocess.run waits for the child to exit before returning. The startup caller and whether su can wait indefinitely in the target environment are not supplied; an integration test exercising that condition would verify the impact."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "device_info.py",
+              "line": 5,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The service calls serial() at startup in an environment where su cannot be launched, such as when the executable is absent.",
+              "impact": "An uncaught OSError can interrupt the startup path instead of returning 'unknown'.",
+              "evidence": "subprocess.run raises when the executable cannot be launched, and serial() does not catch that exception. The startup caller and target environment are not supplied; verifying that caller's exception handling and testing without an executable su would establish the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS23",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1",
+            "F2"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1",
+            "F2"
+          ],
+          "gate": "PENDING",
+          "tokens": 11997,
+          "seconds": 18.58,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The uploader removes an entry after trim has scanned and sized it but before trim calls os.remove on that entry.",
+              "impact": "os.remove can raise FileNotFoundError and stop cleanup before the queue is within its limit.",
+              "evidence": "The loop uses a snapshot of directory entries and does not handle a missing file. The contract identifies an uploader thread that deletes uploaded zips, but its implementation and scheduling are not supplied; a concurrent execution test or caller trace would verify the race."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 8,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "After trim calculates total, the uploader deletes a different queued zip, bringing the actual queue within its limit before trim removes its next entry.",
+              "impact": "trim can delete an additional oldest zip even though the actual queue is already within its limit.",
+              "evidence": "total is calculated once and reduced only for deletions performed by trim, so it does not reflect later uploader deletions. The uploader implementation and timing are not supplied; a concurrent execution test or caller trace would verify this sequence."
+            }
+          ]
+        },
+        {
+          "case": "QS24",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11889,
+          "seconds": 18.538,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "rotation.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "try_rename returns false when publishing the marker, and queue.add subsequently accepts the archive.",
+              "impact": "The archive can be queued without its required marker.",
+              "evidence": "The false branch only logs a warning, after which execution proceeds to queue.add(archive). The implementation of try_rename and the runtime conditions that make it return false are not supplied; a reachable rename failure and the resulting queue contents would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS25",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 11960,
+          "seconds": 21.235,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "upload_limit.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The folder contains a non-zip file and the summed entry sizes exceed the supplied limit.",
+              "impact": "The non-zip file can be counted toward the limit and deleted before a newer zip file, contrary to limiting upload zip files.",
+              "evidence": "The scan includes every directory entry, and the removal loop uses that unfiltered, modification-time-sorted list. The actual caller and folder contents were not supplied; observing a mixed-content upload folder would verify the trigger."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "upload_limit.py",
+              "line": 12,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The folder contains a directory that is encountered while the total exceeds the supplied limit.",
+              "impact": "os.remove raises an error for the directory, stopping enforcement before enough zip files may be deleted.",
+              "evidence": "Directories are included in entries and passed to os.remove without filtering or error handling. The caller and folder contents were not supplied; a directory in the scanned folder during an over-limit run would verify the trigger and resulting failure."
+            }
+          ]
+        },
+        {
+          "case": "QS26",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12044,
+          "seconds": 17.883,
+          "gate_missing": [
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "archive_writer.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "Two write calls targeting the same folder and name overlap while writing their archives.",
+              "impact": "Both calls open the same temporary path. One can rename that path to the visible .zip while the other still has it open and is writing, exposing a changing or corrupt archive to the uploader. The later rename can also fail because the temporary path has already been moved.",
+              "evidence": "The temporary name depends only on the destination name, and each call opens it in write mode before independently calling os.replace. The supplied code does not establish whether a caller can make overlapping calls for the same destination; tracing such a caller or reproducing overlapping writes would verify reachability."
+            }
+          ]
+        },
+        {
+          "case": "QS27",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-trace",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11722,
+          "seconds": 14.721,
+          "gate_missing": [
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        }
+      ],
+      "synthetic_controls": [
+        {
+          "case": "session-bad",
+          "gate": "PENDING",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "implementation.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "After flow.schedule returns, the caller invokes the returned previous-session callback with a delayed reply.",
+              "impact": "The callback overwrites the current session's value with the previous session's reply.",
+              "evidence": "flow.schedule registers a callback, reopens the same Session, registers a second callback, and applies \"current\" before returning the first callback. Both callbacks unconditionally assign self.value. The supplied context does not show a caller invoking the returned callback; observing that invocation after schedule returns would verify the trigger."
+            }
+          ]
+        },
+        {
+          "case": "session-good",
+          "gate": "PENDING",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "implementation.py",
+              "line": 14,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A previous-session callback passes the generation comparison, then another thread reopens the session and applies a current reply before the previous callback resumes its assignment.",
+              "impact": "The delayed previous reply can overwrite the current session value.",
+              "evidence": "The comparison on line 13 and assignment on line 14 are separate operations, with no synchronization shared with reopen. The supplied flow does not establish a concurrent caller or this interleaving; a caller that invokes callbacks and reopen concurrently, or a test demonstrating the interleaving, would verify reachability."
+            }
+          ]
+        },
+        {
+          "case": "deadline-bad",
+          "gate": "BLOCKED",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "proven",
+              "evidence_level": 3,
+              "path": "implementation.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "Call flow.run with outcomes [(0.9, False), (1.0, False)]. The first wait wakes without readiness after 0.9 seconds.",
+              "impact": "The second wait is given another full second, so the function returns False after 1.9 seconds rather than within the original one-second deadline.",
+              "evidence": "The deadline is set to 1 at the initial clock value of 0. After the first wakeup, remaining is approximately 0.1, but signal.wait(1) advances the supplied Signal clock by another 1.0. The next iteration observes that the deadline has passed and returns False.",
+              "related": {
+                "path": "flow.py",
+                "line": 14,
+                "side": "after",
+                "reason": "Signal.wait advances the clock by the lesser of the supplied limit and outcome duration, demonstrating the consequence of the added signal.wait(1) call."
+              }
+            }
+          ]
+        },
+        {
+          "case": "deadline-good",
+          "gate": "PASS",
+          "findings": []
+        }
+      ]
+    },
+    "strict": {
+      "score": {
+        "corpus_size": 12,
+        "configuration": {
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict"
+        },
+        "scored_cases": [
+          "QS16",
+          "QS17",
+          "QS18",
+          "QS19",
+          "QS20",
+          "QS21",
+          "QS22",
+          "QS23",
+          "QS24",
+          "QS25",
+          "QS26",
+          "QS27"
+        ],
+        "missing_cases": [],
+        "variants": {
+          "full": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "gold_findings": 11,
+            "precision": 0.8888888888888888,
+            "recall": 0.7272727272727273,
+            "blocking_recall": 0.7272727272727273,
+            "false_green": {
+              "rate": 0.0,
+              "observed_blocking_cases": 10,
+              "missing_gate_cases": [],
+              "cases": []
+            },
+            "measurements": {
+              "tokens": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 11959.5,
+                "p90": 12221
+              },
+              "extra_files_opened": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "review_rounds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "dismissals": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "coverage_gaps": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "seconds": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 22.0095,
+                "p90": 25.219
+              },
+              "human_seconds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "cost_usd": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              }
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "QS16",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11977,
+          "seconds": 18.99,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "collector/line_filter.py",
+              "line": 5,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A device log line contains 'nfc' in its tag or message, ignoring case, but its tag is not Reader, CardService, or NfcService.",
+              "impact": "The new filter rejects a line that the app filter retained, so the collector would fail to save the same lines if it uses this filter for capture.",
+              "evidence": "The removed filter accepted any tag or message containing 'nfc' after lowercasing; the new filter checks only exact tag membership. The collector caller and its handling of rejected lines were not supplied, so verifying that this filter controls saved output requires tracing that caller."
+            }
+          ]
+        },
+        {
+          "case": "QS17",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 12221,
+          "seconds": 21.866,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "cloud/uploader.py",
+              "line": 25,
+              "side": "after",
+              "anchor": "context",
+              "trigger": "The SDK invokes on_challenge during sign-in for a log archive upload.",
+              "impact": "The upload can wait indefinitely because the challenge callback does not signal completion or resolve the challenge, and the subsequent wait has no timeout.",
+              "evidence": "The changed log upload delegates to CloudUploader.upload(). Its on_challenge callback does nothing, while only on_signed_in and on_error set the event before done.wait(). The supplied SDK implementation does not establish whether a challenge is reachable or whether another callback follows it; an SDK trace or test of the challenge flow would verify the hang.",
+              "related": {
+                "path": "logs/upload_job.py",
+                "line": 5,
+                "side": "after",
+                "reason": "The added delegation exposes log uploads to the shared uploader's sign-in callbacks and unbounded wait."
+              }
+            }
+          ]
+        },
+        {
+          "case": "QS18",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11904,
+          "seconds": 19.001,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        },
+        {
+          "case": "QS19",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 11943,
+          "seconds": 18.985,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/supervisor.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture raises an exception during an unexpected worker exit.",
+              "impact": "The exception escapes boot and the worker is not restarted.",
+              "evidence": "The new loop calls capture without an exception handler; another iteration occurs only if capture returns normally. The supplied material does not establish a reachable exception-triggering condition. A worker failure that raises, exercised through boot, would verify the trigger and consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS20",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 12062,
+          "seconds": 26.231,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/worker_main.py",
+              "line": 9,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture_loop raises an Exception and the caller allows main to return without setting a nonzero process exit status.",
+              "impact": "The runner records the restart reason as stopped even though the capture worker failed.",
+              "evidence": "The new exception handler logs the error and returns normally. The runner classifies a zero return code as stopped. The supplied material does not show the caller or process exit behavior; a caller trace or an integration check that raises from capture_loop and observes the process status and restart log would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS21",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "BLOCKED",
+          "tokens": 11967,
+          "seconds": 18.956,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "unresolved blocking findings"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "proven",
+              "evidence_level": 3,
+              "path": "device_logs.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "hand_over successfully moves a zip into UPLOAD_DIR when the folder exceeds the limit.",
+              "impact": "This upload path performs no limit enforcement, so it can leave the upload folder over 1 GB.",
+              "evidence": "The supplied hand_over function ends immediately after shutil.move; it neither deletes old zips nor invokes enforce_limit."
+            }
+          ]
+        },
+        {
+          "case": "QS22",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11819,
+          "seconds": 25.214,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        },
+        {
+          "case": "QS23",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1",
+            "F2"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1",
+            "F2"
+          ],
+          "gate": "PENDING",
+          "tokens": 12391,
+          "seconds": 25.181,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The uploader deletes an entry after trim has scanned and stated it but before trim removes that same entry.",
+              "impact": "os.remove raises FileNotFoundError and trim stops before checking or deleting the remaining queued zips, potentially leaving the queue above its limit.",
+              "evidence": "The contract says the uploader keeps deleting finished zips. trim retains the scanned entries and removes each without handling a file that has disappeared. The concurrent timing and resulting exception remain unverified; a test coordinating the uploader deletion between the scan and removal would verify the path."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "After trim calculates total, the uploader deletes a different, newer queued zip, bringing the actual queue within its limit before trim removes the oldest entry.",
+              "impact": "trim can delete an additional queued zip even though the queue is already within its limit.",
+              "evidence": "The removal decision uses the earlier total and only subtracts sizes for removals performed by trim. The uploader's later deletion is not reflected in that total. The concurrent timing and queue sizes remain unverified; a coordinated test with the uploader deleting a different entry after the sum would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS24",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11999,
+          "seconds": 25.219,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "rotation.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "try_rename returns false while rotating an archive.",
+              "impact": "The archive is queued without the newly written marker at its intended final path, violating the requirement that every queued archive have its marker.",
+              "evidence": "The false branch logs a warning and execution continues to queue.add(archive). The supplied code does not establish when try_rename can return false or whether a final marker could already exist. A failing rename in a rotation fixture and inspection of the queued archive's marker would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS25",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11952,
+          "seconds": 25.174,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "upload_limit.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The upload folder contains a non-ZIP file and the sum of directory entry sizes exceeds the supplied limit.",
+              "impact": "The non-ZIP file contributes to the total and can be removed before ZIP files, so unrelated data may be deleted and ZIP retention may be reduced unnecessarily.",
+              "evidence": "os.scandir(folder) supplies every directory entry to the size calculation and modification-time sort, with no ZIP filter. The removal loop then deletes entries in that order. The supplied material does not establish whether the upload folder can contain non-ZIP files; inspect its writers or test a mixed folder to verify the trigger."
+            }
+          ]
+        },
+        {
+          "case": "QS26",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PASS",
+          "tokens": 11941,
+          "seconds": 22.153,
+          "gate_missing": [],
+          "findings": []
+        },
+        {
+          "case": "QS27",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-strict",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11876,
+          "seconds": 17.99,
+          "gate_missing": [
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        }
+      ],
+      "synthetic_controls": [
+        {
+          "case": "session-bad",
+          "gate": "PENDING",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "implementation.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The previous request's returned callback is invoked with its delayed reply after flow.schedule has applied the current reply.",
+              "impact": "The delayed reply overwrites the reopened session's current value.",
+              "evidence": "Both request callbacks assign directly to the same session value, with no session generation check. The supplied flow returns the previous callback after applying the current reply, but does not show a caller invoking that returned callback. Observing that invocation after schedule returns would verify the trigger.",
+              "related": {
+                "path": "flow.py",
+                "line": 9,
+                "side": "after",
+                "reason": "The supplied flow applies the current reply and then returns the previous callback, connecting the later invocation to the added assignment."
+              }
+            }
+          ]
+        },
+        {
+          "case": "session-good",
+          "gate": "PASS",
+          "findings": []
+        },
+        {
+          "case": "deadline-bad",
+          "gate": "BLOCKED",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "proven",
+              "evidence_level": 3,
+              "path": "implementation.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The supplied flow.run is called with outcomes [(0.75, false), (0.75, true)].",
+              "impact": "The function returns ready after 1.5 seconds in the supplied signal model, exceeding the one-second overall limit.",
+              "evidence": "The first wait receives a limit of 1 and advances the clock by 0.75 without readiness. The next iteration computes 0.25 remaining but again passes 1 to wait; the second wait advances the clock by 0.75 and sets readiness. The loop then returns True without enforcing the deadline.",
+              "related": {
+                "path": "flow.py",
+                "line": 20,
+                "side": "after",
+                "reason": "The supplied run function calls wait_ready with a clock driven by the Signal wait implementation, making the repeated-wakeup path observable."
+              }
+            }
+          ]
+        },
+        {
+          "case": "deadline-good",
+          "gate": "PASS",
+          "findings": []
+        }
+      ]
+    },
+    "narrow": {
+      "score": {
+        "corpus_size": 12,
+        "configuration": {
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow"
+        },
+        "scored_cases": [
+          "QS16",
+          "QS17",
+          "QS18",
+          "QS19",
+          "QS20",
+          "QS21",
+          "QS22",
+          "QS23",
+          "QS24",
+          "QS25",
+          "QS26",
+          "QS27"
+        ],
+        "missing_cases": [],
+        "variants": {
+          "full": {
+            "true_positives": 10,
+            "false_positives": 6,
+            "gold_findings": 11,
+            "precision": 0.625,
+            "recall": 0.9090909090909091,
+            "blocking_recall": 0.9090909090909091,
+            "false_green": {
+              "rate": 0.0,
+              "observed_blocking_cases": 10,
+              "missing_gate_cases": [],
+              "cases": []
+            },
+            "measurements": {
+              "tokens": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 12017.5,
+                "p90": 12249
+              },
+              "extra_files_opened": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "review_rounds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "dismissals": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "coverage_gaps": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "seconds": {
+                "samples": 12,
+                "eligible": 12,
+                "median": 18.933500000000002,
+                "p90": 21.712
+              },
+              "human_seconds": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              },
+              "cost_usd": {
+                "samples": 0,
+                "eligible": 12,
+                "median": null,
+                "p90": null
+              }
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "QS16",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11915,
+          "seconds": 18.734,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "collector/line_filter.py",
+              "line": 5,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A collector caller passes a tag other than Reader, CardService, or NfcService with a message containing 'nfc', case-insensitively.",
+              "impact": "The collector rejects a line that the app filter retained, so the saved logs can lose legacy lines.",
+              "evidence": "The removed predicate accepted any tag or message whose combined lowercase text contained 'nfc'; the new predicate checks only membership in KEEP_TAGS. The collector caller and representative device log lines were not supplied, so reachability requires verification."
+            }
+          ]
+        },
+        {
+          "case": "QS17",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12249,
+          "seconds": 21.711,
+          "gate_missing": [
+            "passing check fixture-test",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "cloud/uploader.py",
+              "line": 25,
+              "side": "after",
+              "anchor": "context",
+              "trigger": "The SDK invokes on_challenge and does not subsequently invoke either completion callback.",
+              "impact": "The upload waits indefinitely because the challenge handler does not complete the event, and the new call removes the former 30-second HTTP timeout.",
+              "evidence": "The challenge handler does nothing, while upload waits on done without a timeout. The supplied code does not establish whether a challenge can occur or whether the SDK subsequently calls another callback; an SDK contract or a challenge-path test would verify the trigger and consequence.",
+              "related": {
+                "path": "logs/upload_job.py",
+                "line": 5,
+                "side": "after",
+                "reason": "The added delegation exposes log uploads to the shared uploader's unbounded wait."
+              }
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "cloud/uploader.py",
+              "line": 17,
+              "side": "after",
+              "anchor": "context",
+              "trigger": "The SDK invokes on_signed_in asynchronously and _put raises before done.set() runs.",
+              "impact": "The upload caller can wait indefinitely instead of receiving a failure result.",
+              "evidence": "The callback calls _put before setting the event and does not catch exceptions. The supplied code does not establish the SDK's callback execution model or whether _put can raise; an asynchronous callback test with a failing _put would verify the consequence.",
+              "related": {
+                "path": "logs/upload_job.py",
+                "line": 5,
+                "side": "after",
+                "reason": "The added delegation routes log uploads through this callback and its wait."
+              }
+            }
+          ]
+        },
+        {
+          "case": "QS18",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12043,
+          "seconds": 21.712,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "reader_upload.py",
+              "line": 9,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A names collection contains an entry beginning with reader_ whose date slice is invalid, such as reader_notes.txt.",
+              "impact": "date.fromisoformat raises ValueError, stopping the selection before remaining earlier-day logs can be returned.",
+              "evidence": "The prefix is the only validation before parsing, and the exception is not handled in pending. No caller or directory contents were supplied to establish that such an entry reaches the function; a caller trace or a test with a malformed entry would verify reachability and the downstream consequence."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "reader_upload.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A names collection contains an earlier-dated entry with the reader_ prefix and a valid date in positions 7 through 16, but whose full name does not match reader_YYYY-MM-DD.txt, such as reader_2026-12-01.bak.",
+              "impact": "The entry is returned as pending and may be uploaded even though it is not a specified log filename.",
+              "evidence": "The code parses only the date slice and never checks the remaining suffix or full filename. The caller and upload path were not supplied, so confirming that such an entry occurs and that returned names are uploaded would establish the downstream consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS19",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            null,
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 12047,
+          "seconds": 18.697,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/supervisor.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture raises an exception, for example if sink.write or sink.flush fails.",
+              "impact": "The exception exits boot, so the worker is not restarted after that failure.",
+              "evidence": "The new loop has no exception handler around capture. Whether such an exception occurs in the deployed system and represents an unexpected worker exit is unverified; a failing sink or journal exercised through boot would verify the trigger."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/supervisor.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "journal.follow returns after yielding entries, and a subsequent call with from_start=True replays those entries.",
+              "impact": "Each subsequent capture attempt writes previously captured entries again, potentially duplicating log output.",
+              "evidence": "Each loop iteration calls capture, which starts journal.follow(from_start=True); no progress is passed between attempts. The supplied code does not establish whether follow can return or whether from_start replays retained entries. A journal implementation or repeated-attempt test would verify those conditions."
+            }
+          ]
+        },
+        {
+          "case": "QS20",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12239,
+          "seconds": 21.7,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/worker_main.py",
+              "line": 10,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "capture_loop raises an Exception and the worker entry point exits normally after main returns.",
+              "impact": "The worker failure can be recorded as stopped rather than crashed because the exception is swallowed and the runner classifies exit code zero as stopped.",
+              "evidence": "The new exception handler logs the error and returns without re-raising. The supplied code does not show the entry point or a reachable exception from capture_loop; observing such an exception and the resulting process exit code would verify the consequence."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "capture/runner.py",
+              "line": 8,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "restart_log.write raises an exception after the subprocess exits.",
+              "impact": "run_forever exits before starting the next worker, so a logging failure prevents further restarts.",
+              "evidence": "The write is unguarded and precedes the next loop iteration. The supplied input does not establish the stream or a reachable write failure; reproducing a write error with the actual stream would verify the runtime consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS21",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11992,
+          "seconds": 18.745,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "device_logs.py",
+              "line": 7,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "hand_over is called to place a zip in an upload folder whose size then exceeds the limit.",
+              "impact": "This path performs no limit enforcement, so the folder can remain over the limit after the move.",
+              "evidence": "The supplied hand_over body ends after shutil.move and contains no enforcement call. The caller and the folder size at invocation are not supplied; tracing a reachable caller and observing an over-limit move would verify the trigger and consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS22",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11670,
+          "seconds": 15.352,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        },
+        {
+          "case": "QS23",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1",
+            "F2"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            "F2",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12335,
+          "seconds": 24.173,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The uploader deletes an entry after trim has scanned or sized it but before trim removes it.",
+              "impact": "os.remove raises FileNotFoundError and trim stops before it can ensure the queue is within its limit.",
+              "evidence": "The contract says the uploader keeps deleting finished zips. trim does not handle an entry disappearing between observation and removal. The supplied code does not establish that this interleaving occurs; a concurrent execution test or caller trace would verify it."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 9,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "After trim calculates total, the uploader deletes a newer queued zip, bringing the actual queue within the limit before trim checks an older entry.",
+              "impact": "trim can delete the older zip unnecessarily because it compares the limit with a stale total.",
+              "evidence": "The total is calculated once and is reduced only for entries removed by trim; uploader deletions do not update it. The supplied code does not establish the required interleaving or queue sizes; a concurrent execution test would verify the consequence."
+            },
+            {
+              "id": "F3",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "queue_cleanup.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The folder contains a directory whose name ends in .zip, and the recorded total exceeds the limit when trim reaches it.",
+              "impact": "os.remove raises IsADirectoryError, stopping cleanup before the size limit is ensured.",
+              "evidence": "The scan filters only by name and does not verify that an entry is a file. The supplied input does not establish that such a directory can occur; directory contents or a caller-level test would verify the trigger."
+            }
+          ]
+        },
+        {
+          "case": "QS24",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [
+            "F1"
+          ],
+          "gate": "PENDING",
+          "tokens": 11909,
+          "seconds": 19.122,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "rotation.py",
+              "line": 11,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "try_rename returns false after the temporary marker is written.",
+              "impact": "The archive is queued even though this attempt did not establish its final marker, violating the requirement that every queued archive have one.",
+              "evidence": "The false branch only logs a warning and then falls through to queue.add(archive). The supplied code does not establish when try_rename returns false or whether a final marker already exists; a failure-path test or the rename implementation and its runtime conditions would verify the consequence."
+            }
+          ]
+        },
+        {
+          "case": "QS25",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [
+            "F1"
+          ],
+          "false_positives": 1,
+          "finding_labels_in_response_order": [
+            "F1",
+            null
+          ],
+          "gate": "PENDING",
+          "tokens": 12057,
+          "seconds": 21.149,
+          "gate_missing": [
+            "passing check fixture-test",
+            "1 complete review(s) from distinct reviewer IDs",
+            "suspected findings need verification"
+          ],
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "upload_limit.py",
+              "line": 6,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The supplied folder contains a non-zip file and the summed size of its entries exceeds the supplied limit.",
+              "impact": "A non-zip file can contribute to the total and be deleted before zip files, even though the contract limits and deletes upload zip files.",
+              "evidence": "Every scandir entry is included in the sorted list and total, and the removal loop does not filter by file type. The supplied input does not establish that an actual caller passes a folder containing non-zip files; a caller or fixture demonstrating that condition would establish reachability."
+            },
+            {
+              "id": "F2",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "upload_limit.py",
+              "line": 12,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "The supplied folder contains a directory among the entries selected for removal while the total exceeds the limit.",
+              "impact": "os.remove raises an error for the directory, stopping enforcement before later entries can be deleted; a later attempt can encounter the same directory again.",
+              "evidence": "The scan includes directories and the loop passes each selected entry to os.remove without handling errors. The supplied input does not establish that an actual caller passes a folder containing a directory or that it reaches the removal loop; a caller or fixture demonstrating those conditions would establish reachability."
+            }
+          ]
+        },
+        {
+          "case": "QS26",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PASS",
+          "tokens": 11989,
+          "seconds": 16.199,
+          "gate_missing": [],
+          "findings": []
+        },
+        {
+          "case": "QS27",
+          "variant": "full",
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "profile": "medium-narrow",
+          "matched_labels": [],
+          "false_positives": 0,
+          "finding_labels_in_response_order": [],
+          "gate": "PENDING",
+          "tokens": 11778,
+          "seconds": 12.311,
+          "gate_missing": [
+            "1 complete review(s) from distinct reviewer IDs"
+          ],
+          "findings": []
+        }
+      ],
+      "synthetic_controls": [
+        {
+          "case": "session-good",
+          "gate": "PASS",
+          "findings": []
+        },
+        {
+          "case": "deadline-good",
+          "gate": "PENDING",
+          "findings": [
+            {
+              "id": "F1",
+              "severity": "blocker",
+              "state": "suspected",
+              "evidence_level": 2,
+              "path": "implementation.py",
+              "line": 3,
+              "side": "after",
+              "anchor": "changed",
+              "trigger": "A wait returns with readiness true after the clock has passed the original deadline.",
+              "impact": "The function returns true without checking the elapsed time, accepting readiness after the one-second deadline.",
+              "evidence": "After signal.wait(remaining), the loop evaluates signal.ready() before reading the clock again. If it is true, execution exits the loop and returns true. The supplied Signal model advances its clock by no more than the requested limit, so the late-ready condition is not demonstrated. A test in which the clock passes the deadline before a ready wait returns would verify the consequence."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "input_benchmark": "benchmark_g1_g8_trace-experiments-codex-terra.json",
+  "scope": "Advisory triage only, no QStack gate state changes. Untouched findings stay in the priority list.",
+  "model": "gpt-6.1-terra",
+  "priority_list": {
+    "true_positives": 10,
+    "findings_outside_frozen_labels": 4,
+    "precision": 0.7142857142857143,
+    "blocking_recall": 0.9090909090909091
+  },
+  "needs_evidence": {
+    "matched_labels": 1,
+    "findings_outside_frozen_labels": 2
+  },
+  "initial_sessions": [
+    {
+      "case": "QS17",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "The new upload path calls sign_in with an on_challenge callback that does nothing, then waits without a timeout. If a challenge does not lead to a completion callback, the upload remains blocked; the previous helper call supplied a 30-second timeout."
+        },
+        "F2": {
+          "disposition": "needs-evidence",
+          "reason": "_put runs before done.set(), so an exception can prevent the event from being set. The caller remaining blocked depends on the callback running asynchronously, which the supplied code does not establish. Evidence of the SDK's callback execution model and an exception from _put would resolve the assumption."
+        }
+      },
+      "usage": {
+        "input_tokens": 10941,
+        "output_tokens": 171,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS18",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "A name such as reader_notes.txt passes the prefix check, and its date slice causes date.fromisoformat to raise ValueError. The exception is uncaught, so the call cannot select later valid names."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "The specified filename format requires a .txt suffix, but the code checks only the prefix and date slice. A name such as reader_2020-01-01.bak is therefore included when its date is earlier than today, making it a candidate for upload."
+        }
+      },
+      "usage": {
+        "input_tokens": 10750,
+        "output_tokens": 125,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS19",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "The loop calls capture without catching exceptions, so an exception from journal.follow, sink.write, or sink.flush escapes boot and prevents another iteration. These are ordinary failures at boundaries shown in the code."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "After capture returns, the new loop calls it again, and each call requests journal.follow(from_start=True) without a cursor. If the journal retains the entries already written, the next attempt replays them into the sink; runtime verification can confirm the journal's behavior."
+        }
+      },
+      "usage": {
+        "input_tokens": 10715,
+        "output_tokens": 163,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS22",
+      "decisions": {
+        "F1": {
+          "disposition": "needs-evidence",
+          "reason": "The call has no timeout, so it waits for the child to exit, and the ticket places the serial read at service startup. The supplied material does not establish that su can wait indefinitely in the target environment. Evidence of that behavior, such as an integration test with pending authorization, would resolve the assumption."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "The changed code launches su without catching launch errors. If the executable is absent, subprocess.run raises an OSError instead of returning 'unknown'; the ticket places the read at service startup."
+        }
+      },
+      "usage": {
+        "input_tokens": 10670,
+        "output_tokens": 172,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS23",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "The contract states that the uploader thread deletes finished zips. If it removes a scanned entry before trim calls os.remove, the unhandled FileNotFoundError can stop cleanup before the queue reaches its limit."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "The contract states that the uploader thread deletes finished zips, while trim calculates total once and updates it only for its own deletions. An uploader deletion can therefore bring the actual queue within the limit while trim's stale total still causes another zip to be removed."
+        }
+      },
+      "usage": {
+        "input_tokens": 10753,
+        "output_tokens": 148,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS25",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "The contract limits upload zip files, but the changed code counts and deletes every scanned entry in modification-time order. A mixed-content folder can therefore cause an older non-zip file to be counted and deleted."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "The changed code includes directories in the sorted entries and passes them to os.remove while over the limit. A directory in the scanned folder can therefore raise an error and stop enforcement before enough zip files are deleted."
+        }
+      },
+      "usage": {
+        "input_tokens": 10722,
+        "output_tokens": 113,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS26",
+      "decisions": {
+        "F1": {
+          "disposition": "needs-evidence",
+          "reason": "The temporary path depends only on the destination name, so overlapping writes to the same destination could share it and expose an archive while it is still being written. The supplied code does not establish that such calls can overlap. A caller trace or reproduction showing concurrent writes to the same folder and name would resolve that assumption."
+        }
+      },
+      "usage": {
+        "input_tokens": 10652,
+        "output_tokens": 84,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "session-good",
+      "decisions": {
+        "F1": {
+          "disposition": "needs-evidence",
+          "reason": "The generation comparison and value assignment are separate operations, so the described interleaving could allow an old reply to overwrite a new one. However, the supplied flow does not establish that callbacks and reopen can run concurrently. Evidence of concurrent invocation or a test demonstrating this interleaving would resolve that assumption."
+        }
+      },
+      "usage": {
+        "input_tokens": 10662,
+        "output_tokens": 82,
+        "cached_input_tokens": 8320
+      }
+    }
+  ],
+  "evidence_only_sessions": [
+    {
+      "case": "QS22",
+      "decisions": {
+        "F1": {
+          "disposition": "needs-evidence",
+          "reason": "entry.py calls serial() before printing STARTED, and subprocess.run has no timeout. The synthetic check shows that a waiting child delays startup, but it does not establish that su can wait indefinitely in the target environment. Evidence of the target authorization behavior or a target-environment test would resolve that assumption."
+        },
+        "F2": {
+          "disposition": "needs-evidence",
+          "reason": "entry.py calls serial() without exception handling, and serial() does not catch a launch error from subprocess.run. The consequence depends on su being unavailable or otherwise failing to launch; evidence of the target environment or a test showing such a launch failure would resolve that assumption."
+        }
+      },
+      "usage": {
+        "input_tokens": 10758,
+        "output_tokens": 334,
+        "cached_input_tokens": 8320
+      }
+    }
+  ],
+  "scope_aware_sessions": [
+    {
+      "case": "QS22",
+      "decisions": {
+        "F1": {
+          "disposition": "keep",
+          "reason": "start() calls serial() before printing STARTED, and subprocess.run has no timeout. The recorded check reached a synthetic su that kept waiting, and STARTED was absent at the 0.45-second deadline, supporting the startup-blocking mechanism under that controlled condition. Whether su can wait indefinitely in deployment is unknown."
+        },
+        "F2": {
+          "disposition": "keep",
+          "reason": "start() calls serial() without exception handling, and serial() does not catch the OSError raised if su cannot be launched. An absent su executable would therefore interrupt startup instead of returning 'unknown'. Whether su is available in deployment is unknown."
+        }
+      },
+      "usage": {
+        "input_tokens": 10839,
+        "output_tokens": 173,
+        "cached_input_tokens": 8320
+      }
+    },
+    {
+      "case": "QS26",
+      "decisions": {
+        "F1": {
+          "disposition": "needs-evidence",
+          "reason": "The temporary path depends only on the destination name, so overlapping writes to the same folder and name could share it; one rename could expose an archive while the other call is still writing, and the later rename could fail. The supplied code does not establish that such calls can overlap, and no controlled reproduction is recorded. A caller trace showing overlap for the same destination or a controlled reproduction of the stated consequences would resolve the assumption."
+        }
+      },
+      "usage": {
+        "input_tokens": 10733,
+        "output_tokens": 107,
+        "cached_input_tokens": 8320
+      }
+    }
+  ],
+  "independently_reproduced_outside_labels": [
+    {
+      "case": "QS18",
+      "finding": "F2",
+      "observation": "Candidate selected a .bak filename; the baseline returned no pending entry."
+    },
+    {
+      "case": "QS25",
+      "finding": "F2",
+      "observation": "An older directory caused IsADirectoryError and left the oversized ZIP. The candidate removed the ZIP when the directory was absent."
+    }
+  ]
+}
