@@ -1,0 +1,600 @@
+{
+  "original_review_source": "benchmark_g1_g8_trace-experiments-codex-terra.json",
+  "base_qstack_commit": "70e06a41950c5f9f9cef8c0d6e1e4d967d2fa1fa",
+  "model": "gpt-6.1-terra",
+  "provider": "codex",
+  "method": "Run CLI triage twice per prompt on seven frozen reviews. Findings in other cases stay prioritized. Candidate gate assertions are unchanged in every observed run.",
+  "before": {
+    "rounds": [
+      {
+        "priority_matches": 6,
+        "priority_outside_labels": 2,
+        "precision": 0.75,
+        "blocking_recall": 0.5454545454545454,
+        "tokens": 77573
+      },
+      {
+        "priority_matches": 5,
+        "priority_outside_labels": 1,
+        "precision": 0.8333333333333334,
+        "blocking_recall": 0.45454545454545453,
+        "tokens": 77277
+      }
+    ],
+    "agreement": {
+      "matching": 11,
+      "total": 13
+    },
+    "runs": [
+      {
+        "case": "QS17",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The code would wait indefinitely if a challenge is not followed by a completion callback, but the supplied evidence does not establish SDK challenge behavior or caller recovery. An SDK trace or documentation showing that callback sequence and the caller's recovery behavior would resolve the consequence."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "The code would leave the caller waiting if an asynchronous callback raises in _put before setting the event, but neither asynchronous callback execution nor a possible _put exception is established. A callback trace showing those conditions would resolve the consequence."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 11073,
+          "output_tokens": 130,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS18",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "For an input such as reader_notes.txt, the date slice is invalid and the uncaught ValueError prevents pending from returning a list, including any later valid names. Whether deployed callers can supply such names is unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "For an input such as reader_2020-01-01.bak with an earlier date, pending includes the name despite the required .txt filename format. Whether deployed callers supply such names and whether the consumer uploads them are unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10874,
+          "output_tokens": 277,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS19",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The loop does not catch exceptions from capture, so an exception would escape boot without another loop iteration. Evidence that journal.follow, sink.write, or sink.flush can raise during a reachable worker execution would establish the trigger."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "Each iteration calls capture again with from_start=True and no saved cursor. Evidence that follow can return after yielding entries and that a subsequent call replays those entries would establish the duplicate-write consequence."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10867,
+          "output_tokens": 162,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS22",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The call has no timeout and waits for the child to exit, but the supplied input does not establish that the startup caller invokes serial() synchronously or that su can wait indefinitely in the target environment. An integration test of startup with su held open, together with evidence of the deployment's su behavior, would resolve the consequence."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "If su cannot be launched, subprocess.run can raise an OSError that serial() does not catch. Whether that interrupts service startup depends on the startup caller's exception handling and the deployment environment. Inspect the caller and test startup with su unavailable to establish the consequence."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10771,
+          "output_tokens": 152,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS23",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "If the uploader removes the scanned entry before trim calls os.remove, FileNotFoundError can stop cleanup. The supplied contract establishes an uploader thread, but its synchronization and scheduling are unknown. A concurrent execution test or caller trace showing that interleaving would resolve the finding."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "If the uploader removes a different zip after total is calculated and brings the queue within its limit, trim's stale total can cause an additional deletion. The supplied contract does not establish whether synchronization permits that interleaving. A concurrent execution test or caller trace showing it would resolve the finding."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10879,
+          "output_tokens": 342,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS25",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The code counts every directory entry and removes entries in modification-time order without checking for zip files. In a mixed-content folder over the limit, an older non-zip file can therefore be counted and deleted before a newer zip file. Whether deployed upload folders contain non-zip files is unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The code includes directories in the sorted entries and passes each encountered entry to os.remove while the total remains over the limit. Encountering a directory under those conditions raises an error and stops enforcement, potentially leaving the total over the limit. Whether deployed upload folders contain directories is unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10850,
+          "output_tokens": 215,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS26",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The shared temporary path can cause the described failure if writes to the same destination overlap, but the supplied code and passing fixture do not establish that such overlap is reachable. A caller trace or controlled reproduction of overlapping writes would resolve reachability and demonstrate the consequence under those conditions."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10905,
+          "output_tokens": 76,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS17",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The code would wait indefinitely if a challenge is followed by neither completion callback. Evidence of SDK challenge behavior and the caller's recovery options is needed to establish whether that condition can occur in deployment."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "The code would leave the caller waiting if an asynchronous callback raises in _put before setting the event. Evidence that callbacks can run asynchronously and that _put can raise is needed to establish whether that condition can occur."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 11073,
+          "output_tokens": 115,
+          "cached_input_tokens": 10880
+        }
+      },
+      {
+        "case": "QS18",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The code raises ValueError for reader_notes.txt and stops processing the call, but the supplied input does not establish that callers can pass such names. Caller input or a representative device directory listing would establish reachability."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "The code includes reader_2020-01-01.bak in the pending list when its date is earlier than today, despite the stated filename format. Whether this causes a non-log file to be uploaded depends on caller inputs and how the upload consumer uses the list; evidence of those would resolve the consequence."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10874,
+          "output_tokens": 214,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS19",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "An exception from capture would escape boot because the loop has no exception handler, but the supplied material does not establish that such an exception can occur during a reachable worker execution. A caller, journal or sink implementation, or runtime test demonstrating that failure would resolve the trigger."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "Each iteration starts capture with from_start=True, but duplicate writes depend on follow returning after yielding entries and a later call replaying those entries. A journal implementation or runtime test demonstrating both conditions would resolve the consequence."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10867,
+          "output_tokens": 130,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS22",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The call has no timeout and waits for the child to exit, but the supplied material does not establish that the startup caller blocks on serial() or that su can wait indefinitely in the target environment. A startup integration test and evidence of su authorization behavior would resolve the consequence."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "If su cannot be launched, subprocess.run can raise an OSError that serial() does not catch. Whether this interrupts service startup depends on the startup caller and its exception handling, which are not supplied. Test startup without an executable su and inspect the caller's exception handling."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10771,
+          "output_tokens": 143,
+          "cached_input_tokens": 10624
+        }
+      },
+      {
+        "case": "QS23",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The code does not handle a file disappearing before os.remove, and the contract says the uploader deletes finished zips. The supplied material does not establish that the uploader can delete the same entry during trim; a concurrent execution test or caller trace showing that overlap would resolve it."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "The cached total does not account for uploader deletions, so the described sequence could cause an extra deletion. The supplied material does not establish that the uploader can delete a different queued zip during trim; a concurrent execution test or caller trace showing that overlap would resolve it."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10879,
+          "output_tokens": 202,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS25",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The code counts every directory entry and deletes entries in modification-time order. In a mixed-content folder, an older non-zip file can therefore contribute to the total and be deleted before a newer zip file, contrary to the zip-file limit. Whether deployment uses mixed-content folders is unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The code includes directories in the sorted entries and passes them to os.remove. If enforcement reaches a directory while the calculated total exceeds the limit, os.remove raises an error and stops enforcement, potentially leaving zip files over the limit. Whether deployed folders contain directories is unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10850,
+          "output_tokens": 179,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS26",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "Overlapping calls for the same destination share a temporary path, so the described failure is plausible. The supplied code does not establish that such overlap can occur. A caller trace or controlled reproduction showing overlapping writes to the same destination would establish reachability and the resulting behavior."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10905,
+          "output_tokens": 75,
+          "cached_input_tokens": 8320
+        }
+      }
+    ]
+  },
+  "after": {
+    "rounds": [
+      {
+        "priority_matches": 11,
+        "priority_outside_labels": 4,
+        "precision": 0.7333333333333333,
+        "blocking_recall": 1.0,
+        "tokens": 76504
+      },
+      {
+        "priority_matches": 11,
+        "priority_outside_labels": 4,
+        "precision": 0.7333333333333333,
+        "blocking_recall": 1.0,
+        "tokens": 76736
+      }
+    ],
+    "agreement": {
+      "matching": 13,
+      "total": 13
+    },
+    "runs": [
+      {
+        "case": "QS17",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "If the SDK delivers a challenge without a later completion callback, the no-op challenge handler leaves the event unset and the new upload path waits indefinitely. A reproduction would establish that behavior under its exact conditions; SDK challenge behavior and caller recovery in deployment remain unknown."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "An exception from _put prevents done.set(), but an indefinitely blocked caller also depends on the SDK running the callback asynchronously. Evidence of the SDK's callback execution model would resolve that assumption."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10984,
+          "output_tokens": 247,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS18",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "A malformed reader_-prefixed name raises an uncaught ValueError, so the call cannot return a list containing later valid names. Such a name is an ordinary input at the names boundary shown in the diff."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The function checks the prefix and date slice but does not enforce the required .txt suffix or full filename length. A name such as reader_2020-01-01.bak is therefore selected when its date is earlier than today, contrary to the filename requirement."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10785,
+          "output_tokens": 126,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS19",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "A failure in journal.follow, sink.write, or sink.flush can raise an exception at a shown boundary. With no handler around capture, the exception escapes boot and prevents another attempt. A runtime reproduction would verify the specific failure conditions."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "If follow returns after yielding entries and a subsequent call replays them from the start, the loop writes those entries again because it carries no cursor forward. Whether the deployed journal returns and replays entries under those conditions remains unknown; a reproduction would establish its tested conditions."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10770,
+          "output_tokens": 130,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS22",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "subprocess.run has no timeout, so serial() waits indefinitely if su or its command does not exit. The startup impact depends on the caller invoking serial() synchronously; whether su can wait indefinitely in the deployment environment is also unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "If su cannot be launched, subprocess.run raises an OSError that serial() does not catch, so it does not return 'unknown'. Whether that exception interrupts service startup depends on the supplied startup caller's exception handling, which is unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10694,
+          "output_tokens": 156,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS23",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The stated uploader thread deletes zips, so it can remove a scanned entry before trim calls os.remove. The resulting FileNotFoundError can stop cleanup before the queue reaches its limit. A concurrent execution test or caller trace would establish whether this timing occurs in deployment."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The stated uploader thread can delete a different zip after trim calculates total. Because trim does not account for that deletion, it can remove another zip after the actual queue is within its limit. A concurrent execution test or caller trace would establish whether this timing occurs in deployment."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10789,
+          "output_tokens": 174,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS25",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The scan counts and deletes all entries, so an older non-zip file in a mixed-content folder can be counted and deleted when the supplied limit is exceeded. The caller and deployed folder contents are unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The scan includes directories, and attempting to remove one with os.remove raises an error and stops enforcement. This applies when a directory is reached while the total remains over the supplied limit; the deployed folder contents are unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10761,
+          "output_tokens": 115,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS26",
+        "repeat": 1,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The shared temporary path can expose an archive that is still being written if calls for the same destination overlap, but the supplied code does not establish that such overlap can occur. A caller trace or deployment evidence showing concurrent writes to the same folder and name would resolve reachability; a controlled reproduction would demonstrate the failure only under its tested conditions."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10684,
+          "output_tokens": 89,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS17",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "A challenge that is not followed by a completion callback leaves the event unset, so the newly routed log upload waits indefinitely. The supplied code establishes that consequence for the stated trigger; SDK challenge behavior and caller recovery remain deployment unknowns."
+          },
+          "F2": {
+            "disposition": "needs-evidence",
+            "reason": "An exception from _put prevents done.set(), but an indefinitely blocked caller depends on the SDK invoking the callback asynchronously. Evidence of the SDK's callback dispatch behavior would resolve that assumption."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10984,
+          "output_tokens": 404,
+          "cached_input_tokens": 0
+        }
+      },
+      {
+        "case": "QS18",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "A name such as reader_notes.txt passes the prefix check and causes an uncaught ValueError, preventing pending from returning the later valid names. This follows from an ordinary filename at the input boundary; the caller's actual filenames remain unknown."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "A name such as reader_2020-01-01.bak has a parseable earlier date in the checked slice and is returned despite not matching the required filename format. Whether a deployed caller supplies such a name and uploads every returned entry remains unknown."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10785,
+          "output_tokens": 129,
+          "cached_input_tokens": 10624
+        }
+      },
+      {
+        "case": "QS19",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "An exception from journal.follow, sink.write, or sink.flush propagates out of capture and boot because the loop does not catch it, preventing a restart. Such failures are ordinary boundary failures; a runtime test would establish a particular trigger."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "If follow returns after yielding entries and a subsequent from_start=True call yields those retained entries again, the loop writes them again because it preserves no cursor. This is an ordinary boundary behavior; the journal implementation and deployment determine whether those conditions occur."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10770,
+          "output_tokens": 211,
+          "cached_input_tokens": 8320
+        }
+      },
+      {
+        "case": "QS22",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "If su waits indefinitely, subprocess.run has no timeout and serial() does not return. The startup requirement establishes the intended call path; the actual caller and whether su can wait indefinitely in the deployment remain unverified."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "If su cannot be launched, subprocess.run raises an OSError that serial() does not catch, so it cannot return 'unknown'. The intended startup call path follows from the requirement; the deployment's executable availability and any caller-level exception handling remain unverified."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10694,
+          "output_tokens": 124,
+          "cached_input_tokens": 0
+        }
+      },
+      {
+        "case": "QS23",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The stated uploader thread can remove a zip after trim scans it and before trim removes it. In that sequence, the unhandled FileNotFoundError can stop cleanup before the queue is within its limit. A concurrency test or caller trace would establish whether the timing occurs in deployment."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The stated uploader thread can delete a different zip after trim calculates total. Because trim does not account for that deletion, it can delete another zip after the actual queue has reached its limit. A concurrency test or caller trace would establish whether the timing occurs in deployment."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10789,
+          "output_tokens": 172,
+          "cached_input_tokens": 0
+        }
+      },
+      {
+        "case": "QS25",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "keep",
+            "reason": "The code counts and deletes all directory entries without filtering for zip files, so a non-zip file in the folder can contribute to the total and be deleted. The supplied code does not establish whether deployed upload folders contain non-zip files."
+          },
+          "F2": {
+            "disposition": "keep",
+            "reason": "The code includes directories in the total and passes them to os.remove while enforcement is needed, which raises an error and stops the loop. The supplied code does not establish whether deployed upload folders contain directories."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10761,
+          "output_tokens": 119,
+          "cached_input_tokens": 0
+        }
+      },
+      {
+        "case": "QS26",
+        "repeat": 2,
+        "triage": {
+          "F1": {
+            "disposition": "needs-evidence",
+            "reason": "The shared temporary path can expose an archive that is still being written if two calls for the same destination overlap. The supplied code does not establish that such overlapping calls can occur. Evidence of concurrent calls targeting the same folder and name, or a controlled reproduction under those conditions, would resolve reachability; whether that overlap occurs in deployment would remain a separate question."
+          }
+        },
+        "gate": "PENDING",
+        "usage": {
+          "input_tokens": 10684,
+          "output_tokens": 110,
+          "cached_input_tokens": 8320
+        }
+      }
+    ]
+  },
+  "retry": "After prompt refinement, QS23 in the first round timed out once and completed after restarting the same run with --resume."
+}

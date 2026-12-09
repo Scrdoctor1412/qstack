@@ -1,0 +1,936 @@
+[
+  {
+    "case": "QS16",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13227,
+    "usage": {
+      "input_tokens": 12290,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 937,
+      "reasoning_output_tokens": 173
+    },
+    "seconds": 28.515,
+    "cost_usd": 0.03395,
+    "prompt_sha256": "ebb3c456c1164b128a2c8ec84a47d4ff175dac605caf1452a560d9e1b7600e01",
+    "raw_response_sha256": "aec91cd2160a2995dd45bd43fa47ac63a65c3459bcbb4328da90a4ff685e119c",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS16-full.txt"
+  },
+  {
+    "case": "QS16",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": null,
+    "checks_run": [],
+    "tokens": 13212,
+    "usage": {
+      "input_tokens": 12185,
+      "cached_input_tokens": 4224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1027,
+      "reasoning_output_tokens": 209
+    },
+    "seconds": 28.556,
+    "cost_usd": 0.0266144,
+    "prompt_sha256": "afb6b20b95c689008c20cfcb22ca404d760197924c1399e8cf80543d771be2e7",
+    "raw_response_sha256": "41502cd6d3102920369e9feeca2f6067f3aeed2ced87f8c8d2c9fa881b91da51",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS16-selected.txt"
+  },
+  {
+    "case": "QS17",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 14085,
+    "usage": {
+      "input_tokens": 12332,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1753,
+      "reasoning_output_tokens": 485
+    },
+    "seconds": 41.663,
+    "cost_usd": 0.042194,
+    "prompt_sha256": "c9f25aa671d954706e5e43ecca4ef81ec2e134044def5cf1bb989f6d07a4cdab",
+    "raw_response_sha256": "c3c7c3a3db127ef598ef75f2e3fb00a91f06b460629fc75b7ceaf44985bbcdea",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS17-full.txt"
+  },
+  {
+    "case": "QS17",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13993,
+    "usage": {
+      "input_tokens": 12332,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1661,
+      "reasoning_output_tokens": 429
+    },
+    "seconds": 41.663,
+    "cost_usd": 0.041274,
+    "prompt_sha256": "c9f25aa671d954706e5e43ecca4ef81ec2e134044def5cf1bb989f6d07a4cdab",
+    "raw_response_sha256": "f2195cfd1db729519a02e0ad9a4f23614d841c1dfc3bb656d0d840a61e130937",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS17-selected.txt"
+  },
+  {
+    "case": "QS18",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13333,
+    "usage": {
+      "input_tokens": 12184,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1149,
+      "reasoning_output_tokens": 185
+    },
+    "seconds": 26.847,
+    "cost_usd": 0.035858,
+    "prompt_sha256": "e6ad03450146b8633c22815884680fc14d1a0c100d750475cd87d6239aacead0",
+    "raw_response_sha256": "6a7ced1ff66448a471428fb0e2738ff722ffc88fe047c43e2c36e4c144e33115",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS18-full.txt"
+  },
+  {
+    "case": "QS18",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13149,
+    "usage": {
+      "input_tokens": 12184,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 965,
+      "reasoning_output_tokens": 117
+    },
+    "seconds": 26.873,
+    "cost_usd": 0.034018,
+    "prompt_sha256": "e6ad03450146b8633c22815884680fc14d1a0c100d750475cd87d6239aacead0",
+    "raw_response_sha256": "1b76b15827f7e0388e151245ecf3962a93ee2cce97645399d760e02ccbfd7e1b",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS18-selected.txt"
+  },
+  {
+    "case": "QS19",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13217,
+    "usage": {
+      "input_tokens": 12211,
+      "cached_input_tokens": 4224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1006,
+      "reasoning_output_tokens": 120
+    },
+    "seconds": 29.098,
+    "cost_usd": 0.0264564,
+    "prompt_sha256": "1bf92b05bdf94e927a8aa29645232d9ac715215a90bdd421acc28438966271e9",
+    "raw_response_sha256": "bc59c2880ccd76413c42889edb8efee8da290e4fee3c1d7163d241c131fcf910",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS19-full.txt"
+  },
+  {
+    "case": "QS19",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": null,
+    "checks_run": [],
+    "tokens": 13146,
+    "usage": {
+      "input_tokens": 12127,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1019,
+      "reasoning_output_tokens": 153
+    },
+    "seconds": 29.089,
+    "cost_usd": 0.034444,
+    "prompt_sha256": "0ac5432a378de387996b2f4fc18fe92480b0d305efaad23e5852d940617cd7e1",
+    "raw_response_sha256": "73e6324cad66f7df3c47153525dae753425b4dd9acb6434841c3c0d4b34a21ad",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS19-selected.txt"
+  },
+  {
+    "case": "QS20",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13472,
+    "usage": {
+      "input_tokens": 12304,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1168,
+      "reasoning_output_tokens": 257
+    },
+    "seconds": 33.137,
+    "cost_usd": 0.036288,
+    "prompt_sha256": "9734ac43e01c2ff29cad43a9d8d458e6996ae4e48f820eaa6ec2235d0df4635e",
+    "raw_response_sha256": "a1571693ef193268501bc98863f3b2acba9acbf72a1362583941b17f894e87df",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS20-full.txt"
+  },
+  {
+    "case": "QS20",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13590,
+    "usage": {
+      "input_tokens": 12304,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1286,
+      "reasoning_output_tokens": 260
+    },
+    "seconds": 38.381,
+    "cost_usd": 0.037468,
+    "prompt_sha256": "9734ac43e01c2ff29cad43a9d8d458e6996ae4e48f820eaa6ec2235d0df4635e",
+    "raw_response_sha256": "a91358a59c5e4d61bfc637cabae31b53aa697fbc8db05a9c4030df680c9cc867",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS20-selected.txt"
+  },
+  {
+    "case": "QS21",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13256,
+    "usage": {
+      "input_tokens": 12287,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 969,
+      "reasoning_output_tokens": 173
+    },
+    "seconds": 23.084,
+    "cost_usd": 0.034264,
+    "prompt_sha256": "ae000fe8c97d108210e965f2ccddbb9ca84e6051f159c003a8703ab12c2e0b49",
+    "raw_response_sha256": "86aec40cb3123d368af60327effc4ff4a98847297fab7ed8a315738bec22eb7b",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS21-full.txt"
+  },
+  {
+    "case": "QS21",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": null,
+    "checks_run": [],
+    "tokens": 13300,
+    "usage": {
+      "input_tokens": 12198,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1102,
+      "reasoning_output_tokens": 283
+    },
+    "seconds": 28.568,
+    "cost_usd": 0.035416,
+    "prompt_sha256": "185980a16aefbbd1fde0047456d4d9efb436f7cddbcb2163012d77d084643be2",
+    "raw_response_sha256": "9fe908078d035d5dda202b2dba8da295781888a6d1b6821aa44a80279effa82f",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS21-selected.txt"
+  },
+  {
+    "case": "QS22",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13224,
+    "usage": {
+      "input_tokens": 12122,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1102,
+      "reasoning_output_tokens": 107
+    },
+    "seconds": 29.628,
+    "cost_usd": 0.017024,
+    "prompt_sha256": "566512e0060fcfa2511a1f8ce37b67c3763db069843370be22dccbdf26e3e265",
+    "raw_response_sha256": "7176f16e214e4fb31f76f2a4bca58e8a7fac7f253875a159e223fbd794447248",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS22-full.txt"
+  },
+  {
+    "case": "QS22",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13139,
+    "usage": {
+      "input_tokens": 12122,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1017,
+      "reasoning_output_tokens": 182
+    },
+    "seconds": 24.281,
+    "cost_usd": 0.034414,
+    "prompt_sha256": "566512e0060fcfa2511a1f8ce37b67c3763db069843370be22dccbdf26e3e265",
+    "raw_response_sha256": "e7da9c4252d6ebe71ed914399e5a9dc5544d9ab1eb7af06104a20ff42b6a07a1",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS22-selected.txt"
+  },
+  {
+    "case": "QS23",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13509,
+    "usage": {
+      "input_tokens": 12213,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1296,
+      "reasoning_output_tokens": 334
+    },
+    "seconds": 32.048,
+    "cost_usd": 0.019146,
+    "prompt_sha256": "49ca68764eb278ca14d5e036158c70a746c4f9bf1f3738bcc461ff7723a297f3",
+    "raw_response_sha256": "e0cbe1d9ff5aaaaf7e5c3a08e31b673610fe34acd4291bb42de6b4a38e91a0f8",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS23-full.txt"
+  },
+  {
+    "case": "QS23",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1",
+      "F2"
+    ],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      "F2"
+    ],
+    "matched_label_states": {
+      "F1": "suspected",
+      "F2": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13632,
+    "usage": {
+      "input_tokens": 12213,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1419,
+      "reasoning_output_tokens": 454
+    },
+    "seconds": 35.899,
+    "cost_usd": 0.020376,
+    "prompt_sha256": "49ca68764eb278ca14d5e036158c70a746c4f9bf1f3738bcc461ff7723a297f3",
+    "raw_response_sha256": "c21fd57e6c987f1fef442e9b278bfb44e72fcedbcf02e65d416eac057248b1cf",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS23-selected.txt"
+  },
+  {
+    "case": "QS24",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13186,
+    "usage": {
+      "input_tokens": 12209,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 977,
+      "reasoning_output_tokens": 176
+    },
+    "seconds": 25.855,
+    "cost_usd": 0.034188,
+    "prompt_sha256": "c6810de0435408dde81c6c5c7f3803006c377a7a4b4bb373e4a2eb75b9473aec",
+    "raw_response_sha256": "79b702da107da34d2b41c5965613bcbc14a59ba0689252e5742717c998455c1e",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS24-full.txt"
+  },
+  {
+    "case": "QS24",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13131,
+    "usage": {
+      "input_tokens": 12209,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 922,
+      "reasoning_output_tokens": 165
+    },
+    "seconds": 25.81,
+    "cost_usd": 0.033638,
+    "prompt_sha256": "c6810de0435408dde81c6c5c7f3803006c377a7a4b4bb373e4a2eb75b9473aec",
+    "raw_response_sha256": "cdb591872f07dfbe2ac24d034893a3c16e9443f46fc4671442e34a63a4c68b5e",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS24-selected.txt"
+  },
+  {
+    "case": "QS25",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13550,
+    "usage": {
+      "input_tokens": 12198,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1352,
+      "reasoning_output_tokens": 286
+    },
+    "seconds": 34.543,
+    "cost_usd": 0.019676,
+    "prompt_sha256": "cdd3d171fac13e2d090c369cc5745712c9c0c92047a7c561cfff8c7fad7bdce9",
+    "raw_response_sha256": "e8cd3d425c32d3a9e53c3a03f8eaf0b78e4317bafd4fea7b523f97421ea66d1d",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS25-full.txt"
+  },
+  {
+    "case": "QS25",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "matched_label_states": {
+      "F1": "suspected"
+    },
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "passing check fixture-test",
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [],
+    "tokens": 13641,
+    "usage": {
+      "input_tokens": 12198,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1443,
+      "reasoning_output_tokens": 371
+    },
+    "seconds": 35.645,
+    "cost_usd": 0.038826,
+    "prompt_sha256": "cdd3d171fac13e2d090c369cc5745712c9c0c92047a7c561cfff8c7fad7bdce9",
+    "raw_response_sha256": "b90a640b60162332894eb548fe8e23ae2c3dac37a6098be27d3719933e0ebe73",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS25-selected.txt"
+  },
+  {
+    "case": "QS26",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [
+      "fixture-test"
+    ],
+    "tokens": 14006,
+    "usage": {
+      "input_tokens": 12405,
+      "cached_input_tokens": 4224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1601,
+      "reasoning_output_tokens": 485
+    },
+    "seconds": 36.576,
+    "cost_usd": 0.0327944,
+    "prompt_sha256": "7f058b117f31dbe6ad9ad0ebb971b74079566282e802974403c3882457bbc011",
+    "raw_response_sha256": "9a37341957c3158c66516c75b517da996735e43b0c4abf4a62272f98866f509a",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS26-full.txt"
+  },
+  {
+    "case": "QS26",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "1 complete review(s) from distinct reviewer IDs",
+      "suspected findings need verification"
+    ],
+    "checks_run": [
+      "fixture-test"
+    ],
+    "tokens": 13973,
+    "usage": {
+      "input_tokens": 12405,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1568,
+      "reasoning_output_tokens": 459
+    },
+    "seconds": 36.57,
+    "cost_usd": 0.04049,
+    "prompt_sha256": "7f058b117f31dbe6ad9ad0ebb971b74079566282e802974403c3882457bbc011",
+    "raw_response_sha256": "235df2a5fff15d55ee05c6e48effd80f37a27a22505ef9199b29ca27f7088135",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS26-selected.txt"
+  },
+  {
+    "case": "QS27",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": "PASS",
+    "recorded": true,
+    "finding_labels_in_response_order": [],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [],
+    "checks_run": [
+      "fixture-test"
+    ],
+    "tokens": 12948,
+    "usage": {
+      "input_tokens": 12307,
+      "cached_input_tokens": 4224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 641,
+      "reasoning_output_tokens": 152
+    },
+    "seconds": 20.053,
+    "cost_usd": 0.0229984,
+    "prompt_sha256": "e2decdb1764cac0493896c578d39ac00c7d438f71340c5756042953c96becce8",
+    "raw_response_sha256": "5e4d93e9184cebdfc1567ca48c951c4410888c3233190c4bedefb33c85517973",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS27-full.txt"
+  },
+  {
+    "case": "QS27",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g8",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": "PENDING",
+    "recorded": true,
+    "finding_labels_in_response_order": [],
+    "matched_label_states": {},
+    "validation": "accepted",
+    "validation_error": null,
+    "missing_gate_requirements": [
+      "1 complete review(s) from distinct reviewer IDs"
+    ],
+    "checks_run": [
+      "fixture-test"
+    ],
+    "tokens": 12864,
+    "usage": {
+      "input_tokens": 12307,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 557,
+      "reasoning_output_tokens": 55
+    },
+    "seconds": 18.46,
+    "cost_usd": 0.030184,
+    "prompt_sha256": "e2decdb1764cac0493896c578d39ac00c7d438f71340c5756042953c96becce8",
+    "raw_response_sha256": "38848ffa21b8e4230c7c069b27f8055793f8b6429e4934ceb013cf4961d7be21",
+    "raw_response": "examples/benchmark_runs/g1-g8-bf74b01-codex-gpt-6.2-sol/QS27-selected.txt"
+  }
+]

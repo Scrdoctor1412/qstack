@@ -1,0 +1,87 @@
+{
+  "schema_version": 2,
+  "scope": {
+    "changed_files": ["archive_writer.py"],
+    "unchanged_context": ["uploader.py"],
+    "basis": "Reviewed the supplied contract, diff, uploader context, and declared check results. No commands were run and no files were modified.",
+    "measurements": "Concurrency frequency, timing, and disk usage are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The supplied fixture-test passed. It covers one writer and verifies that the uploader sees nothing while the archive is staged, then sees a readable ZIP after publication. Concurrent writes to the same name share the staging file and can expose a half-written ZIP, as traced in F1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "On POSIX, start two writes to result.zip. Use their input generators to pause both after they open .pending-result.zip.part and before either writes an entry. Let the first write a small entry, close, and rename. Then let the second write an entry large enough to flush through the file buffer and overwrite the first ZIP's end record. Pause the second generator before it finishes so its ZIP remains open, and call ready(folder).",
+      "impact": "The uploader selects result.zip while its contents are incomplete. Opening that path as a ZIP at this point raises BadZipFile because the first archive's end record has been overwritten and the second writer has yet to write its own.",
+      "evidence": "Both calls open the same staging path at lines 6–7. The first call's os.replace at line 10 publishes the inode while the second call still holds it open. The second call's archive.write at line 9 modifies that same inode through its open descriptor. The uploader selects the visible .zip name without checking its contents. This is a static trace of the stated schedule."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "archive_writer.py",
+      "line": 7,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "In an otherwise writable directory, pass an input generator that yields one valid file and then raises RuntimeError.",
+      "impact": "The exception reaches the caller and the hidden staging archive retains the first entry on disk. A later same-name call that opens the staging path can truncate it.",
+      "evidence": "Line 7 creates the staging archive. When iteration at line 8 raises, the context manager closes the archive and the exception skips line 10. The function has no cleanup path. The uploader excludes the staging name."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "Successful writes still use ZIP write mode, store entries by basename, and produce the requested final filename. The supplied fixture-test verifies the final entry name and bytes."
+    },
+    {
+      "id": "V2",
+      "status": "checked",
+      "evidence": "An iteration, entry-write, or ZIP-close error prevents publication. A failed os.replace also propagates after the archive closes. F2 traces how an iteration failure leaves the staging file behind."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "The diff adds no wait loop, lock, or retry. Input iteration and filesystem calls can still block. Timing is unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "gap",
+      "evidence": "A successful single writer closes and then publishes the archive. A failed write can leave a staging file, and overlapping writers can retain an open handle to a published archive. See F1 and F2."
+    },
+    {
+      "id": "V5",
+      "status": "checked",
+      "evidence": "The supplied uploader filters out the staging name because it starts with a dot and ends in .part. Once the final name appears, the uploader has no content check to detect the concurrent-write case in F1. The supplied context identifies no other directory consumers."
+    },
+    {
+      "id": "V6",
+      "status": "gap",
+      "evidence": "For an existing regular archive, a single writer leaves the old file available until os.replace publishes the completed replacement. With overlapping writers, the later writer can modify the first writer's published file through its open handle and then fail to rename it because the staging path has already been moved. See F1."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "The declared fixture passes for a single write. The contract requires each new archive to be complete before the uploader can pick it up and states no same-name concurrency exception. F1 violates that requirement."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "The function adds no exception handler. ZIP open, iteration, entry-write, close, and rename errors propagate to the caller."
+    }
+  ],
+  "known_issues": []
+}

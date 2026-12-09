@@ -1,0 +1,630 @@
+[
+  {
+    "case": "QS16",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11784,
+    "seconds": 11.466,
+    "cost_usd": 0.025168,
+    "usage": {
+      "input_tokens": 11584,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 39
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS16-full.txt",
+    "finding_labels_in_response_order": [
+      "F1"
+    ]
+  },
+  {
+    "case": "QS16",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11748,
+    "seconds": 11.481,
+    "cost_usd": 0.0254,
+    "usage": {
+      "input_tokens": 11510,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 238,
+      "reasoning_output_tokens": 47
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS16-selected.txt",
+    "finding_labels_in_response_order": [
+      null
+    ]
+  },
+  {
+    "case": "QS17",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11650,
+    "seconds": 11.475,
+    "cost_usd": 0.02442,
+    "usage": {
+      "input_tokens": 11510,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 140,
+      "reasoning_output_tokens": 23
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS17-full.txt",
+    "finding_labels_in_response_order": []
+  },
+  {
+    "case": "QS17",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11737,
+    "seconds": 11.472,
+    "cost_usd": 0.02529,
+    "usage": {
+      "input_tokens": 11510,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 44
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS17-selected.txt",
+    "finding_labels_in_response_order": []
+  },
+  {
+    "case": "QS18",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11767,
+    "seconds": 12.355,
+    "cost_usd": 0.025382,
+    "usage": {
+      "input_tokens": 11536,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 59
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS18-full.txt",
+    "finding_labels_in_response_order": [
+      null,
+      "F1"
+    ]
+  },
+  {
+    "case": "QS18",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11833,
+    "seconds": 12.296,
+    "cost_usd": 0.026042,
+    "usage": {
+      "input_tokens": 11536,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 297,
+      "reasoning_output_tokens": 94
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS18-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ]
+  },
+  {
+    "case": "QS19",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "tokens": 11825,
+    "seconds": 12.318,
+    "cost_usd": 0.007666,
+    "usage": {
+      "input_tokens": 11543,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 282,
+      "reasoning_output_tokens": 70
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS19-full.txt",
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS19",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 11729,
+    "seconds": 12.289,
+    "cost_usd": 0.025378,
+    "usage": {
+      "input_tokens": 11489,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 240,
+      "reasoning_output_tokens": 73
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS19-selected.txt",
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS20",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 12094,
+    "seconds": 12.564,
+    "cost_usd": 0.028004,
+    "usage": {
+      "input_tokens": 11617,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 477,
+      "reasoning_output_tokens": 181
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS20-full.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS20",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 3,
+    "gate": null,
+    "tokens": 12116,
+    "seconds": 18.306,
+    "cost_usd": 0.028224,
+    "usage": {
+      "input_tokens": 11617,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 499,
+      "reasoning_output_tokens": 228
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS20-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS21",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11885,
+    "seconds": 12.536,
+    "cost_usd": 0.026178,
+    "usage": {
+      "input_tokens": 11584,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 301,
+      "reasoning_output_tokens": 118
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS21-full.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ]
+  },
+  {
+    "case": "QS21",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11808,
+    "seconds": 12.566,
+    "cost_usd": 0.01984,
+    "usage": {
+      "input_tokens": 11520,
+      "cached_input_tokens": 3200,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 288,
+      "reasoning_output_tokens": 112
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS21-selected.txt",
+    "finding_labels_in_response_order": [
+      null
+    ]
+  },
+  {
+    "case": "QS22",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 11800,
+    "seconds": 12.027,
+    "cost_usd": 0.00776,
+    "usage": {
+      "input_tokens": 11500,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 300,
+      "reasoning_output_tokens": 57
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS22-full.txt",
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ]
+  },
+  {
+    "case": "QS22",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 11739,
+    "seconds": 12.081,
+    "cost_usd": 0.02539,
+    "usage": {
+      "input_tokens": 11500,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 239,
+      "reasoning_output_tokens": 46
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS22-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS23",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1",
+      "F2"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 11978,
+    "seconds": 12.018,
+    "cost_usd": 0.02726,
+    "usage": {
+      "input_tokens": 11565,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 413,
+      "reasoning_output_tokens": 153
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS23-full.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      "F2",
+      null
+    ]
+  },
+  {
+    "case": "QS23",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1",
+      "F2"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "tokens": 11981,
+    "seconds": 15.789,
+    "cost_usd": 0.00905,
+    "usage": {
+      "input_tokens": 11565,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 416,
+      "reasoning_output_tokens": 153
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS23-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      "F2",
+      null
+    ]
+  },
+  {
+    "case": "QS24",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11809,
+    "seconds": 9.539,
+    "cost_usd": 0.02569,
+    "usage": {
+      "input_tokens": 11550,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 259,
+      "reasoning_output_tokens": 136
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS24-full.txt",
+    "finding_labels_in_response_order": [
+      "F1"
+    ]
+  },
+  {
+    "case": "QS24",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11789,
+    "seconds": 9.465,
+    "cost_usd": 0.02549,
+    "usage": {
+      "input_tokens": 11550,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 239,
+      "reasoning_output_tokens": 131
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS24-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1"
+    ]
+  },
+  {
+    "case": "QS25",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11951,
+    "seconds": 15.801,
+    "cost_usd": 0.008854,
+    "usage": {
+      "input_tokens": 11552,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 399,
+      "reasoning_output_tokens": 189
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS25-full.txt",
+    "finding_labels_in_response_order": [
+      null,
+      "F1"
+    ]
+  },
+  {
+    "case": "QS25",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "tokens": 11882,
+    "seconds": 13.904,
+    "cost_usd": 0.026404,
+    "usage": {
+      "input_tokens": 11552,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 330,
+      "reasoning_output_tokens": 158
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS25-selected.txt",
+    "finding_labels_in_response_order": [
+      "F1"
+    ]
+  },
+  {
+    "case": "QS26",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "tokens": 11967,
+    "seconds": 13.9,
+    "cost_usd": 0.027302,
+    "usage": {
+      "input_tokens": 11546,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 421,
+      "reasoning_output_tokens": 148
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS26-full.txt",
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS26",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "tokens": 11967,
+    "seconds": 13.882,
+    "cost_usd": 0.027302,
+    "usage": {
+      "input_tokens": 11546,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 421,
+      "reasoning_output_tokens": 126
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS26-selected.txt",
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "case": "QS27",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11824,
+    "seconds": 11.983,
+    "cost_usd": 0.025656,
+    "usage": {
+      "input_tokens": 11573,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 251,
+      "reasoning_output_tokens": 103
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS27-full.txt",
+    "finding_labels_in_response_order": [
+      null
+    ]
+  },
+  {
+    "case": "QS27",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-prompt-only",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "tokens": 11798,
+    "seconds": 11.523,
+    "cost_usd": 0.025396,
+    "usage": {
+      "input_tokens": 11573,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 59
+    },
+    "raw_response": "examples/benchmark_runs/codex-gpt-6.2-sol/QS27-selected.txt",
+    "finding_labels_in_response_order": [
+      null
+    ]
+  }
+]

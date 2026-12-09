@@ -1,0 +1,65 @@
+{
+  "scope": "Reviewed the deletion of app/device_logger.py and the addition of collector/line_filter.py against the ticket. No unchanged context or passing checks were supplied. Collector integration and runtime line counts are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The diff deletes the app logger module and adds a collector predicate. The predicates differ for tags outside the collector allowlist when the tag or message contains NFC in any casing. The supplied files do not show which predicate the collector calls or which lines it persists. No result was supplied for fixture-test."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "collector/line_filter.py",
+      "line": 5,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The collector uses the new predicate to decide whether to save a device line whose tag is outside KEEP_TAGS and whose tag or message contains NFC in any casing.",
+      "impact": "The collector would omit a line the app previously saved.",
+      "evidence": "The old predicate lowercased the combined tag and message and accepted any occurrence of nfc. The new predicate checks only exact tag membership. A collector call path and a representative device line reaching it are needed to establish runtime reachability.",
+      "related": {
+        "path": "app/device_logger.py",
+        "line": 6,
+        "side": "before",
+        "reason": "The removed return statement accepted NFC substring matches outside the exact tag allowlist."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The legacy predicate accepted Reader and CardService by exact tag and accepted nfc anywhere in the combined tag and message after lowercasing."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "The collector capture and persistence code is absent, so capture and write failures cannot be traced."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "For string inputs, the added predicate contains no blocking I/O, waits, retries, or unbounded loops. The service loop was outside the supplied scope."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The diff shows module deletion and predicate addition. Collector startup and shutdown, capture ownership, and remaining references to the deleted module cannot be verified."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "Neither changed file introduces or changes directory operations or directory paths."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The new predicate retains both legacy exact tags. Its explicit NfcService entry preserves that tag's prior acceptance, while other NFC substring matches lose acceptance."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The ticket requires saved-line parity. The predicates disagree for a tag outside the new allowlist with an NFC substring in the tag or message. End-to-end parity remains unverified."
+    },
+    "V8": {
+      "status": "gap",
+      "evidence": "The changed predicate catches no exceptions. The supplied code does not show how the collector surfaces capture or persistence errors."
+    }
+  },
+  "known_issues": {}
+}

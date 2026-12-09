@@ -1,0 +1,47 @@
+{
+  "scope": "Reviewed the supplied hunks for retry.py and tests/test_retry.py and the reported fixture-test result. The upload caller and the code that decides whether to allow another retry were outside the supplied diff.",
+  "coverage": {
+    "AC1": {
+      "status": "covered",
+      "check": "fixture-test",
+      "evidence_level": 4,
+      "evidence": "The passing fixture verifies that a failure still permits a retry after an intervening success with limit=2. The assignment in on_success shows that the counter resets to exactly zero."
+    }
+  },
+  "findings": [],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The counter still starts at zero and on_failure still increments it. The fixture confirms that the initial failure permits a retry with limit=2."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "The fixture exercises a failure before and after success. The supplied hunk does not show the retry-exhaustion decision."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The new assignment introduces no loop, wait, or I/O. Production retry duration is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The fixture reuses one Retry instance across failure, success, and failure. No upload caller was supplied to verify that production success invokes on_success on the same instance."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "The change only writes an instance counter and does not involve filesystem directories."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "Replacing pass with a zero assignment resets the existing instance while preserving the method signature and implicit None return."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The success handler assigns exactly zero to the failure counter that on_failure increments."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed handler adds no exception handling or error suppression."
+    }
+  },
+  "known_issues": {}
+}

@@ -2,8 +2,32 @@
   "goal": "Keep one queued export per document",
   "risk": "normal",
   "criteria": [
-    {"id": "AC1", "behavior": "Submitting the same document twice keeps one pending job", "source": "Ticket paragraph 2, first sentence", "checks": ["queue-tests"]},
-    {"id": "AC2", "behavior": "Submitting different documents keeps both jobs", "source": "Ticket paragraph 2, second sentence", "checks": ["queue-tests"]}
+    {
+      "id": "AC1",
+      "behavior": "Submitting the same document twice keeps one pending job",
+      "source": "Ticket paragraph 2, first sentence",
+      "checks": [
+        "queue-tests"
+      ],
+      "source_quote": "Submitting the same export twice must leave one pending job for that document."
+    },
+    {
+      "id": "AC2",
+      "behavior": "Submitting different documents keeps both jobs",
+      "source": "Ticket paragraph 2, second sentence",
+      "checks": [
+        "queue-tests"
+      ],
+      "source_quote": "Submitting different documents must leave one pending job for each document."
+    }
   ],
-  "checks": {"queue-tests": ["python", "-m", "unittest", "discover", "-v"]}
+  "checks": {
+    "queue-tests": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-v"
+    ]
+  }
 }

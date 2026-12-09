@@ -1,0 +1,4 @@
+- **[P1] Non-ZIP entries count toward the limit and can be deleted.** `upload_limit.py`, lines 5–11. **Trigger:** The folder contains non-ZIP entries and their combined size with the ZIPs exceeds the limit. **Impact:** The function can delete unrelated files or evict ZIPs even when the ZIPs alone are within 1 GB. If it reaches a directory, `os.remove` raises `IsADirectoryError` and stops cleanup. Filter to regular ZIP files before totaling or sorting.
+
+**Scope gaps**  
+The diff shows no upload call site or limit configuration, so it cannot establish that cleanup runs after uploads or that callers pass 1 GB. The implementation defines “oldest” by modification time. The supplied scope does not establish whether that matches upload order.

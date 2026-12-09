@@ -84,11 +84,11 @@ def diff(root, target, *options, paths=()):
     )
 
 
-def bounded_patch(root, target, limit, paths):
+def bounded_patch(root, target, limit, paths, *, context_lines=3):
     args = [
         "git", "--no-optional-locks", "--literal-pathspecs", "-c", "core.quotePath=false",
         "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--no-renames",
-        "--ignore-submodules=none", "--unified=3", target["base"], target["tree"], "--", *paths,
+        "--ignore-submodules=none", f"--unified={context_lines}", target["base"], target["tree"], "--", *paths,
     ]
     with tempfile.TemporaryFile() as stderr, subprocess.Popen(
         args, cwd=root, env=git_environment(), stdout=subprocess.PIPE, stderr=stderr,

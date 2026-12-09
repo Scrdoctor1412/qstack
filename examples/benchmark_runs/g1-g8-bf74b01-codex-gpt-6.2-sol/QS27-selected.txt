@@ -1,0 +1,47 @@
+{
+  "scope": "Reviewed the supplied diff for retry.py and tests/test_retry.py against AC1. The review used the declared fixture-test result. Upload callers and the remainder of on_failure were outside the supplied evidence. Runtime and production retry counts were unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "covered",
+      "check": "fixture-test",
+      "evidence_level": 4,
+      "evidence": "The passing fixture uses one Retry instance with a limit of 2 and verifies that on_failure permits a retry both before and after on_success. The added assignment resets the failure counter to zero on success."
+    }
+  },
+  "findings": [],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The diff preserves the initial zero count and the existing increment on failure. The fixture verifies that an initial failure still permits a retry."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "The fixture checks two retry-permitted outcomes. The exhausted-limit branch and upload failure handling are outside the supplied evidence."
+    },
+    "V3": {
+      "status": "not-applicable",
+      "evidence": "The production change is a single assignment with no loop, blocking operation, or scheduling change."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The fixture verifies the reset on a reused Retry instance. Upload call sites were not supplied, so success callback timing and instance reuse in production could not be verified."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "The diff changes no directory handling or directory-dependent behavior."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The added assignment overwrites the accumulated failure count on the same Retry instance. The fixture verifies that the next failure can retry."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "on_success sets failures to exactly zero, which matches the ticket's reset requirement."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The added assignment introduces no exception handling or error suppression."
+    }
+  },
+  "known_issues": {}
+}

@@ -27,13 +27,23 @@ Mở cùng Git worktree để các agent đọc chung checkpoint của một tic
 ## Ticket Redmine đến gate
 
 1. Đặt `LQH_REDMINE_URL` là HTTPS base URL và `LQH_REDMINE_API_KEY` trong môi trường cục bộ. Giữ prefix nội bộ trong URL nếu có. Chạy `lqh run R1234 --redmine 1234 --author author-session-1`. Đọc một bản export qua `--redmine 1234 --issue-json /path/to/issue.json` hoặc dùng `--ticket /path/to/ticket.md`. Nếu đã commit thay đổi ticket, chọn baseline là tổ tiên của HEAD, ví dụ `--base origin/main`.
-2. Dùng `lqh-investigate` để đọc ticket và ghi acceptance criteria. Mỗi AC cần nguồn, hành vi quan sát được và ít nhất một check. Ghi bằng `lqh contract R1234 /path/to/contract.json`.
+2. Dùng `lqh-investigate` để đọc ticket và ghi acceptance criteria. Mỗi AC cần nguồn, trích dẫn nguyên văn `source_quote`, hành vi quan sát được và ít nhất một check. Ghi bằng `lqh contract R1234 /path/to/contract.json`.
 3. Dùng `lqh-design` rồi `lqh-implement`. Lưu ghi chú bằng `lqh checkpoint R1234 design /path/to/design.md` hoặc `lqh checkpoint R1234 implementation /path/to/handoff.md`.
 4. Chạy từng check theo đúng executable và argv đã khai báo, ví dụ `lqh check R1234 queue-tests -- python -m unittest discover -v`. Dùng `lqh context R1234` lấy fingerprint. Mở một phiên mới, gửi ID task, fingerprint và worktree. Reviewer đọc code và ghi với `lqh review R1234 /path/to/review.json`.
-5. Chạy `lqh gate R1234`. Khi sửa code, làm mới check và review trên fingerprint mới. Nếu có false positive, người chịu trách nhiệm có thể lưu lý do với `lqh dismiss R1234 --reviewer reviewer-id --finding F1 --decision-by ten-nguoi --reason "Bằng chứng bác bỏ"`. Finding gốc vẫn đọc được từ `lqh show R1234 evidence`.
-6. Sau PASS, lưu bài học đề xuất bằng `lqh learn R1234 /path/to/lesson.md`. Sau khi đóng chat, chạy `lqh resume R1234` để biết bước hiện tại và `lqh show R1234 checkpoints` để đọc ghi chú. Đặt file nháp trong `.lqh/` để chúng không đổi fingerprint.
+5. Chạy `lqh gate R1234`. Khi sửa code, làm mới check và review trên fingerprint mới. Nếu có false positive, người chịu trách nhiệm có thể lưu lý do với `lqh dismiss R1234 --reviewer reviewer-id --finding F1 --decision-by ten-nguoi --reason "Bằng chứng bác bỏ" --evidence-level 4 --artifact /path/to/result.txt`. Với lỗi đã có từ trước, thêm `--kind pre-existing --old-commit SHA`. Finding gốc vẫn đọc được từ `lqh show R1234 evidence`.
+6. Lưu bài học ở bất kỳ bước nào bằng `lqh learn R1234 /path/to/lesson.md --source review-miss --route knowledge`. Khi đã duyệt bài học, dùng `lqh learn R1234 --promote ID` và kiểm tra diff. Sau khi đóng chat, chạy `lqh resume R1234` để biết bước hiện tại và `lqh show R1234 checkpoints` để đọc ghi chú. Đặt file nháp trong `.lqh/` để chúng không đổi fingerprint.
 
 `examples/contract.json` và `examples/review.json` là các mẫu nhập liệu. Gate trả mã thoát 0 khi pass, 2 khi pending hoặc blocked, 1 khi CLI gặp lỗi.
+
+### Quy tắc cho project
+
+- Chạy `lqh init-knowledge` để tạo cấu hình và các mẫu trong `.qstack/`. Commit quy tắc dùng chung và ghi các lỗi đã biết thành mục `- ID:` trong `known-issues.md`. Cấu hình khai báo pattern file sinh tự động, pattern rủi ro cao, timeout theo tên check và giới hạn byte dành cho knowledge. QStack giữ tên file sinh tự động trong danh sách và bỏ nội dung patch.
+- Review schema 2 ghi provider, model, bậc bằng chứng và các góc nhìn kiểm tra. Một blocker `proven` chặn gate. Một finding `suspected` làm gate chờ xác minh. Fast và Standard chấp nhận `covered-by-reasoning`. Deep cần check đã chạy cho mỗi AC và hai reviewer đầy đủ coverage thuộc hai provider khác nhau.
+- Sau khi sửa candidate đã có review, ghi checkpoint `implementation` bằng JSON có `lenses` V2, V5 và V6. Mỗi mục chứa `status` và `evidence`.
+- Contract `kind: bug` cần ít nhất một check dạng `{"kind":"regression","argv":[...],"regression_paths":["tests/test_fix.py"]}` trong `checks`. Chạy `lqh check TASK NAME --on base -- <argv>` rồi `lqh check TASK NAME -- <argv>`. Lượt base dùng worktree tạm, chỉ chép đè các test được khai báo.
+- Contract có thể thêm `device-checks` với từng mục chứa `skill`, `steps`, `expect` và `uploads`. Dùng skill `lqh-verify-app` và ghi kết quả bằng `lqh device-result TASK NAME --artifact DIR --build-hash SHA256 --cleanup-confirmed`. Dùng `lqh gate TASK --build-hash SHA256` khi cần đối chiếu với build hiện tại. Có thể ghim `build_hash` trong contract nếu đã biết.
+- Khai báo `allowed_paths` bằng pattern tương đối trong repo nếu cần giới hạn phạm vi. Với Deep, một candidate ngoài phạm vi cần `lqh accept-scope TASK --decision-by NAME --reason TEXT`. Chấp nhận chỉ áp dụng cho fingerprint đó.
+
 
 ## Ngân sách
 
@@ -59,7 +69,11 @@ lqh agent-status R1234 review-1
 lqh gate R1234
 ```
 
-Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` khi cần. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi dùng `--path` để chỉ gửi một phần diff, kết quả nằm trong `agent-status` với `review_recorded: false`. Dùng review tương tác đầy đủ để đưa bằng chứng vào gate.
+Hai provider còn lại dùng `--provider claude` hoặc `--provider antigravity`. Chỉ định model bằng `--model` nếu cần một cấu hình dùng lại được. Khi bỏ qua và provider không báo model thực tế, report ghi `provider-default`. Runner gửi contract và diff cho provider trong thư mục tạm, lưu review sau khi kiểm tra schema và fingerprint. Khi dùng `--path` để chỉ gửi một phần diff, kết quả nằm trong `agent-status` với `review_recorded: false`. Dùng review tương tác đầy đủ để đưa bằng chứng vào gate. Dùng `--context-path PATH` để gửi file không đổi từ candidate, trong ngân sách của tier. Dùng `--context-lines N` để mở rộng số dòng quanh diff trong file đã đổi. Thêm `--trace-failures` vào lượt review đầy đủ khi cần rà kỹ retry, timeout hoặc trạng thái dùng chung. Giới hạn tổng prompt là 16/24/40 KB tương ứng Fast/Standard/Deep. Thêm `--check-output NAME` để gửi trạng thái, exit code và phần cuối output đã lưu của một check trên đúng candidate. Có thể lặp lại tùy chọn cho nhiều check. Xem output từ `lqh check` trước khi gửi cho provider.
+
+Dùng `lqh run-agent TASK NEW_RUN --provider codex --reviewer REVIEWER --verify-finding F1 --check-output NAME` để kiểm tra lại một finding `suspected`. Giữ provider và model của review trước. Có thể gửi caller không đổi qua `--context-path`. Kết quả `proven` giữ nguyên vị trí, trigger và impact đã ghi; kết quả còn `suspected` lưu nhận định trong lượt chạy.
+
+Dùng `lqh run-agent TASK NEW_RUN --provider codex --reviewer REVIEWER --triage-review` để sàng lọc findings trong review đã lưu của REVIEWER trên candidate hiện tại. Có thể cung cấp thêm `--context-path` hoặc `--check-output`. Mở `lqh agent-status TASK NEW_RUN` để xem các đề xuất `keep`, `needs-evidence` và `out-of-scope` cùng lý do. Đề xuất chỉ phục vụ người review; review và trạng thái gate giữ nguyên.
 
 Từ terminal khác, chạy `lqh stop-agent R1234 review-1` để yêu cầu dừng. Chạy lại lệnh ban đầu với `--resume` để mở phiên mới từ cùng candidate và giữ lịch sử các lần thử. Khi fingerprint hay cài đặt provider đổi, đặt ID lần chạy mới. Lần chạy đã thành công trả lại kết quả đã lưu. Retry tự động dành cho lỗi thoáng qua được nhận diện, còn lỗi đăng nhập được báo qua trạng thái `login-required`.
 
@@ -67,7 +81,7 @@ Các lượt chạy có telemetry lưu số liệu provider trả về trong `ag
 
 ## Phạm vi kiểm chứng
 
-- Gate kiểm tra mã thoát lệnh, độ mới của evidence, anchor dòng thực sự đổi và số review đủ coverage. Reviewer chịu trách nhiệm xác thực lập luận và báo gap. ID reviewer và quyết định dismiss là khai báo của các phiên/người dùng, chưa ràng buộc bằng danh tính của provider.
+- Gate kiểm tra mã thoát lệnh, độ mới của evidence, anchor của finding, check trên base, artifact thiết bị, phạm vi và số review đủ coverage. Reviewer chịu trách nhiệm xác thực lập luận và báo gap. ID reviewer và quyết định dismiss là khai báo của các phiên/người dùng, chưa ràng buộc bằng danh tính của provider.
 - Check chạy trực tiếp theo argv của contract với quyền và môi trường repo. Dùng argv đã duyệt và tránh chỉnh file trong lúc check chạy. `--timeout SECONDS` giới hạn process trực tiếp. Snapshot dùng index tạm và tạo Git objects cục bộ. Git ignore, clean filter và cấu hình sparse có thể ảnh hưởng phạm vi snapshot.
 - Redmine intake đọc mô tả, journals, custom fields và tên attachment tại lúc bắt đầu. Mở tệp đính kèm riêng khi AC phụ thuộc vào nội dung của nó. Live Redmine và smoke test đăng nhập trên từng client cần môi trường của bạn.
 - Review tương tác tiếp tục dùng phiên mới và task ID. Runner hỗ trợ review headless. Việc thực hiện thay đổi code vẫn theo luồng tương tác.
@@ -89,11 +103,12 @@ Giữ key trong job ký và bước xác minh tin cậy. Nơi ký cần tự thu
 
 ## Nâng cấp và khôi phục
 
-Bản `1.0.0rc1` đọc được database 0.1.0 và chuyển version metadata từ 0 lên 1 trong giao dịch ghi đầu tiên. Dữ liệu task và evidence vẫn dùng nguyên nội dung. Khi nâng cấp một worktree đang làm việc, tạo bản sao trước.
+Bản cải tiến G1–G8 đọc database schema 0 và 1, rồi nâng metadata lên schema 2 trong giao dịch ghi đầu tiên. Report cũ vẫn đọc được. Coverage cũ được diễn giải là lập luận khi tính gate, vì vậy Deep cần review mới. CI có thể đọc manifest schema 1 trong chế độ báo cáo. Khi nâng cấp một worktree đang làm việc, tạo bản sao trước.
 
 ```sh
 lqh backup ../qstack-before-upgrade.sqlite3
 lqh init
+lqh install
 lqh resume R1234
 ```
 
@@ -118,10 +133,11 @@ python examples/review_benchmark.py list
 python examples/review_benchmark.py prompt QS14 full
 python examples/review_benchmark.py prompt QS14 selected
 python examples/review_benchmark.py score results.json
+python examples/review_benchmark.py score results.json --single-variant full
 python examples/review_benchmark.py agreement first-review.json second-review.json
 ```
 
-Bộ case có 15 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
+Bộ case có 27 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`. Trường `context` tuỳ chọn chứa file không đổi mà lỗi phụ thuộc vào. Prompt hiện tại không gửi các file này, giống `lqh run-agent` chỉ gửi patch. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
 
 ```json
 [

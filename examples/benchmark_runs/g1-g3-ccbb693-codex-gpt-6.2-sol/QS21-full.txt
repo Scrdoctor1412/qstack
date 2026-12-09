@@ -1,0 +1,96 @@
+{
+  "scope": {
+    "schema": 2,
+    "goal": "After a zip is placed in the upload folder, delete the oldest zips until the folder is within the 1 GB limit.",
+    "changed_files": ["archiver.py", "device_logs.py"],
+    "review_basis": "Supplied diff and evidence. The implementation of enforce_limit and the value of UPLOAD_DIR were not supplied.",
+    "passing_checks": [],
+    "measurements": "Folder sizes, retention behavior, and execution times are unmeasured. No commands or checks were run."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "archiver.py:9 invokes enforce_limit after the move. device_logs.py:7 moves a zip into the same configured directory and returns without invoking enforcement. The supplied evidence does not establish oldest-first deletion or the resulting folder size. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_logs.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "With UPLOAD_DIR set to a writable directory already near the limit, call hand_over with a zip whose move succeeds and takes the directory over the limit. Observe the directory when hand_over returns, with no other process modifying it.",
+      "impact": "The folder remains over the limit and the oldest zip remains in place after hand_over returns.",
+      "evidence": "The function's only statement moves the zip into UPLOAD_DIR. It then returns without deleting files or calling the limiter. The limiter call at archiver.py:9 only runs on the queue_zip path. The trigger and consequence are traced from the diff."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archiver.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Interpret the ticket's 1 GB as 1,000,000,000 bytes and queue a zip that brings the folder size above that value but below 1,073,741,824 bytes.",
+      "impact": "If the limiter uses the supplied argument as its cutoff, it could leave the folder above the decimal 1 GB limit.",
+      "evidence": "The call passes 1024 ** 3, which is 1,073,741,824 bytes (1 GiB). The supplied contract does not clarify the intended unit convention or how to handle equality at the limit."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "gap",
+      "evidence": "queue_zip still moves the zip before doing additional work. hand_over replaces the literal /data/upload with UPLOAD_DIR. The supplied evidence does not establish whether both destinations resolve to the same location."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "gap",
+      "evidence": "A move exception prevents the limiter call. If enforcement raises after a successful move, queue_zip propagates the exception and performs no rollback. Limiter behavior after a partial cleanup failure is unknown."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "gap",
+      "evidence": "queue_zip calls the limiter synchronously. Without its implementation, termination when no zip can be deleted cannot be assessed. Execution time is unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The queue_zip call order places enforcement after a successful move. The hand_over path ends after placement, leaving the post-placement cleanup step uncovered."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "checked",
+      "evidence": "Both supplied upload writers target UPLOAD_DIR after the change. Only queue_zip invokes enforcement. The review is limited to directory users visible in the supplied diff."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "checked",
+      "evidence": "Both writers still use shutil.move. When UPLOAD_DIR is an existing directory and already contains the incoming basename, shutil.move raises on the collision before any limiter call."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "gap",
+      "evidence": "The new call passes 1 GiB for the ticket's 1 GB. The limiter implementation is absent, so zip selection, oldest-first ordering, size accounting, and behavior at the cutoff are unverified."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "gap",
+      "evidence": "Neither visible writer catches move or enforcement exceptions. Whether enforce_limit catches and suppresses filesystem errors cannot be determined from the supplied diff."
+    }
+  ],
+  "known_issues": []
+}

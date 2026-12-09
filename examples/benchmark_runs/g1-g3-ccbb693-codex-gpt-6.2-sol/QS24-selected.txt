@@ -1,0 +1,93 @@
+{
+  "scope": {
+    "schema": 2,
+    "files": [
+      {
+        "path": "rotation.py",
+        "added": 9,
+        "removed": 0
+      }
+    ],
+    "review_basis": "Supplied contract and diff. No caller code or try_rename implementation was supplied.",
+    "measurement": "No commands or checks were run. The supplied evidence lists no passing checks. The rotation threshold, execution time, and failure frequency were not measured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "rotation.py:8–12 stages a marker and attempts to place it beside the archive before queueing. When try_rename returns false, rotation still queues the archive. The supplied diff does not establish that rotation starts at 300 MB."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "rotation.py",
+      "line": 12,
+      "side": "candidate",
+      "anchor": "context",
+      "related": {
+        "path": "rotation.py",
+        "line": 10,
+        "side": "candidate",
+        "reason": "The new rename condition handles failure by logging a warning, then falls through to the unchanged queue call."
+      },
+      "trigger": "Call rotate with an archive whose final .marker path is absent. Let the temporary marker write succeed, have try_rename return false without creating the final marker, and use a queue that accepts the archive.",
+      "impact": "The archive is queued for upload without its required final marker, violating AC1.",
+      "evidence": "The temporary write completes at line 9. The false return at line 10 takes the warning branch at line 11. With the warning call completed, control reaches queue.add(archive) at line 12 while the final marker is absent."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The original function archived and queued the log. The candidate keeps those calls in that order and inserts marker I/O between them. A raised marker-write exception now prevents the queue call."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "checked",
+      "evidence": "A raised exception from write_text or try_rename exits before queueing. A false return from try_rename reaches the queue call, as traced in F1."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "The added code has no loop or retry. The marker write and rename run synchronously before queueing. Their latency is unmeasured, and the rename helper implementation was not supplied."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "checked",
+      "evidence": "The candidate archives, stages the marker, attempts final placement, and then queues. The false-return branch has no cleanup or queue guard. Temporary-file state after failure depends on the rename helper."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "The temporary and final marker paths share the archive directory. No directory consumer code was supplied, so its handling of either suffix could not be verified."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "gap",
+      "evidence": "The final marker path is deterministic for a given archive path. Behavior when that path already exists depends on try_rename, whose implementation was not supplied."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The marker text describes a size limit, and the code attempts to place it beside the archive before queueing. F1 disproves the required queue invariant. The 300 MB trigger remains unverified."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "A false rename result produces a warning without stopping the queue call. The function has no exception handler around marker creation or placement."
+    }
+  ],
+  "known_issues": []
+}

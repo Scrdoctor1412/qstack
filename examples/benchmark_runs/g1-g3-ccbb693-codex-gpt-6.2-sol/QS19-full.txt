@@ -1,0 +1,116 @@
+{
+  "scope": {
+    "schema": 2,
+    "goal": "Restart the log capture worker automatically when it exits unexpectedly.",
+    "files": [
+      {"path": "capture/supervisor.py", "added": 2, "removed": 1},
+      {"path": "capture/worker.py", "added": 1, "removed": 0}
+    ],
+    "review_basis": "Supplied diff and contract. No commands were run. Runtime CPU usage, retry rate, restart latency, and duplicate volume are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The supervisor calls capture again after a normal return. An exception from capture exits boot before another attempt. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/supervisor.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call boot with a journal whose clear succeeds and whose follow yields one line, and a sink whose write raises OSError.",
+      "impact": "The worker exits on the write failure and boot propagates the exception without restarting capture.",
+      "evidence": "The exception from capture/worker.py:3 reaches the unguarded call at capture/supervisor.py:7 and unwinds boot. An exception from the newly added flush at capture/worker.py:4 follows the same path."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "capture/supervisor.py",
+      "line": 6,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call boot with a journal whose clear succeeds and whose follow immediately returns an empty iterator on every call, and a sink whose flush returns immediately.",
+      "impact": "Boot enters a tight loop that repeatedly opens the iterator and flushes the sink. CPU usage and retry rate are unmeasured.",
+      "evidence": "Each empty iterator falls through to flush at capture/worker.py:4. Capture then returns to the unconditional loop, which immediately calls capture again."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/worker.py",
+      "line": 2,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "capture/supervisor.py",
+        "line": 7,
+        "side": "new",
+        "reason": "The repeated call causes this unchanged from_start=True request to run on every attempt."
+      },
+      "trigger": "Capture returns after writing a line and the next follow(from_start=True) yields the same retained line.",
+      "impact": "The sink receives duplicate log entries. Duplicate volume is unmeasured.",
+      "evidence": "Boot clears the journal once before the loop. Each capture pass requests from_start=True and writes every yielded line. The supplied diff does not establish whether the journal retains and replays previously yielded lines."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "Boot still clears the journal before its first capture call, and capture still requests from_start=True. The patch adds a flush on normal exhaustion and keeps boot running after capture returns."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "Exceptions from iteration, write, or flush propagate out of boot and bypass restart. F1 traces a write failure."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "gap",
+      "evidence": "A journal that repeatedly exhausts immediately keeps boot in a tight loop with no wait between attempts, as traced in F2."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "checked",
+      "evidence": "Boot clears once, reuses the same journal and sink across calls, and flushes after each normal iterator exhaustion. An exception terminates the loop."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "not-applicable",
+      "evidence": "The supplied changes operate on the journal and sink and expose no directory operation or directory-user behavior."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "gap",
+      "evidence": "Normal completion leads to another capture call with the same objects. Exceptional completion prevents a replacement call. Replay on a subsequent call depends on journal semantics absent from the diff."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "AC1 requires restart on unexpected exit. The loop handles returns and misses exits caused by exceptions. The declared fixture-test has no supplied passing result."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The changed code adds no exception handler. Errors from capture, including flush errors, propagate to the caller."
+    }
+  ],
+  "known_issues": []
+}

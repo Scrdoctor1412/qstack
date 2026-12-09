@@ -1,0 +1,4 @@
+1. **`capture/supervisor.py:7` — Exceptions bypass the restart loop.** If `capture()` raises an exception, it propagates out of `boot()` and log capture stays down. The loop calls `capture()` again only after it returns.
+2. **`capture/supervisor.py:6` — A graceful return triggers a restart.** If `capture()` returns to signal an intentional shutdown, `boot()` immediately starts it again. If the shutdown condition persists and `capture()` keeps returning immediately, the loop can also consume CPU.
+
+**Scope gaps.** The ticket lists `capture/worker.py` as changed, but its diff was omitted. The supplied code does not establish how the worker signals failure or graceful shutdown. No test changes were supplied for either path.

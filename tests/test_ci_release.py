@@ -38,7 +38,7 @@ class CIGateAndRecoveryTests(unittest.TestCase):
                       "import os; from service import total; "
                       "assert total() == 2; assert 'LQH_CI_SIGNING_KEY' not in os.environ; print('private test log')"]
         contract = self.write("contract.json", {"goal":"Return 2", "checks":{"test":self.check}, "criteria":[
-            {"id":"AC1","source":"fixture","behavior":"Return 2","checks":["test"]}]})
+            {"id":"AC1","source":"fixture","source_quote":"Return two.","behavior":"Return 2","checks":["test"]}]})
         self.cli("contract", "T", contract)
         self.contract_hash = self.cli("context", "T")["target"]["contract_hash"]
         self.module.write_text("def total():\n    return 2\n", encoding="utf-8")
@@ -67,8 +67,11 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         self.cli("check", "T", "test", "--", *self.check)
         self.cli("review", "T", self.write("review.json", {
             "fingerprint": context["target"]["fingerprint"], "reviewer": "reviewer",
-            "scope": "service.py", "findings": [], "coverage": {
-                "AC1": {"status":"covered", "evidence":"Changed return expression is two"}}}))
+            "scope": "service.py", "findings": [], "provider": "codex", "model": "fixture",
+            "lenses": {lens: {"status": "checked", "evidence": "Reviewed fixture"}
+                       for lens in ("V2", "V5", "V7")}, "coverage": {
+                "AC1": {"status": "covered", "evidence": "Fixture check passed",
+                        "evidence_level": 4, "check": "test"}}}))
         return context["target"]["contract_hash"]
 
     def export_args(self, path):
@@ -154,7 +157,7 @@ class CIGateAndRecoveryTests(unittest.TestCase):
         self.cli("init")
         self.assertEqual(self.cli("resume", "T"), before)
         with closing(sqlite3.connect(live)) as db, db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
         self.assertEqual(backup.read_bytes(), original_bytes)
         with closing(sqlite3.connect(backup)) as db, db:
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")

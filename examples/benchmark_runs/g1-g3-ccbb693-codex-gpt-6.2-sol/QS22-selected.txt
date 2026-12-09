@@ -1,0 +1,107 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Read the device serial number through the root shell when the service starts.",
+    "changed_files": [
+      {
+        "path": "device_info.py",
+        "added": 6,
+        "removed": 1
+      }
+    ],
+    "review_basis": "Supplied contract, diff, and evidence.",
+    "passing_checks": [],
+    "measurements": "Startup latency and root-shell command duration were unmeasured. No commands were run."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "Calling serial() invokes su -c with getprop ro.serialno and returns stripped stdout when nonempty. The supplied diff contains no service startup caller or lifecycle evidence showing that serial() runs when the service starts. No passing result was supplied for fixture-test."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with a test substitute for su that keeps running with stdout or stderr open.",
+      "impact": "serial() blocks for as long as the child remains in that state. If called synchronously during service startup, startup cannot advance past the call.",
+      "evidence": "subprocess.run waits for the child and the captured streams to complete. The call supplies no timeout, so execution cannot reach the return on line 7 while the child keeps a captured stream open. Wait duration was unmeasured."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with PATH set to an empty directory, so su cannot be resolved.",
+      "impact": "FileNotFoundError escapes serial(), and the caller receives no serial value or fallback.",
+      "evidence": "subprocess.run raises FileNotFoundError when it cannot locate the executable. There is no exception handler around the call, so line 7 is unreachable in this case. The previous implementation returned \"unknown\" unconditionally."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "device_info.py",
+      "line": 7,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call serial() with a test substitute for su that writes \"denied\" to stderr, exits with status 1, and produces no stdout.",
+      "impact": "The caller receives \"unknown\" with no indication that the command failed. If the failing command also emits nonempty stdout, the caller receives that output as the serial number.",
+      "evidence": "Line 5 leaves check at its default of False. Line 7 reads only stdout and ignores the completed process's return code and captured stderr."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "The legacy function always returned \"unknown\". The replacement returns it when the child finishes with empty or whitespace-only stdout. Launch failures now propagate an exception, as shown in F2."
+    },
+    {
+      "id": "V2",
+      "status": "checked",
+      "evidence": "A missing executable raises an exception. A launched child that exits unsuccessfully reaches the stdout-based return, as shown in F2 and F3."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "The synchronous subprocess call has no timeout. A child that keeps a captured stream open blocks serial(), as shown in F1. Wait duration was unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "gap",
+      "evidence": "No startup caller or service lifecycle code was supplied, so startup invocation and timing cannot be established."
+    },
+    {
+      "id": "V5",
+      "status": "not-applicable",
+      "evidence": "The diff changes no directory layout or directory-based data interface. Executable lookup through PATH is covered by V2."
+    },
+    {
+      "id": "V6",
+      "status": "checked",
+      "evidence": "The root-shell call replaces the constant return. The function strips stdout, returns nonempty output, and uses \"unknown\" for empty output. The exit status does not affect that choice."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "The command targets ro.serialno through su. The exact startup timing required by AC1 remains unverified because no caller or passing fixture-test result was supplied."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "The function discards captured stderr and ignores nonzero exit status, as shown in F3."
+    }
+  ],
+  "known_issues": []
+}

@@ -1,0 +1,86 @@
+{
+  "scope": {
+    "schema": 2,
+    "files": ["reader_upload.py"],
+    "reviewed": "The supplied diff for pending(names, today). No upload caller or fixture output was supplied.",
+    "verification": "Static review only. No commands were run and no files were modified. Test totals and runtime performance are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "For correctly named inputs, pending selects dates before today and excludes today and future dates. It also selects names with the wrong extension and raises ValueError on malformed reader_ names, preventing a pending list from being returned. End-to-end upload and on-device retention are unverified. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "reader_upload.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call pending(['reader_2026-12-08.txt', 'reader_notes.txt'], date(2026, 12, 9)).",
+      "impact": "The call raises ValueError and returns no pending list, so the caller cannot obtain the eligible log from this call.",
+      "evidence": "The first name is appended at line 11. The second name passes the prefix check at line 7, then line 9 passes 'notes.txt' to date.fromisoformat. The exception exits pending before line 12 can return the accumulated list."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "reader_upload.py",
+      "line": 9,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Call pending(['reader_2026-12-08.csv'], date(2026, 12, 9)).",
+      "impact": "The function returns a pending entry outside the required reader_YYYY-MM-DD.txt filename format.",
+      "evidence": "Line 9 parses only '2026-12-08'. The date comparison succeeds, and line 11 appends the original .csv name without checking the extension."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "status": "checked",
+      "evidence": "The previous implementation always returned an empty list without inspecting names. The new implementation can raise ValueError on input previously accepted, as shown in F1."
+    },
+    {
+      "id": "V2",
+      "status": "gap",
+      "evidence": "A malformed reader_ entry aborts selection before the function returns eligible entries, as shown in F1."
+    },
+    {
+      "id": "V3",
+      "status": "checked",
+      "evidence": "The function makes one pass over a finite directory listing and has no retry, sleep, or I/O calls. Runtime is unmeasured."
+    },
+    {
+      "id": "V4",
+      "status": "gap",
+      "evidence": "The strict date comparison excludes today's file from the returned list. The diff does not show the upload or deletion lifecycle, so on-device retention is unverified."
+    },
+    {
+      "id": "V5",
+      "status": "gap",
+      "evidence": "In a mixed directory listing, malformed reader_ entries abort selection and wrong-extension entries can be selected. The function receives names only, so whether callers supply regular files exclusively is unverified."
+    },
+    {
+      "id": "V6",
+      "status": "not-applicable",
+      "evidence": "The changed function selects names and does not create, overwrite, or replace files or remote objects."
+    },
+    {
+      "id": "V7",
+      "status": "gap",
+      "evidence": "The earlier-day comparison is correct for valid dates, but the code does not enforce the complete reader_YYYY-MM-DD.txt filename format, as shown in F2."
+    },
+    {
+      "id": "V8",
+      "status": "checked",
+      "evidence": "The function does not catch exceptions. The date-parsing error propagates to the caller, as shown in F1."
+    }
+  ],
+  "known_issues": []
+}

@@ -1,0 +1,8 @@
+**Finding**
+
+- `archiver.py:9` — The call passes `1024 ** 3` bytes (1 GiB) as the limit. If the upload folder totals 1,050,000,000 bytes after a move, it exceeds the ticket’s 1 GB limit but remains below the supplied threshold. A helper that honors that threshold would leave the folder over the ticket limit.
+
+**Scope gaps**
+
+- `device_logs.py` is listed as changed, but its diff is missing. The supplied hunk only shows enforcement after `queue_zip` moves a file, so other upload paths cannot be verified.
+- The implementation of `upload_limit.enforce_limit` is missing. The diff does not show whether it measures the whole folder, deletes only ZIP files oldest first, or repeats deletion until the folder is within the limit.

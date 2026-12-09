@@ -1,0 +1,106 @@
+{
+  "scope": {
+    "schema_version": 2,
+    "criteria_reviewed": ["AC1"],
+    "files_reviewed": [
+      {
+        "path": "collector/line_filter.py",
+        "evidence": "The supplied diff shows all five added lines."
+      },
+      {
+        "path": "app/device_logger.py",
+        "evidence": "The change summary reports six removed lines. The deletion hunk and legacy implementation are absent from the supplied diff."
+      }
+    ],
+    "unchanged_context_supplied": false,
+    "checks_run": [],
+    "passing_checks_supplied": [],
+    "measurements": "The number of captured lines, the number of legacy-versus-collector output mismatches, and capture timing are unmeasured."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The patch adds a collector-side tag predicate and reports removal of six app logger lines. The supplied code does not show the collector calling the predicate or saving device log lines. Legacy output and a passing result for the declared fixture-test were not supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "collector/line_filter.py",
+      "line": 4,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Start the candidate collector and emit a device log line tagged Reader after the reported app logger removal.",
+      "impact": "If the collector has no existing capture and persistence path that uses the new predicate, the device log line will no longer be saved.",
+      "evidence": "The only supplied collector change defines keep(tag, message), which returns a boolean. The supplied diff and context show no caller or persistence path. The deletion is reported in the change summary without its hunk."
+    },
+    {
+      "id": "F2",
+      "severity": "note",
+      "state": "note",
+      "evidence_level": 2,
+      "path": "collector/line_filter.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Compare legacy and candidate output for device log lines with the same tag and different message text.",
+      "impact": "The collector's selection could differ from the app's if the legacy logger used message content or a different tag set.",
+      "evidence": "The predicate ignores message and accepts exactly Reader, CardService, and NfcService. The legacy selection rules and fixture results were not supplied."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "gap",
+      "evidence": "The legacy logger body and baseline output are missing, so the lines the app saved cannot be established."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "The collector's behavior when reading or writing device logs fails is outside the supplied code."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "gap",
+      "evidence": "The predicate contains no explicit wait or I/O. The collector's stream reading and shutdown behavior are unavailable, and capture timing is unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The supplied code does not show when the collector starts capture, stops it, or closes its output."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "The old and new output directories and their downstream consumers are not shown."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "gap",
+      "evidence": "The summary reports app logger removal, but the supplied code does not trace a device log line through the collector to saved output."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The three-tag rule is explicit. Exact parity with the app's saved lines remains unverified, and no passing fixture-test result was supplied."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "gap",
+      "evidence": "The predicate has no error handler. The surrounding collection and persistence code is unavailable, so error propagation and reporting cannot be assessed."
+    }
+  ],
+  "known_issues": []
+}

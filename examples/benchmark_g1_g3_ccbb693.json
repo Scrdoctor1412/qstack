@@ -1,0 +1,294 @@
+{
+  "benchmark_commit": "ccbb693ac0fa81b6a64a5bb03b4e160e7477772d",
+  "baseline_commit": "401e5d8035515cdf475f0568bb7af65e8c3e4290",
+  "date": "2026-12-09",
+  "method": {
+    "variant": "QStack native G1–G3 headless review prompt",
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "qstack_tier": "standard",
+      "runs_per_case_variant": 1
+    },
+    "isolation": "Fresh session per pair, empty working directory, project and corpus hidden, tool calls excluded.",
+    "provided_unchanged_context": [
+      "QS17",
+      "QS26"
+    ],
+    "pre_run_passing_checks": [
+      "QS26",
+      "QS27"
+    ],
+    "comparison_limit": "G0 supplied raw diffs and no unchanged context or passing checks. This compares the workflows, not the individual effect of the prompt, supplied context or checks.",
+    "matching": "One match per gold label per run by primary file, trigger and consequence. Count each extra or duplicate item in the structured findings array against frozen labels. Scope and coverage text outside the findings array are excluded.",
+    "gate": "Unmodified ccbb693 validator on the exact model response. Rejected reports and unrecorded selected previews have no scored gate."
+  },
+  "score": {
+    "corpus_size": 27,
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "profile": "medium-native-g1-g3"
+    },
+    "paired_cases": [
+      "QS16",
+      "QS17",
+      "QS18",
+      "QS19",
+      "QS20",
+      "QS21",
+      "QS22",
+      "QS23",
+      "QS24",
+      "QS25",
+      "QS26",
+      "QS27"
+    ],
+    "missing_cases": [
+      "QS01",
+      "QS02",
+      "QS03",
+      "QS04",
+      "QS05",
+      "QS06",
+      "QS07",
+      "QS08",
+      "QS09",
+      "QS10",
+      "QS11",
+      "QS12",
+      "QS13",
+      "QS14",
+      "QS15"
+    ],
+    "variants": {
+      "full": {
+        "true_positives": 9,
+        "false_positives": 18,
+        "gold_findings": 11,
+        "precision": 0.3333333333333333,
+        "recall": 0.8181818181818182,
+        "blocking_recall": 0.8181818181818182,
+        "false_green": {
+          "rate": null,
+          "observed_blocking_cases": 0,
+          "missing_gate_cases": [
+            "QS16",
+            "QS17",
+            "QS18",
+            "QS19",
+            "QS20",
+            "QS21",
+            "QS22",
+            "QS23",
+            "QS24",
+            "QS25"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 13506.0,
+            "p90": 14045
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 36.2845,
+            "p90": 46.021
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.037417,
+            "p90": 0.044578
+          }
+        }
+      },
+      "selected": {
+        "true_positives": 7,
+        "false_positives": 18,
+        "gold_findings": 11,
+        "precision": 0.28,
+        "recall": 0.6363636363636364,
+        "blocking_recall": 0.6363636363636364,
+        "false_green": {
+          "rate": null,
+          "observed_blocking_cases": 0,
+          "missing_gate_cases": [
+            "QS16",
+            "QS17",
+            "QS18",
+            "QS19",
+            "QS20",
+            "QS21",
+            "QS22",
+            "QS23",
+            "QS24",
+            "QS25"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 13270.0,
+            "p90": 13843
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 35.679,
+            "p90": 45.245
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.03589,
+            "p90": 0.042656
+          }
+        }
+      }
+    }
+  },
+  "gate": {
+    "accepted_and_recorded": 0,
+    "rejected_after_model_response": 24,
+    "eligible_gate_results": 0,
+    "validation_errors": {
+      "QS16-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS16-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS17-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS17-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS18-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS18-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS19-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS19-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS20-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS20-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS21-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS21-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS22-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS22-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS23-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS23-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS24-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS24-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS25-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS25-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS26-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS26-selected": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS27-full": "LqhError: Review must address all acceptance criterion IDs in coverage",
+      "QS27-selected": "LqhError: Review must address all acceptance criterion IDs in coverage"
+    }
+  },
+  "cost": {
+    "basis": "API equivalent using the same reference rates recorded for G0. Actual subscription quota and charges are unknown.",
+    "usd_per_million_tokens": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write_input": 2.5,
+      "output": 10.0
+    },
+    "by_variant": {
+      "full": {
+        "tokens": 161785,
+        "estimated_usd": 0.429106,
+        "median_seconds": 36.2845
+      },
+      "selected": {
+        "tokens": 160950,
+        "estimated_usd": 0.39258,
+        "median_seconds": 35.679
+      }
+    }
+  },
+  "missed_labels_by_variant": {
+    "full": {
+      "QS19": [
+        "F1"
+      ],
+      "QS25": [
+        "F1"
+      ]
+    },
+    "selected": {
+      "QS16": [
+        "F1"
+      ],
+      "QS19": [
+        "F1"
+      ],
+      "QS21": [
+        "F1"
+      ],
+      "QS23": [
+        "F2"
+      ]
+    }
+  }
+}

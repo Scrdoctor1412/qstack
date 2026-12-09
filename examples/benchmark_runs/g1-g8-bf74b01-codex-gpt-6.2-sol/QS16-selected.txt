@@ -1,0 +1,65 @@
+{
+  "scope": "Reviewed the five added lines in collector/line_filter.py against AC1. The change summary reports six removed lines in app/device_logger.py, but the deletion hunk, legacy logger source, and collector integration code were not supplied. No passing checks were reported. Saved-line parity and runtime timing are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The new predicate retains tags Reader, CardService, and NfcService without examining the message. The supplied evidence does not establish that the collector calls the predicate, saves the resulting lines, or matches the app logger's saved output. The change summary reports the app logger removal, but the deletion hunk is absent and fixture-test has no reported passing result."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "collector/line_filter.py",
+      "line": 4,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "After the app logger is removed, a device line the app previously saved arrives and the collector has no active capture-and-save path for it.",
+      "impact": "Previously saved device lines could be lost after the migration.",
+      "evidence": "The added function returns a Boolean and performs no capture or persistence. The change summary reports removal of the app logger, but the collector caller and writer are outside the supplied evidence. Confirm reachability by tracing a formerly saved line through the collector's runtime entry point and verifying whether it reaches the writer.",
+      "related": {
+        "path": "collector/line_filter.py",
+        "line": 5,
+        "side": "after",
+        "reason": "The added return statement supplies only a tag-selection result, so saving the line requires a caller."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "The legacy logger source and saved-line fixtures were not supplied, so its selection rules and output cannot be compared with the new predicate."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "The predicate has no capture or write operations. Collector behavior on read and write failures is outside the supplied evidence."
+    },
+    "V3": {
+      "status": "gap",
+      "evidence": "The predicate has no loop, wait, or I/O for string tags. The collector read loop and shutdown path were not supplied, so service hangs could not be assessed."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "No collector startup, shutdown, or capture ownership code was supplied to verify that the collector takes over when the app logger is removed."
+    },
+    "V5": {
+      "status": "not-applicable",
+      "evidence": "No directory or path-handling changes are shown in the supplied hunk."
+    },
+    "V6": {
+      "status": "gap",
+      "evidence": "The replacement predicate is visible, but its connection to capture and persistence is unverified. The reported app logger removal has no supplied deletion hunk."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "AC1 requires the collector to save the same lines as the app. The three-tag allowlist alone does not establish exact parity, and fixture-test has no reported passing result."
+    },
+    "V8": {
+      "status": "gap",
+      "evidence": "The predicate catches no exceptions. The collector capture and persistence code was not supplied, so suppressed failures could not be assessed."
+    }
+  },
+  "known_issues": {}
+}

@@ -1,0 +1,9 @@
+The diff makes `serial()` read `ro.serialno` through `su` when called. The supplied scope does not establish that the service calls it at startup.
+
+| File and line | Finding | Trigger | Impact |
+|---|---|---|---|
+| `device_info.py:5` | Handle failures to launch `su`. | The `su` executable is missing or cannot be executed. | `serial()` raises an `OSError` instead of returning `"unknown"`. If called during startup, the exception can prevent the service from starting. |
+| `device_info.py:5` | Bound the subprocess wait. | `su` waits for authorization or the command hangs. | `serial()` can block indefinitely, keeping the service from finishing startup. |
+| `device_info.py:7` | Check the exit status before accepting stdout. | The command exits unsuccessfully after writing nonempty stdout. | The service can treat output from a failed command as the device serial number. |
+
+**Scope gap.** The service entry point and callers of `serial()` were not supplied, so startup invocation and the service’s handling of lookup failures could not be verified.

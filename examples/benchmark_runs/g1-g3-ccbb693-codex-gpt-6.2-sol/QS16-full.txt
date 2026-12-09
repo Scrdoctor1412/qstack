@@ -1,0 +1,87 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Move device log capture into the collector, preserve the set of saved lines, and remove the app logger.",
+    "reviewed_files": [
+      "app/device_logger.py",
+      "collector/line_filter.py"
+    ],
+    "declared_checks": ["fixture-test"],
+    "passing_checks": [],
+    "evidence": "Review used the supplied diff and contract. No commands ran and no files changed. Collector wiring, existing callers, and saved output were not supplied.",
+    "unmeasured": ["number of affected log lines", "runtime performance"]
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The diff deletes the app logger file, but the collector predicate drops lines the app predicate accepted. The supplied diff also does not establish that the collector calls the new predicate or persists the accepted lines. No passing fixture-test result was supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "collector/line_filter.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Evaluate the old and new keep('Other', 'NFC transaction started') predicates.",
+      "impact": "The collector predicate rejects a line the app predicate accepted. Any collector save path gated by the new predicate would omit that line.",
+      "evidence": "The old predicate at app/device_logger.py:5-6 lowercases the combined tag and message and finds 'nfc', so it returns True. The new predicate checks only membership in KEEP_TAGS. 'Other' is absent, so it returns False. The same difference occurs for keep('nfcservice', 'ready'), where the legacy match comes from the tag."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The old predicate accepts exact Reader and CardService tags and any tag or message containing 'nfc' after lowercasing. The collector preserves the two exact tag matches and loses the general substring match."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "Collector capture and persistence code were not supplied, so handling of read and write failures could not be assessed."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "For string tags, the added predicate performs one set membership check with no explicit loop, I/O, or wait. Collector execution outside the predicate was not supplied, and runtime was unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The diff shows the app logger file deletion and the new predicate, but does not show collector startup, shutdown, or where capture and persistence are wired in."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "not-applicable",
+      "evidence": "The shown code does not change directory paths, directory APIs, or output directory handling."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "The replacement keeps exact Reader, CardService, and NfcService tags. The legacy predicate also accepted NfcService through its substring check and accepted additional NFC-related lines that the replacement rejects."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "checked",
+      "evidence": "The contract requires the same saved lines. The predicate counterexample in F1 establishes a mismatch in line selection. No passing fixture-test result was supplied."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The supplied functions contain no exception handlers. Collector-side error handling outside the predicate was not supplied."
+    }
+  ],
+  "known_issues": []
+}

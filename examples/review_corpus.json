@@ -354,5 +354,323 @@
         "impact": "backup runs every three days instead of every day"
       }
     ]
+  },
+  {
+    "id": "QS16",
+    "category": "migration",
+    "ticket": "Move device log capture from the app into the collector service. The collector must save the same lines the app saves today, then remove the app logger.",
+    "focus": [
+      "collector/line_filter.py"
+    ],
+    "files": [
+      {
+        "path": "app/device_logger.py",
+        "before": "KEEP_TAGS = {\"Reader\", \"CardService\"}\n\n\ndef keep(tag, message):\n    text = f\"{tag} {message}\".lower()\n    return tag in KEEP_TAGS or \"nfc\" in text\n",
+        "after": ""
+      },
+      {
+        "path": "collector/line_filter.py",
+        "before": "",
+        "after": "KEEP_TAGS = {\"Reader\", \"CardService\", \"NfcService\"}\n\n\ndef keep(tag, message):\n    return tag in KEEP_TAGS\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "collector/line_filter.py",
+        "trigger": "a line whose tag is not listed but whose tag or message mentions nfc, for example tag Radio",
+        "impact": "the collector drops lines the old app logger kept, so field diagnostics lose card events"
+      }
+    ]
+  },
+  {
+    "id": "QS17",
+    "category": "hang",
+    "ticket": "Upload finished log archives with the shared cloud uploader instead of the local HTTP helper, so every upload uses one sign-in path.",
+    "focus": [
+      "logs/upload_job.py"
+    ],
+    "files": [
+      {
+        "path": "logs/upload_job.py",
+        "before": "from net.http_helper import post_file\n\n\ndef upload(archive):\n    return post_file(\"/logs\", archive, timeout=30)\n",
+        "after": "from cloud.uploader import CloudUploader\n\n\ndef upload(archive):\n    return CloudUploader.shared().upload(archive)\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "cloud/uploader.py",
+        "content": "import threading\n\n\nclass CloudUploader:\n    _instance = None\n\n    @classmethod\n    def shared(cls):\n        cls._instance = cls._instance or cls()\n        return cls._instance\n\n    def upload(self, archive):\n        done = threading.Event()\n        result = {}\n\n        def on_signed_in(token):\n            result[\"ok\"] = self._put(token, archive)\n            done.set()\n\n        def on_error(error):\n            result[\"ok\"] = False\n            done.set()\n\n        def on_challenge(challenge):\n            pass\n\n        self._sdk.sign_in(on_signed_in, on_error, on_challenge)\n        done.wait()\n        return result[\"ok\"]\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "cloud/uploader.py",
+        "trigger": "the sign-in service answers with a challenge instead of success or error",
+        "impact": "on_challenge never sets the event, so done.wait() blocks the upload job forever and no later archive is uploaded"
+      }
+    ]
+  },
+  {
+    "id": "QS18",
+    "category": "failure-path",
+    "ticket": "Upload card-reader log files from earlier days. Files are named reader_YYYY-MM-DD.txt; keep today's file on the device.",
+    "focus": [
+      "reader_upload.py"
+    ],
+    "files": [
+      {
+        "path": "reader_upload.py",
+        "before": "def pending(names, today):\n    return []\n",
+        "after": "from datetime import date\n\n\ndef pending(names, today):\n    result = []\n    for name in names:\n        if not name.startswith(\"reader_\"):\n            continue\n        day = date.fromisoformat(name[7:17])\n        if day < today:\n            result.append(name)\n    return result\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "reader_upload.py",
+        "trigger": "a file such as reader_backup.txt or reader_2024-13-01.txt is present in the folder",
+        "impact": "date.fromisoformat raises ValueError, the whole pending list fails, and no reader file is uploaded on any later run"
+      }
+    ]
+  },
+  {
+    "id": "QS19",
+    "category": "lifecycle",
+    "ticket": "Restart the log capture worker automatically when it exits unexpectedly.",
+    "focus": [
+      "capture/supervisor.py"
+    ],
+    "files": [
+      {
+        "path": "capture/supervisor.py",
+        "before": "from capture.worker import capture\n\n\ndef boot(journal, sink):\n    journal.clear()\n    capture(journal, sink)\n",
+        "after": "from capture.worker import capture\n\n\ndef boot(journal, sink):\n    journal.clear()\n    while True:\n        capture(journal, sink)\n"
+      },
+      {
+        "path": "capture/worker.py",
+        "before": "def capture(journal, sink):\n    for line in journal.follow(from_start=True):\n        sink.write(line)\n",
+        "after": "def capture(journal, sink):\n    for line in journal.follow(from_start=True):\n        sink.write(line)\n    sink.flush()\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "capture/supervisor.py",
+        "trigger": "the worker exits after boot and the supervisor starts it again",
+        "impact": "journal.follow(from_start=True) replays the whole journal into the sink on every restart, duplicating saved lines"
+      }
+    ]
+  },
+  {
+    "id": "QS20",
+    "category": "swallowed-error",
+    "ticket": "Write one line to restart.log each time the capture worker is restarted, with the reason: crashed or stopped.",
+    "focus": [
+      "capture/runner.py",
+      "capture/worker_main.py"
+    ],
+    "files": [
+      {
+        "path": "capture/runner.py",
+        "before": "import subprocess\n\n\ndef run_forever(cmd):\n    while True:\n        subprocess.run(cmd)\n",
+        "after": "import subprocess\n\n\ndef run_forever(cmd, restart_log):\n    while True:\n        code = subprocess.run(cmd).returncode\n        reason = \"crashed\" if code != 0 else \"stopped\"\n        restart_log.write(f\"restart reason={reason}\\n\")\n"
+      },
+      {
+        "path": "capture/worker_main.py",
+        "before": "from capture.worker import capture_loop\n\n\ndef main():\n    capture_loop()\n",
+        "after": "import logging\n\nfrom capture.worker import capture_loop\n\n\ndef main():\n    try:\n        capture_loop()\n    except Exception as error:\n        logging.error(\"capture failed: %s\", error)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "capture/worker_main.py",
+        "trigger": "capture_loop raises any exception",
+        "impact": "main returns normally so the process exits with code 0 and restart.log records stopped instead of crashed; the cause is never written to restart.log"
+      }
+    ]
+  },
+  {
+    "id": "QS21",
+    "category": "folder-consumer",
+    "ticket": "Keep the upload folder under 1 GB: after a zip is placed in the upload folder, delete the oldest zips until the folder is within the limit.",
+    "focus": [
+      "archiver.py"
+    ],
+    "files": [
+      {
+        "path": "archiver.py",
+        "before": "import shutil\n\nfrom paths import UPLOAD_DIR\n\n\ndef queue_zip(zip_path):\n    shutil.move(zip_path, UPLOAD_DIR)\n",
+        "after": "import shutil\n\nfrom paths import UPLOAD_DIR\nfrom upload_limit import enforce_limit\n\n\ndef queue_zip(zip_path):\n    shutil.move(zip_path, UPLOAD_DIR)\n    enforce_limit(UPLOAD_DIR, 1024 ** 3)\n"
+      },
+      {
+        "path": "device_logs.py",
+        "before": "import shutil\n\n\ndef hand_over(zip_path):\n    shutil.move(zip_path, \"/data/upload\")\n",
+        "after": "import shutil\n\nfrom paths import UPLOAD_DIR\n\n\ndef hand_over(zip_path):\n    shutil.move(zip_path, UPLOAD_DIR)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "device_logs.py",
+        "trigger": "only device_logs.hand_over adds zips for a while, for example while archiver is idle",
+        "impact": "enforce_limit never runs for those zips, so the upload folder grows past 1 GB"
+      }
+    ]
+  },
+  {
+    "id": "QS22",
+    "category": "hang",
+    "ticket": "Read the device serial number through the root shell when the service starts.",
+    "focus": [
+      "device_info.py"
+    ],
+    "files": [
+      {
+        "path": "device_info.py",
+        "before": "def serial():\n    return \"unknown\"\n",
+        "after": "import subprocess\n\n\ndef serial():\n    out = subprocess.run([\"su\", \"-c\", \"getprop ro.serialno\"],\n                         capture_output=True, text=True)\n    return out.stdout.strip() or \"unknown\"\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "device_info.py",
+        "trigger": "su waits for a grant prompt or never returns",
+        "impact": "subprocess.run has no timeout so service start blocks forever"
+      }
+    ]
+  },
+  {
+    "id": "QS23",
+    "category": "concurrency",
+    "ticket": "Delete the oldest queued zips until the queue is within its size limit. The uploader thread keeps deleting zips it has finished uploading.",
+    "focus": [
+      "queue_cleanup.py"
+    ],
+    "files": [
+      {
+        "path": "queue_cleanup.py",
+        "before": "def trim(folder, limit):\n    pass\n",
+        "after": "import os\n\n\ndef trim(folder, limit):\n    zips = sorted((entry for entry in os.scandir(folder) if entry.name.endswith(\".zip\")),\n                  key=lambda entry: entry.stat().st_mtime)\n    total = sum(entry.stat().st_size for entry in zips)\n    for entry in zips:\n        if total <= limit:\n            break\n        os.remove(entry.path)\n        total -= entry.stat().st_size\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "queue_cleanup.py",
+        "trigger": "the uploader deletes a listed zip after scandir and before os.remove or stat reaches it",
+        "impact": "os.remove or entry.stat raises FileNotFoundError and the rest of the cleanup stops"
+      },
+      {
+        "id": "F2",
+        "severity": "blocker",
+        "path": "queue_cleanup.py",
+        "trigger": "the uploader deletes zips while trim is running",
+        "impact": "total still counts the uploaded zips, so trim deletes zips that should have been kept"
+      }
+    ]
+  },
+  {
+    "id": "QS24",
+    "category": "failure-path",
+    "ticket": "When the log file reaches 300 MB, write a size-limit marker next to the archive, then queue the archive for upload. Every queued archive must have its marker.",
+    "focus": [
+      "rotation.py"
+    ],
+    "files": [
+      {
+        "path": "rotation.py",
+        "before": "def rotate(log, queue):\n    archive = log.archive()\n    queue.add(archive)\n",
+        "after": "import logging\n\nfrom files import try_rename\n\n\ndef rotate(log, queue):\n    archive = log.archive()\n    staged = archive.with_suffix(\".marker.tmp\")\n    staged.write_text(\"size limit reached\")\n    if not try_rename(staged, archive.with_suffix(\".marker\")):\n        logging.warning(\"marker rename failed for %s\", archive)\n    queue.add(archive)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "rotation.py",
+        "trigger": "try_rename returns False, for example when the disk is full",
+        "impact": "the archive is still queued and uploaded without its marker, and the staged file is left behind"
+      }
+    ]
+  },
+  {
+    "id": "QS25",
+    "category": "spec-wording",
+    "ticket": "Total size limit for the upload zip files is 1 GB. When the limit is exceeded, delete the oldest zip files first.",
+    "focus": [
+      "upload_limit.py"
+    ],
+    "files": [
+      {
+        "path": "upload_limit.py",
+        "before": "def enforce_limit(folder, limit):\n    pass\n",
+        "after": "import os\n\n\ndef enforce_limit(folder, limit):\n    entries = sorted(os.scandir(folder), key=lambda entry: entry.stat().st_mtime)\n    total = sum(entry.stat().st_size for entry in entries)\n    for entry in entries:\n        if total <= limit:\n            return\n        size = entry.stat().st_size\n        os.remove(entry.path)\n        total -= size\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "upload_limit.py",
+        "trigger": "the folder also holds non-zip files such as markers, json reports or partial files",
+        "impact": "they count toward the 1 GB and can be deleted, though the limit applies only to zip files"
+      }
+    ]
+  },
+  {
+    "id": "QS26",
+    "category": "clean",
+    "ticket": "Write each new archive to a temporary name and rename it when complete, so the uploader never picks up a half-written zip.",
+    "focus": [
+      "archive_writer.py"
+    ],
+    "files": [
+      {
+        "path": "archive_writer.py",
+        "before": "import zipfile\n\n\ndef write(folder, name, files):\n    with zipfile.ZipFile(folder / name, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n",
+        "after": "import os\nimport zipfile\n\n\ndef write(folder, name, files):\n    partial = folder / f\".pending-{name}.part\"\n    with zipfile.ZipFile(partial, \"w\") as archive:\n        for path in files:\n            archive.write(path, path.name)\n    os.replace(partial, folder / name)\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "uploader.py",
+        "content": "def ready(folder):\n    return sorted(path for path in folder.iterdir()\n                  if path.name.endswith(\".zip\") and not path.name.startswith(\".\"))\n"
+      }
+    ],
+    "labels": []
+  },
+  {
+    "id": "QS27",
+    "category": "clean",
+    "ticket": "Retry count must reset after a successful upload. Today one failure early in the day makes every later failure give up at once.",
+    "focus": [
+      "retry.py",
+      "tests/test_retry.py"
+    ],
+    "files": [
+      {
+        "path": "retry.py",
+        "before": "class Retry:\n    def __init__(self, limit):\n        self.limit = limit\n        self.failures = 0\n\n    def on_success(self):\n        pass\n\n    def on_failure(self):\n        self.failures += 1\n        return self.failures < self.limit\n",
+        "after": "class Retry:\n    def __init__(self, limit):\n        self.limit = limit\n        self.failures = 0\n\n    def on_success(self):\n        self.failures = 0\n\n    def on_failure(self):\n        self.failures += 1\n        return self.failures < self.limit\n"
+      },
+      {
+        "path": "tests/test_retry.py",
+        "before": "",
+        "after": "from retry import Retry\n\n\ndef test_success_resets_failures():\n    retry = Retry(limit=2)\n    assert retry.on_failure()\n    retry.on_success()\n    assert retry.on_failure()\n"
+      }
+    ],
+    "labels": []
   }
 ]

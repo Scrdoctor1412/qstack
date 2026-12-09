@@ -1,0 +1,133 @@
+{
+  "schema": 2,
+  "scope": {
+    "changed_files": [
+      {
+        "path": "logs/upload_job.py",
+        "added": 2,
+        "removed": 2
+      }
+    ],
+    "unchanged_context_reviewed": ["cloud/uploader.py"],
+    "passing_checks": [],
+    "review_method": "Static review of the supplied diff and context. No commands were run and no files were modified.",
+    "measurements": "Upload success rate, challenge frequency, and wait duration are unmeasured. The removed 30-second value was a configured timeout."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The changed entry point routes archives through CloudUploader.shared().upload and removes the local HTTP helper. The supplied uploader fails on first use without external SDK setup, and its challenge callback can leave an upload waiting indefinitely. No passing result was supplied for the declared fixture-test check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 27,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement calls upload on the singleton created by shared()."
+      },
+      "trigger": "Call logs.upload_job.upload(archive) with the supplied CloudUploader class in its initial state, where _instance is None and no SDK has been injected.",
+      "impact": "The upload raises AttributeError before sign-in or archive transfer.",
+      "evidence": "CloudUploader.shared() constructs cls() at line 9. The supplied class defines no initializer or _sdk attribute. Line 27 reads self._sdk before it can invoke sign_in."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 28,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement calls the shared uploader synchronously and removes the previous timeout argument."
+      },
+      "trigger": "Supply an SDK whose sign_in calls on_challenge once, returns, and delivers no further callbacks. Then call logs.upload_job.upload(archive).",
+      "impact": "The upload call stays blocked and returns no result.",
+      "evidence": "The challenge callback at lines 24–25 returns without setting the event. Only the success and error callbacks set it. Line 28 waits without a timeout."
+    },
+    {
+      "id": "F3",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "cloud/uploader.py",
+      "line": 17,
+      "side": "new",
+      "anchor": "context",
+      "related": {
+        "path": "logs/upload_job.py",
+        "line": 5,
+        "side": "new",
+        "reason": "The replacement delegates archive transfer to the shared uploader's sign-in success callback."
+      },
+      "trigger": "Supply an SDK whose sign_in returns and dispatches on_signed_in on a worker thread, with no subsequent on_error callback. Leave _put undefined as in the supplied class, or provide a _put that raises.",
+      "impact": "The callback raises on the worker thread and the upload caller stays blocked.",
+      "evidence": "The _put call at line 17 must finish before line 18 sets the event. An exception skips that signal, leaving the caller in the untimed wait at line 28."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The removed call forwarded the archive to post_file with endpoint /logs and timeout=30, then returned the helper's result. The supplied evidence gives no further detail about the helper's behavior."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "checked",
+      "evidence": "The SDK error callback sets False and signals completion. Missing SDK setup raises before sign-in, and an exception in an asynchronously dispatched transfer callback can strand the caller."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "Challenge-only sign-in and an asynchronous transfer exception can both reach an untimed wait with no completion signal. Their frequency and wait duration are unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "checked",
+      "evidence": "The entry point obtains a lazily created singleton. The supplied class has no SDK initialization, and each upload creates its own event and result dictionary."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "not-applicable",
+      "evidence": "The diff changes the uploader for an archive already passed to the entry point. It changes no directory interface, traversal, or archive discovery behavior."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "The replacement forwards the same archive to the shared uploader and returns its result. The shared path returns the transfer result or False on SDK error, and its wait has no timeout. Legacy return-value equivalence is unverified because the HTTP helper implementation was not supplied."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "checked",
+      "evidence": "The diff implements the requested delegation for this entry point. The supplied failure paths prevent confirmation that finished archives upload successfully, and no passing fixture-test result was supplied."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The SDK error callback discards the error object and returns False to the caller. The challenge callback ignores its input, and transfer exceptions have no path back to a caller waiting on an asynchronously dispatched callback."
+    }
+  ],
+  "known_issues": []
+}

@@ -1,0 +1,86 @@
+{
+  "scope": "Reviewed the archive_writer.py diff, the supplied uploader.py directory filter, and the declared passing fixture-test. Writer call sites and other directory consumers were outside the supplied scope. Concurrent behavior, failure frequency, and timing were unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "covered",
+      "check": "fixture-test",
+      "evidence_level": 4,
+      "evidence": "For a single writer and a fresh destination, the fixture verifies that the temporary file exists while entries are being produced, the uploader returns no ready archive at that point, and the final ZIP becomes ready and readable after write returns."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "Two writes to the same folder and archive name open the shared temporary path before either publishes it, and the first writer renames it while the second still has it open.",
+      "impact": "On a filesystem that permits this rename, the second writer can keep modifying the file under the final .zip name while uploader.ready lists it. The uploader can therefore pick up a ZIP that is still being written.",
+      "evidence": "Both calls derive the same temporary pathname and open it in write mode. The replace happens after only the publishing writer closes its handle. Establishing reachability requires a call path or job configuration that permits overlapping same-name writes, plus confirmation that the deployment filesystem permits replacement with the other handle open.",
+      "related": {
+        "path": "archive_writer.py",
+        "line": 10,
+        "side": "after",
+        "reason": "This added line publishes the temporary pathname that both writers can have open."
+      }
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "archive_writer.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A caller supplies a relative archive name with a directory component, such as reports/result.zip, where reports exists and .pending-reports does not.",
+      "impact": "Opening the temporary ZIP raises FileNotFoundError before any archive is published, although the previous implementation could write to the existing reports directory.",
+      "evidence": "The previous code joined folder with name directly. The added prefix changes the temporary path to .pending-reports/result.zip.part. A supported caller passing a directory-bearing name, or an API guarantee that such names are supported, is needed to establish reachability.",
+      "related": {
+        "path": "archive_writer.py",
+        "line": 5,
+        "side": "before",
+        "reason": "The removed line opened the destination in the directory named by the caller."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "gap",
+      "evidence": "The existing entry loop still uses path.name for ZIP members, and the fixture verifies one member. Supplied evidence does not establish which forms of name callers rely on. Directory-bearing names can resolve to a different temporary parent."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "An exception during entry iteration, member writing, or ZIP close prevents the replace. A failed replace propagates too. If the temporary file was created, these paths can leave it behind, where the supplied uploader filter excludes it."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The diff introduces no waits, retries, locks, or new loops. ZIP I/O and replacement are synchronous. Timing was unmeasured."
+    },
+    "V4": {
+      "status": "checked",
+      "evidence": "The writer opens the temporary archive, closes it through the context manager, and then publishes it. Failure can leave the temporary path behind, and overlapping calls for the same destination share it."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "uploader.ready excludes the fixture's hidden .part file and returns the final .zip. Other directory consumers were not supplied."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "For a simple filename, os.replace publishes the closed ZIP from the same directory and can overwrite an existing destination. The passing fixture uses a fresh destination."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The fixture exercises temporary creation, uploader exclusion during writing, and publication of a readable ZIP. The unconditional guarantee also depends on whether concurrent writes can share a destination."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The change adds no exception handlers. Errors from writing, closing, or replacing the ZIP propagate to the caller."
+    }
+  },
+  "known_issues": {}
+}

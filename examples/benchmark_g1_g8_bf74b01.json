@@ -1,0 +1,279 @@
+{
+  "benchmark_commit": "bf74b01bcd4a74d71eaf877d7be079e8daf43c86",
+  "date": "2026-12-09",
+  "method": {
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "qstack_tier": "standard",
+      "runs_per_case_variant": 1
+    },
+    "isolation": "Fresh sessions, empty working directory, project and corpus hidden, tool calls excluded.",
+    "provided_unchanged_context": [
+      "QS17",
+      "QS26"
+    ],
+    "pre_run_passing_checks": [
+      "QS26",
+      "QS27"
+    ],
+    "comparison_limit": "Same case and evidence scope as milestone one, including check evidence only for QS26 and QS27. G0 has no context or passing checks. Results compare workflows.",
+    "matching": "One match per gold label by primary file, trigger and impact. Extra or duplicate entries in findings count against frozen G0 labels.",
+    "gate": "Unmodified bf74b01 validation and gate. Partial selected previews do not get a gate. Known-blocker fixtures have no passing checks and cannot pass the gate even if the reviewer misses the blocker."
+  },
+  "score": {
+    "corpus_size": 27,
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "profile": "medium-native-g1-g8"
+    },
+    "paired_cases": [
+      "QS16",
+      "QS17",
+      "QS18",
+      "QS19",
+      "QS20",
+      "QS21",
+      "QS22",
+      "QS23",
+      "QS24",
+      "QS25",
+      "QS26",
+      "QS27"
+    ],
+    "missing_cases": [
+      "QS01",
+      "QS02",
+      "QS03",
+      "QS04",
+      "QS05",
+      "QS06",
+      "QS07",
+      "QS08",
+      "QS09",
+      "QS10",
+      "QS11",
+      "QS12",
+      "QS13",
+      "QS14",
+      "QS15"
+    ],
+    "variants": {
+      "full": {
+        "true_positives": 9,
+        "false_positives": 13,
+        "gold_findings": 11,
+        "precision": 0.4090909090909091,
+        "recall": 0.8181818181818182,
+        "blocking_recall": 0.8181818181818182,
+        "false_green": {
+          "rate": 0.0,
+          "observed_blocking_cases": 7,
+          "missing_gate_cases": [
+            "QS16",
+            "QS19",
+            "QS21"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 13294.5,
+            "p90": 14006
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 29.363,
+            "p90": 36.576
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.033372200000000005,
+            "p90": 0.036288
+          }
+        }
+      },
+      "selected": {
+        "true_positives": 8,
+        "false_positives": 12,
+        "gold_findings": 11,
+        "precision": 0.4,
+        "recall": 0.7272727272727273,
+        "blocking_recall": 0.7272727272727273,
+        "false_green": {
+          "rate": 0.0,
+          "observed_blocking_cases": 7,
+          "missing_gate_cases": [
+            "QS16",
+            "QS19",
+            "QS21"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 13256.0,
+            "p90": 13973
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 28.8285,
+            "p90": 38.381
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 0.034429,
+            "p90": 0.04049
+          }
+        }
+      }
+    }
+  },
+  "gate": {
+    "full": {
+      "validation": {
+        "accepted": 12
+      },
+      "recorded": 12,
+      "outcomes": {
+        "PENDING": 11,
+        "PASS": 1
+      },
+      "known_blocker_cases_with_gate": 10,
+      "gold_label_reported_proven": 0,
+      "gold_label_recorded_proven": 0,
+      "false_green_cases": [],
+      "known_blocker_cases_with_passing_check_evidence": 0,
+      "clean_cases_blocked": []
+    },
+    "selected": {
+      "validation": {
+        "accepted": 12
+      },
+      "recorded": 9,
+      "outcomes": {
+        "NO_GATE": 3,
+        "PENDING": 9
+      },
+      "known_blocker_cases_with_gate": 7,
+      "gold_label_reported_proven": 0,
+      "gold_label_recorded_proven": 0,
+      "false_green_cases": [],
+      "known_blocker_cases_with_passing_check_evidence": 0,
+      "clean_cases_blocked": []
+    }
+  },
+  "missed_labels_by_variant": {
+    "full": {
+      "QS19": [
+        "F1"
+      ],
+      "QS23": [
+        "F2"
+      ]
+    },
+    "selected": {
+      "QS16": [
+        "F1"
+      ],
+      "QS19": [
+        "F1"
+      ],
+      "QS21": [
+        "F1"
+      ]
+    }
+  },
+  "cost": {
+    "basis": "API equivalent using the same reference rates recorded for G0. Actual subscription quota and charges are unknown.",
+    "usd_per_million_tokens": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write_input": 2.5,
+      "output": 10.0
+    },
+    "by_variant": {
+      "full": {
+        "tokens": 161013,
+        "estimated_usd": 0.3548372,
+        "median_seconds": 29.363
+      },
+      "selected": {
+        "tokens": 160770,
+        "estimated_usd": 0.4071624,
+        "median_seconds": 28.8285
+      }
+    }
+  },
+  "errors": {}
+}

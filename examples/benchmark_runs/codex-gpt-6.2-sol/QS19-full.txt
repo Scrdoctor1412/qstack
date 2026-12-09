@@ -1,0 +1,7 @@
+| File and line | Trigger | Impact |
+|---|---|---|
+| `capture/supervisor.py:7` | `capture()` raises, for example when `sink.write()` or `sink.flush()` fails. | The exception escapes `boot()` and the worker is never restarted. |
+| `capture/supervisor.py:6` | `capture()` returns during an orderly shutdown, if shutdown is signaled by ending the journal iterator. | The loop starts capture again. If the iterator keeps returning immediately, the loop can consume CPU and prevent shutdown from completing. |
+| `capture/worker.py:2` | A capture run writes entries and returns, then the next run opens a journal that still retains those entries. | `from_start=True` replays previously written entries, producing duplicate logs. |
+
+**Scope gaps.** The diff does not show how shutdown is signaled, whether `journal.follow()` retains consumed entries, or whether the sink deduplicates writes. No restart tests were supplied.

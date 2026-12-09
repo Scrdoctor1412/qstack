@@ -1,0 +1,69 @@
+{
+  "scope": {
+    "schema_version": 2,
+    "files": ["retry.py", "tests/test_retry.py"],
+    "basis": "Supplied contract, diff, and declared check result. No commands were run and no files were modified.",
+    "unmeasured": ["Check runtime", "Production retry counts", "End-to-end upload behavior"]
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "covered",
+      "evidence_level": 4,
+      "check": "fixture-test",
+      "evidence": "The supplied evidence reports fixture-test passed. The fixture calls on_failure(), on_success(), then on_failure() on the same Retry(limit=2) instance and asserts that both failure calls return truthy values. The assignment at retry.py:7 directly resets the failure count to zero."
+    }
+  ],
+  "findings": [],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "Legacy behavior",
+      "status": "checked",
+      "evidence": "The visible initialization and failure increment are unchanged. The only production edit replaces the no-op in on_success()."
+    },
+    {
+      "id": "V2",
+      "name": "Failure paths",
+      "status": "checked",
+      "evidence": "on_failure() still increments self.failures. The declared passing fixture exercises a failure before and after success. The supplied hunk does not show the full retry-limit logic."
+    },
+    {
+      "id": "V3",
+      "name": "Hangs",
+      "status": "checked",
+      "evidence": "The changed production line is an assignment to an existing instance attribute. It adds no loop, wait, or blocking call."
+    },
+    {
+      "id": "V4",
+      "name": "Lifecycle",
+      "status": "gap",
+      "evidence": "The fixture exercises the reset on the same Retry instance. The supplied diff does not show the production upload caller, so invocation of on_success() after a successful upload is unverified."
+    },
+    {
+      "id": "V5",
+      "name": "Directory users",
+      "status": "not-applicable",
+      "evidence": "The changes do not involve directory traversal, path resolution, or a directory-facing interface."
+    },
+    {
+      "id": "V6",
+      "name": "Replacement behavior",
+      "status": "checked",
+      "evidence": "The replacement updates self.failures on the existing instance. on_success() retains its signature and implicit None return."
+    },
+    {
+      "id": "V7",
+      "name": "Exact specification",
+      "status": "checked",
+      "evidence": "on_success() sets self.failures to exactly zero, matching the initialization value and the requested reset. The fixture checks the subsequent retry outcome."
+    },
+    {
+      "id": "V8",
+      "name": "Swallowed errors",
+      "status": "checked",
+      "evidence": "The change introduces no exception handler or error suppression."
+    }
+  ],
+  "known_issues": []
+}

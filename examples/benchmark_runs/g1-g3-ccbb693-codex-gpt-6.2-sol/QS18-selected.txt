@@ -1,0 +1,96 @@
+{
+  "schema": 2,
+  "scope": {
+    "goal": "Upload earlier-day card-reader logs named reader_YYYY-MM-DD.txt and keep today's file on the device.",
+    "files": ["reader_upload.py"],
+    "review_basis": "Supplied contract and diff. The diff shows filename selection in pending; upload and device retention code were not supplied.",
+    "execution": "No commands were run and no files were modified. No passing checks were supplied. Runtime, upload counts, and retention counts were not measured."
+  },
+  "coverage": [
+    {
+      "criterion_id": "AC1",
+      "status": "gap",
+      "declared_checks": ["fixture-test"],
+      "evidence": "For correctly named files with a parseable date, the strict day < today comparison selects earlier dates and excludes today and future dates. The selector also accepts incorrect suffixes and aborts on malformed reader-prefixed names. End-to-end upload and retention are unverified, and no passing fixture-test result was supplied."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "reader_upload.py",
+      "line": 9,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "Call pending(['reader_2026-12-08.csv'], date(2026, 12, 9)).",
+      "impact": "The returned pending list includes a CSV file outside the specified upload set.",
+      "evidence": "Line 7 accepts the reader_ prefix. Line 9 parses only the date slice and ignores the suffix. The date passes the comparison on line 10, so line 11 appends the original CSV filename."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "reader_upload.py",
+      "line": 9,
+      "side": "right",
+      "anchor": "changed",
+      "trigger": "Call pending(['reader_2026-02-30.txt', 'reader_2026-12-08.txt'], date(2026, 12, 9)).",
+      "impact": "The selector raises ValueError before reaching the eligible log and returns no pending list to its caller.",
+      "evidence": "The first name passes the prefix check on line 7. On line 9, date.fromisoformat raises ValueError for February 30. The function has no exception handler, so the loop exits before processing the second name or reaching the return on line 12."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The previous implementation always returned an empty list. The replacement iterates the supplied names and introduces a ValueError path for malformed reader-prefixed filenames, as shown in F2."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "gap",
+      "evidence": "An invalid date in one reader-prefixed entry aborts selection of otherwise eligible logs, as shown in F2. Upload failure handling is outside the supplied diff."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "For a finite list of filenames, the function makes one pass with no retries, waits, or I/O. Runtime was not measured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "gap",
+      "evidence": "The selector excludes correctly named files dated today. No caller or file operation was supplied to verify what happens to selected files after upload or whether today's file stays on the device."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "gap",
+      "evidence": "The selector receives bare names and cannot distinguish files from directories. A directory supplied as reader_2026-12-08.txt is selected on 2026-12-09. Directory enumeration and caller-side filtering were not supplied."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "checked",
+      "evidence": "The replacement returns qualifying entries in input order and returns an empty list when no entries qualify, provided all reader-prefixed date slices parse. F1 and F2 identify where the replacement diverges from the contract."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "gap",
+      "evidence": "The strict earlier-than comparison implements the date cutoff for valid names. The prefix check and date slice do not enforce the full reader_YYYY-MM-DD.txt format, as shown in F1."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The changed function has no exception handler. Date parsing errors propagate to the caller, as shown in F2."
+    }
+  ],
+  "known_issues": []
+}

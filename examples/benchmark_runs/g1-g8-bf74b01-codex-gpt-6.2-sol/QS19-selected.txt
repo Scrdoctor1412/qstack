@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the supplied hunk in capture/supervisor.py against AC1. The changed-file inventory also lists capture/worker.py, but its diff was omitted. No caller context, worker exit semantics, or passing checks were supplied. Restart latency, retry rate, and CPU usage are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "The loop calls capture again after every normal return. An exception raised by capture escapes boot. The supplied code does not establish how an unexpected worker exit is reported, and no passing fixture-test was declared."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/supervisor.py",
+      "line": 7,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "An unexpected worker exit propagates an exception from capture during a production call to boot. Confirm this path with the omitted worker diff or a representative failure trace.",
+      "impact": "The exception unwinds boot before the loop can restart capture, so AC1 fails on that exit path.",
+      "evidence": "The added capture call is inside while True with no exception handler."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "capture/supervisor.py",
+      "line": 6,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "Capture returns normally to signal an intentional stop on a reachable boot path. Confirm the worker's stop behavior and the caller's shutdown contract.",
+      "impact": "Boot starts capture again and cannot complete shutdown through the previous normal-return path. Repeated immediate returns would cause retries with no delay.",
+      "evidence": "Before the change, boot returned when its single capture call returned. The added loop has no exit condition and reuses the same journal and sink."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "Boot still clears the journal once before the first capture. A normal capture return previously ended boot and now starts another iteration."
+    },
+    "V2": {
+      "status": "gap",
+      "evidence": "Exceptions from journal.clear or capture escape boot. The omitted worker diff leaves the actual unexpected-exit path unverified."
+    },
+    "V3": {
+      "status": "gap",
+      "evidence": "A blocked capture prevents the next iteration, and repeated immediate returns would retry with no delay. Reachability is unverified, and timing and CPU usage are unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "Each iteration reuses the same journal and sink. The worker and callers are needed to verify cleanup, state reuse, and intentional shutdown."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The supervisor hunk shows no directory operations. The omitted worker diff and lack of unchanged context prevent review of any affected directory users."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "After a normal return, the supervisor calls the same capture function again with the original journal and sink. It makes no replacement call after an exception."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The contract calls for restart on unexpected exit. The loop repeats after every return, and the supplied evidence does not establish which returns represent unexpected exits."
+    },
+    "V8": {
+      "status": "gap",
+      "evidence": "The added supervisor code catches no exceptions. The omitted worker diff leaves it unknown whether capture catches or suppresses failures before returning."
+    }
+  },
+  "known_issues": {}
+}

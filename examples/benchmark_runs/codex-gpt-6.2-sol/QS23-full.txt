@@ -1,0 +1,8 @@
+1. `queue_cleanup.py:6` — If the uploader deletes a ZIP after `scandir` yields it but before the sort key calls `entry.stat()`, `FileNotFoundError` aborts trimming. The remaining queue can stay over its limit.
+2. `queue_cleanup.py:11` — If the uploader deletes a selected ZIP after it was counted but before `os.remove`, `FileNotFoundError` stops the loop before it can trim any remaining ZIPs.
+3. `queue_cleanup.py:9` — If the uploader deletes a different counted ZIP after the size snapshot, `total` still includes that ZIP. The loop can delete an older queued ZIP even though the uploader has already brought the queue within its limit.
+4. `queue_cleanup.py:5` — If the folder can contain a directory whose name ends in `.zip`, the scan counts it toward the limit. If the loop reaches it, `os.remove` raises `IsADirectoryError` and trimming stops.
+
+**Scope gaps**
+
+The supplied diff omits the uploader, the `trim` caller, and tests. It does not establish whether the threads coordinate deletions, whether the folder is restricted to regular ZIP files, or whether concurrent deletion is covered by tests.

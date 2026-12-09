@@ -1,0 +1,3 @@
+**Finding — `collector/line_filter.py:5`.** The collector drops lines whose tag is outside `KEEP_TAGS` even when the tag or message contains `nfc` in any letter case. For example, `keep("Other", "NFC detected")` returned `True` in the app and now returns `False`. Those lines would be missing from the saved logs. Restore the app’s case-insensitive substring check across both the tag and message.
+
+**Scope gaps.** The diff shows the app logger file being deleted and a collector predicate being added. It does not show whether the collector invokes the predicate and saves matching lines, or whether the app’s logger hooks and references were removed. The capture handoff cannot be verified from the supplied diff.

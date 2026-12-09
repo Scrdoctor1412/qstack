@@ -1,0 +1,2363 @@
+{
+  "qstack_commit": "51486e6bac6d44979da551ca2992694bc906d0f0",
+  "date": "2026-12-09",
+  "method": {
+    "tier": "standard",
+    "sessions": 24,
+    "blind": true,
+    "unchanged_context": [
+      "QS17",
+      "QS26"
+    ],
+    "checks_passed_before_reviews": [
+      "QS26",
+      "QS27"
+    ],
+    "comparison_limit": "Same provider, different models. Comparable fixture scope; passing check commands and prompt fingerprints are not pinned to the prior run.",
+    "matching": "Frozen labels matched by file, trigger and impact, including rejected reports in raw scoring."
+  },
+  "score": {
+    "corpus_size": 12,
+    "configuration": {
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8"
+    },
+    "paired_cases": [
+      "QS16",
+      "QS17",
+      "QS18",
+      "QS19",
+      "QS20",
+      "QS21",
+      "QS22",
+      "QS23",
+      "QS24",
+      "QS25",
+      "QS26",
+      "QS27"
+    ],
+    "missing_cases": [],
+    "variants": {
+      "full": {
+        "true_positives": 8,
+        "false_positives": 6,
+        "gold_findings": 11,
+        "precision": 0.5714285714285714,
+        "recall": 0.7272727272727273,
+        "blocking_recall": 0.7272727272727273,
+        "false_green": {
+          "rate": 0.0,
+          "observed_blocking_cases": 6,
+          "missing_gate_cases": [
+            "QS16",
+            "QS19",
+            "QS21",
+            "QS24"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 11494.0,
+            "p90": 11723
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          }
+        }
+      },
+      "selected": {
+        "true_positives": 6,
+        "false_positives": 5,
+        "gold_findings": 11,
+        "precision": 0.5454545454545454,
+        "recall": 0.5454545454545454,
+        "blocking_recall": 0.5454545454545454,
+        "false_green": {
+          "rate": 0.0,
+          "observed_blocking_cases": 6,
+          "missing_gate_cases": [
+            "QS16",
+            "QS19",
+            "QS21",
+            "QS24"
+          ],
+          "cases": []
+        },
+        "measurements": {
+          "tokens": {
+            "samples": 12,
+            "eligible": 12,
+            "median": 11461.5,
+            "p90": 11608
+          },
+          "extra_files_opened": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "review_rounds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "dismissals": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "coverage_gaps": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "human_seconds": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          },
+          "cost_usd": {
+            "samples": 0,
+            "eligible": 12,
+            "median": null,
+            "p90": null
+          }
+        }
+      }
+    }
+  },
+  "agreement_with_sol": {
+    "first_configuration": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "profile": "medium-native-g1-g8"
+    },
+    "second_configuration": {
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8"
+    },
+    "compared_runs": 24,
+    "exact_match_rate": 0.875,
+    "label_overlap": 0.8235294117647058,
+    "runs": [
+      {
+        "case": "QS16",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS16",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS17",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS17",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS18",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS18",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS19",
+        "variant": "full",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS19",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS20",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS20",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS21",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS21",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS22",
+        "variant": "full",
+        "shared": [],
+        "first_only": [
+          "F1"
+        ],
+        "second_only": []
+      },
+      {
+        "case": "QS22",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [
+          "F1"
+        ],
+        "second_only": []
+      },
+      {
+        "case": "QS23",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS23",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [
+          "F2"
+        ],
+        "second_only": []
+      },
+      {
+        "case": "QS24",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS24",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS25",
+        "variant": "full",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS25",
+        "variant": "selected",
+        "shared": [
+          "F1"
+        ],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS26",
+        "variant": "full",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS26",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS27",
+        "variant": "full",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      },
+      {
+        "case": "QS27",
+        "variant": "selected",
+        "shared": [],
+        "first_only": [],
+        "second_only": []
+      }
+    ],
+    "missing_peer": [],
+    "missing_both": []
+  },
+  "runs": [
+    {
+      "case": "QS16",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11423,
+      "usage": {
+        "input_tokens": 10884,
+        "output_tokens": 539,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied deletion of app/device_logger.py and addition of collector/line_filter.py against AC1. No collector integration, callers, capture lifecycle, or runtime results were supplied. Line counts and runtime effects are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The app filter was removed and a collector filter was added, but the filters select different lines. The supplied evidence does not show that the collector calls the new filter or saves captured lines. No declared check passed."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "collector/line_filter.py",
+            "line": 5,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "A captured line has a tag outside KEEP_TAGS and contains 'nfc' in its tag or message, ignoring case.",
+            "impact": "If the collector uses this filter to decide which lines to save, the line is discarded even though the app filter would have kept it.",
+            "evidence": "The removed app filter accepted any line whose combined tag and message contained 'nfc' case-insensitively; the new filter accepts only three exact tags. Reachability and the resulting loss require evidence that such lines occur and that the collector uses this function when saving logs."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "Compared the removed app filter with the added collector filter; their accepted line sets differ."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Collector capture and storage failure paths were not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "No capture loop or runtime evidence was supplied to assess hangs."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "Collector and app lifecycle integration were not supplied."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory access or users were supplied for review."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The new filter exists, but no caller or saving path was supplied to demonstrate that it replaces app capture."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The contract requires the same saved lines; the supplied filter implementations differ for lines containing 'nfc' outside the new exact tag set."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "No collector error-handling paths were supplied to assess swallowed errors."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS16",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": null,
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11195,
+      "usage": {
+        "input_tokens": 10779,
+        "output_tokens": 416,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied addition to collector/line_filter.py against AC1. The removal from app/device_logger.py is listed but its diff is absent; no integration code, legacy behavior, directory usage, or passing checks were supplied. Line counts are supplied, but runtime behavior and performance are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The added filter retains three tags, but the supplied evidence does not show which lines the app logger saved, whether the collector calls the filter and persists those lines, or whether the app logger was fully removed. No declared check passed."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The removed app logger code is not supplied, so its legacy line selection and output behavior cannot be compared."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Collector failure paths and their handling are not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The supplied filter contains no apparent blocking operation, but collector execution and shutdown paths are not supplied."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "Collector startup, shutdown, and logger lifecycle code are not supplied."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Log directory consumers and any changes to their expected files are not supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The filter alone does not demonstrate that collector capture and persistence replace the app logger."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The required equivalence to the app's saved lines cannot be established without the legacy implementation or passing fixture evidence."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The supplied filter does not handle errors, and the surrounding capture and persistence error handling is not supplied."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS17",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        null,
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11819,
+      "usage": {
+        "input_tokens": 10926,
+        "output_tokens": 893,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the diff in logs/upload_job.py and the supplied unchanged context in cloud/uploader.py. No checks passed, and runtime behavior, callers, SDK configuration, and quantitative impact are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered-by-reasoning",
+            "evidence": "The changed function delegates archive uploads to CloudUploader.shared().upload(), replacing the local HTTP helper. The supplied uploader calls the SDK sign-in path, but fixture-test did not pass and runtime behavior is unverified."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "cloud/uploader.py",
+            "line": 26,
+            "side": "after",
+            "anchor": "context",
+            "trigger": "An upload reaches CloudUploader.upload() without an externally configured _sdk attribute.",
+            "impact": "The upload raises AttributeError before signing in or uploading the archive.",
+            "evidence": "The supplied CloudUploader class does not initialize _sdk, and shared() constructs the instance without configuring it. Confirm the application’s uploader initialization and whether it assigns _sdk before this call.",
+            "related": {
+              "path": "logs/upload_job.py",
+              "line": 5,
+              "side": "after",
+              "reason": "The added delegation routes finished archive uploads through this uploader."
+            }
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "cloud/uploader.py",
+            "line": 24,
+            "side": "after",
+            "anchor": "context",
+            "trigger": "The SDK invokes on_challenge during sign-in and does not subsequently invoke a completion callback.",
+            "impact": "The upload waits indefinitely because the challenge callback neither resolves the challenge nor signals the event.",
+            "evidence": "on_challenge does nothing, while upload() waits without a timeout. Confirm whether the SDK can issue a challenge for this upload path and what callbacks follow it.",
+            "related": {
+              "path": "logs/upload_job.py",
+              "line": 5,
+              "side": "after",
+              "reason": "The added delegation introduces this sign-in and wait path for finished archive uploads."
+            }
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous implementation posted to /logs with a 30-second timeout; the replacement delegates to the shared uploader."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The supplied uploader returns false on the SDK error callback, but SDK initialization and exception behavior are unverified."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The uploader waits without a timeout, and its challenge callback does not signal completion. Whether that callback is reachable and terminal is unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied shared-instance implementation does not show SDK initialization or application lifecycle configuration."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory users or callers are supplied, so their expectations and behavior cannot be reviewed."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "The replacement calls CloudUploader.shared().upload(archive), which uses the SDK sign-in path before putting the archive."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The code matches the stated delegation change, but the declared fixture-test did not pass and end-to-end upload behavior is unverified."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The SDK error callback discards the error detail and returns false; whether callers require that detail is not specified."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS17",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11594,
+      "usage": {
+        "input_tokens": 10926,
+        "output_tokens": 668,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for logs/upload_job.py and the supplied cloud/uploader.py context. No checks were reported as passing; runtime behavior and upload volumes are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered-by-reasoning",
+            "evidence": "The changed upload function delegates the archive to CloudUploader.shared().upload(), replacing the local HTTP helper. The supplied uploader calls the SDK sign-in path. The declared fixture-test was not reported as passing, and end-to-end behavior is unverified."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "cloud/uploader.py",
+            "line": 23,
+            "side": "after",
+            "anchor": "context",
+            "trigger": "The SDK invokes on_challenge during sign-in and does not subsequently invoke another callback that signals completion.",
+            "impact": "The upload waits indefinitely because the challenge callback does not set the event and done.wait() has no timeout.",
+            "evidence": "The supplied uploader ignores challenges and then waits without a timeout. Whether a challenge can occur for a log upload and whether the SDK subsequently invokes another callback require runtime or SDK evidence.",
+            "related": {
+              "path": "logs/upload_job.py",
+              "line": 5,
+              "side": "after",
+              "reason": "The added delegation routes log archive uploads through this sign-in and wait path."
+            }
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The removed call posted to /logs with a 30-second timeout; the replacement delegates to the shared uploader."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The sign-in error callback returns false, but SDK and upload failure behavior is not demonstrated by a passing check."
+          },
+          "V3": {
+            "status": "checked",
+            "evidence": "The shared uploader waits without a timeout, and its challenge callback does not signal completion; challenge reachability is unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied context shows shared instance creation but does not establish SDK initialization or lifecycle behavior."
+          },
+          "V5": {
+            "status": "not-applicable",
+            "evidence": "The supplied change concerns an archive upload and contains no directory handling."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "The replacement calls CloudUploader.shared().upload(archive); the supplied uploader performs SDK sign-in before calling _put."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The delegation matches the stated uploader and sign-in goal, but no passing declared check demonstrates the complete behavior."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The sign-in error callback converts errors to false, and the challenge callback ignores its argument. The practical consequences depend on SDK behavior."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS18",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11507,
+      "usage": {
+        "input_tokens": 10778,
+        "output_tokens": 729,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied reader_upload.py diff against AC1. No caller, upload implementation, unchanged context, or passing checks were supplied; runtime behavior and numeric impact are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The new function selects names with dates earlier than today, but the supplied evidence does not demonstrate that selected files are uploaded or that only files matching reader_YYYY-MM-DD.txt are selected. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "reader_upload.py",
+            "line": 9,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "A names collection passed to pending contains a name beginning with reader_ whose date slice is invalid, such as reader_notes.txt.",
+            "impact": "date.fromisoformat raises ValueError and stops selection, potentially preventing earlier valid logs from being uploaded.",
+            "evidence": "The prefix check admits such a name, and the added parsing call has no error handling. A reachable caller and its handling of the exception are needed to establish the upload consequence."
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "reader_upload.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "A names collection passed to pending contains a name with an earlier valid date but without the required .txt suffix, such as reader_2020-01-01.bak.",
+            "impact": "The function returns the nonmatching name, potentially causing a non-log file to be uploaded.",
+            "evidence": "The added code checks the prefix and parses only characters 7 through 16 before appending the entire name; it never verifies the suffix or full filename. A reachable caller that uploads returned names is needed to establish the upload consequence."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The removed implementation always returned an empty list; the new implementation selects earlier dated names."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "Invalid date slices can raise ValueError; caller behavior after that failure is not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The supplied diff contains no upload or waiting code, so hangs in the full workflow cannot be assessed."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No upload lifecycle, deletion, or retention implementation is supplied."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory enumeration or callers of pending are supplied, so actual directory contents and users are unknown."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The supplied code does not show how returned names are uploaded or whether existing remote files are replaced."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The date comparison excludes today, but filename validation does not enforce the specified .txt suffix or the complete filename."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The supplied function does not catch parsing errors; error handling elsewhere in the upload workflow is not supplied."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS18",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11491,
+      "usage": {
+        "input_tokens": 10778,
+        "output_tokens": 713,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for reader_upload.py against AC1. No caller, upload implementation, directory contents, or passing check evidence was supplied. Runtime and performance numbers are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The function selects names with an earlier parsed date, but the supplied diff does not demonstrate that selected files are uploaded or that only filenames matching reader_YYYY-MM-DD.txt are selected. No declared check passed."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "reader_upload.py",
+            "line": 9,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "A directory listing passed to pending contains a name beginning with reader_ whose characters 7 through 16 are not a valid ISO date.",
+            "impact": "date.fromisoformat raises ValueError and interrupts selection before pending returns, potentially preventing earlier logs from being uploaded.",
+            "evidence": "The prefix check accepts such a name and the date conversion is unguarded. Evidence of the directory contents and a reachable caller is needed to establish the runtime trigger."
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "reader_upload.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "A directory listing passed to pending contains a name with an earlier valid date in characters 7 through 16 but a suffix other than .txt, such as reader_2025-01-01.backup.",
+            "impact": "The function selects a file outside the specified filename pattern, potentially causing it to be uploaded.",
+            "evidence": "The code checks only the reader_ prefix and the date slice before appending the entire name. Evidence of such directory entries and a reachable caller that uploads the returned names is needed to establish the consequence."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous implementation always returned an empty list; the changed implementation selects names with an earlier parsed date."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "Invalid date slices can raise ValueError; the supplied diff shows no handling in pending."
+          },
+          "V3": {
+            "status": "checked",
+            "evidence": "The loop has no explicit wait or retry. Termination depends on the supplied names iterable, whose source is not shown."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show upload, deletion, or retention lifecycle behavior."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Directory enumeration and other users of the directory are not supplied, so their inputs and interactions are unverified."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The diff replaces an empty result with date-based selection, but callers and resulting upload behavior are not supplied."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The implementation compares parsed dates with today but does not check the required .txt suffix or complete filename shape."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The supplied function has no exception handler that swallows parsing errors; error handling in callers is not shown."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS19",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11380,
+      "usage": {
+        "input_tokens": 10805,
+        "output_tokens": 575,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diffs for capture/supervisor.py and capture/worker.py against AC1. No unchanged context, passing checks, or runtime measurements were supplied.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The loop calls capture again after a normal return, but an exception from capture propagates out of boot. No passing check or runtime evidence demonstrates restart for unexpected exits."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/supervisor.py",
+            "line": 7,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "capture raises an exception while boot is running.",
+            "impact": "The exception escapes boot, so the worker is not restarted by this loop.",
+            "evidence": "The added call has no exception handler in the supplied hunk. The worker calls journal.follow, sink.write, and sink.flush, any of which could raise, but the supplied evidence does not establish that such a failure is reachable in the deployed runtime. Evidence of a reachable exception or the caller's exception handling is needed."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "Previously boot cleared the journal and called capture once; it now clears once and repeats capture after each normal return."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Exceptions escape the added loop; reachable failure modes and caller handling are not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "If capture repeatedly returns immediately, the unbounded loop can spin; whether that return is reachable and its rate are unmeasured."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show shutdown, cancellation, or caller lifecycle behavior for the infinite loop."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory users or surrounding project context were supplied, so their behavior cannot be assessed."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "After a normal return, the same journal and sink are passed to capture again; no replacement worker object is shown."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The contract requires restart after unexpected exit, but the supplied evidence does not establish how unexpected exits occur or demonstrate the required behavior."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The shown code does not catch or swallow exceptions from capture or sink.flush; surrounding error handling is unavailable."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS19",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 1,
+      "gate": null,
+      "finding_labels_in_response_order": [
+        null
+      ],
+      "validation_error": "Finding F1 must cite a changed line on the selected side of the diff",
+      "tokens": 11434,
+      "usage": {
+        "input_tokens": 10721,
+        "output_tokens": 713,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied supervisor diff against AC1. The listed change to capture/worker.py was not supplied, no unchanged context was provided, and no checks were reported as passing. Restart timing and resource usage are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The loop calls capture again when it returns normally, but the supplied evidence does not show how the worker signals unexpected exits or whether exceptions are handled. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/supervisor.py",
+            "line": 8,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "capture raises an exception during an unexpected worker exit.",
+            "impact": "The exception propagates out of boot, so the loop does not restart capture.",
+            "evidence": "The added call is inside a loop but has no exception handler in the supplied function. Reachability depends on whether capture can raise when the worker exits; its implementation and runtime behavior are not supplied."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The previous supervisor called capture once after clearing the journal; the worker implementation and its legacy exit behavior were not supplied."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "A raised exception would escape the new loop, but the supplied evidence does not establish whether worker failures raise exceptions."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "Repeated immediate returns could make the loop spin, but worker return behavior and runtime resource usage are unverified and unmeasured."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied diff does not establish shutdown, cancellation, or worker cleanup behavior."
+          },
+          "V5": {
+            "status": "not-applicable",
+            "evidence": "The supplied change does not show directory operations or directory users."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The loop invokes capture again after a normal return, but the supplied evidence does not show whether that invocation creates a replacement worker."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "AC1 requires restart after unexpected exit, but the available diff does not define or demonstrate all unexpected-exit paths."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The supervisor does not catch exceptions around capture; error handling inside capture is unavailable for review."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS20",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11723,
+      "usage": {
+        "input_tokens": 10898,
+        "output_tokens": 825,
+        "cached_input_tokens": 0
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diffs for capture/runner.py and capture/worker_main.py against AC1. Call sites, worker startup, restart.log creation and runtime behavior were not supplied. No checks are declared passing; restart counts and log output are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The runner writes a reason after subprocess.run returns, but the supplied evidence does not establish how restart.log is opened, whether writes are flushed, or whether the worker's failure produces a nonzero exit status. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/worker_main.py",
+            "line": 9,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "capture_loop raises an Exception when main is run as the capture worker process.",
+            "impact": "The exception is swallowed, so the process can exit successfully and the runner can record the restart reason as stopped instead of crashed.",
+            "evidence": "The added handler logs the exception without re-raising it. The runner classifies a zero return code as stopped. The supplied diff does not establish that this main function is the subprocess entry point or that an exception occurs in a reachable execution; the worker invocation and a failing execution are needed to confirm the consequence.",
+            "related": {
+              "path": "capture/runner.py",
+              "line": 7,
+              "side": "after",
+              "reason": "This added line selects the restart reason from the subprocess return code."
+            }
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/runner.py",
+            "line": 4,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "An existing caller invokes run_forever with only the previously required cmd argument.",
+            "impact": "The call raises TypeError before the restart loop starts, preventing capture restarts and restart logging.",
+            "evidence": "The changed signature adds a required restart_log argument. No callers are supplied, so the existence and reachability of an unmodified caller remain unverified; the call sites are needed to confirm this failure."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The previous runner accepted one argument and the worker propagated exceptions; callers and their reachable behavior are not supplied."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The diff shows handling of returned exit codes, but subprocess launch failures and log write failures are not handled in the shown code; their runtime reachability is unverified."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "subprocess.run can wait for the worker, but worker termination and hang behavior are not supplied."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied code does not show restart_log ownership, opening, flushing or closing."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory users or restart.log path construction are supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The added required runner argument and replacement exception handling are visible, but integration with existing callers and worker startup is unverified."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The emitted line contains crashed or stopped, but one durable line per actual restart is not demonstrated. Counts and output are unmeasured."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The added worker handler catches Exception and logs it without re-raising; its effect on the subprocess exit status depends on the unseen entry point."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS20",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11608,
+      "usage": {
+        "input_tokens": 10898,
+        "output_tokens": 710,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diffs for capture/runner.py and capture/worker_main.py against AC1. No unchanged context, passing checks, callers, or runtime results were supplied. Restart counts and log output are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The runner writes a reason to a supplied stream, but the evidence does not show that the stream is restart.log, that callers supply it, or that a line is persisted for every restart. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/worker_main.py",
+            "line": 9,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "capture_loop raises an Exception and the process exits successfully after main returns.",
+            "impact": "The runner observes exit code zero and records the restart reason as stopped even though the worker crashed.",
+            "evidence": "The new handler logs the exception without re-raising it. The runner classifies a zero return code as stopped. Evidence of the worker entry point, exception reachability, and resulting process exit code is needed to establish the complete runtime path."
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "capture/runner.py",
+            "line": 4,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "An existing caller invokes run_forever with only cmd.",
+            "impact": "The call raises TypeError before starting or restarting the worker.",
+            "evidence": "The changed function signature adds a required restart_log argument. No callers were supplied, so their arguments and reachability need verification."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The prior runner accepted one argument and repeatedly invoked the command; callers and their compatibility with the new required argument are not supplied."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "A worker exception is caught and logged, but the worker entry point and actual exit status are not supplied. Subprocess and log-write failure behavior is also unverified."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The supplied diff does not establish behavior when the worker or log write hangs."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The loop restarts after subprocess.run returns, but process startup, shutdown, and log-stream lifecycle are not shown."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No evidence identifies who opens restart.log, its directory, or its users."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "The changed runner replaces an unconditional subprocess call with return-code classification and a write before the next loop iteration; the changed worker catches Exception from capture_loop."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The emitted text contains crashed or stopped and a newline, but the destination, persistence, and accuracy for every restart are unverified."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The new worker handler logs and swallows Exception from capture_loop; its effect on the process exit status remains unverified."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS21",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11481,
+      "usage": {
+        "input_tokens": 10881,
+        "output_tokens": 600,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diffs for archiver.py and device_logs.py against AC1. The implementation of upload_limit, the value of UPLOAD_DIR, callers, and runtime behavior were not supplied. No checks were declared passing; folder sizes and deletion counts are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "queue_zip calls enforce_limit after moving a zip, but the implementation and its behavior are unavailable. hand_over moves a zip without a visible limit-enforcement call. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "device_logs.py",
+            "line": 7,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "hand_over is called to place a zip in the upload folder when the folder exceeds the limit.",
+            "impact": "This path does not visibly invoke limit enforcement after the move, so the folder may remain over the limit.",
+            "evidence": "The supplied function ends with shutil.move(zip_path, UPLOAD_DIR), with no subsequent enforcement call. Reachability requires evidence of a caller, and the consequence requires verification that no surrounding mechanism enforces the limit."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "device_logs previously used /data/upload; the value of UPLOAD_DIR was not supplied, so equivalence with the legacy destination is unverified."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Failure behavior for moving, sizing, and deleting zips cannot be established from the supplied diff."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The enforcement implementation is unavailable, so termination under deletion failures or an oversized folder is unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "queue_zip invokes enforcement after the move, but callers and other lifecycle paths are unavailable."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "The supplied diff shows two directory users, but does not establish whether other users place zips in the upload folder."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The move destination changed in device_logs, but UPLOAD_DIR and any destination collision behavior are unavailable."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The supplied call uses 1024 ** 3 bytes, but the enforcement implementation does not establish oldest-first deletion or the resulting folder size."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The implementation of enforce_limit is unavailable, so swallowed errors cannot be assessed."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS21",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": null,
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11278,
+      "usage": {
+        "input_tokens": 10792,
+        "output_tokens": 486,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied archiver.py diff against AC1. The device_logs.py diff, upload_limit implementation, callers, and runtime evidence were not supplied. No checks are declared passing; folder sizes and deletion counts are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "queue_zip calls enforce_limit after moving a zip, with a 1024 ** 3 byte limit. The supplied evidence does not show how folder size or zip age is calculated, whether enough files are deleted, or whether other placement paths enforce the limit. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The move remains in queue_zip, but legacy behavior in device_logs.py and other callers is unavailable."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Failure handling for the move and limit enforcement cannot be fully assessed without the implementation and callers."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The enforcement implementation is unavailable, so termination when the folder cannot be reduced is unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "Enforcement follows the move in queue_zip; other upload lifecycle paths are not supplied."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Other users of the upload directory are not supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "Replacement or overwrite behavior depends on shutil.move and surrounding usage; relevant destination state and callers are not supplied."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The call uses 1024 ** 3 bytes, but the implementation and evidence of oldest-first deletion are absent; the contract does not resolve whether 1 GB means decimal or binary bytes."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The supplied hunk does not swallow errors, but error handling inside enforce_limit and its callers is unavailable."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS22",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11215,
+      "usage": {
+        "input_tokens": 10716,
+        "output_tokens": 499,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for device_info.py against AC1. No service startup code, callers, runtime environment, or passing checks were supplied; timing and runtime behavior remain unverified. Numbers are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "serial() invokes su to run getprop ro.serialno and returns its stripped stdout, but the supplied evidence does not show that the service calls it at startup or that the command succeeds in the target environment. fixture-test is not listed as passing."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous serial() implementation always returned \"unknown\"; the new implementation retains that value when stdout is empty."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "A missing su executable can raise an exception, and command failures can produce empty output; the caller and target environment are not supplied, so their consequences are unverified."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "subprocess.run has no timeout. Whether su or getprop can hang in the target environment and how that would affect startup are unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No service lifecycle or caller code was supplied to establish when serial() runs."
+          },
+          "V5": {
+            "status": "not-applicable",
+            "evidence": "The supplied change does not operate on directories."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "The constant return is replaced by a root-shell command, with \"unknown\" retained as the empty-output fallback."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The command targets ro.serialno through su, but the supplied evidence does not establish execution at service startup or successful retrieval on the device."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The return code and stderr are not inspected, so command failures with empty stdout produce \"unknown\". The contract does not specify error handling, and runtime failure behavior is unverified."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS22",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11243,
+      "usage": {
+        "input_tokens": 10716,
+        "output_tokens": 527,
+        "cached_input_tokens": 10496
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for device_info.py against AC1. No unchanged project context or passing checks were supplied; runtime behavior and startup integration remain unverified. The numbers of affected devices and callers are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "serial() now invokes su to run getprop ro.serialno, but the supplied evidence does not show that the service calls serial() at startup or that the command succeeds on a device. fixture-test is not listed as passing."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The prior serial() implementation always returned \"unknown\"; the new implementation attempts a root-shell read and falls back to \"unknown\" for empty stdout."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The diff does not establish how startup handles subprocess launch errors or root-shell failures."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "subprocess.run has no timeout; the supplied evidence does not establish whether su can wait indefinitely in the service environment."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No service lifecycle or caller context was supplied, so invocation at startup is unverified."
+          },
+          "V5": {
+            "status": "not-applicable",
+            "evidence": "The supplied change does not operate on directories."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The replacement reads stdout and substitutes \"unknown\" when it is empty, but callers and their expectations are not supplied."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The command targets ro.serialno through su, but startup invocation and successful root-shell execution are not demonstrated."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The implementation captures stderr and does not inspect the subprocess return code; an empty stdout produces \"unknown\" even when the command fails."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS23",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11629,
+      "usage": {
+        "input_tokens": 10807,
+        "output_tokens": 822,
+        "cached_input_tokens": 0
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for queue_cleanup.py against AC1. No caller, uploader implementation, unchanged context, or passing check was supplied. Queue sizes and runtime behavior are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The diff orders .zip entries by modification time and removes them until the calculated total is within the limit, but no passing declared check demonstrates the behavior. Concurrent uploader deletions and directory entries remain unverified."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "queue_cleanup.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The uploader deletes a queued zip after trim scans it but before trim removes it.",
+            "impact": "os.remove raises FileNotFoundError and trim exits before it can finish reducing the queue.",
+            "evidence": "The contract describes an uploader thread that deletes completed zips, while the added removal has no handling for an already-deleted entry. The uploader implementation and a reachable concurrent schedule are needed to establish the failure."
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "queue_cleanup.py",
+            "line": 5,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The queue folder contains a directory whose name ends in .zip, and trimming reaches that entry.",
+            "impact": "The directory contributes to the calculated total and os.remove raises IsADirectoryError, interrupting cleanup.",
+            "evidence": "The filter checks only the entry name and does not exclude directories. Evidence that such a directory can exist in a folder passed to trim is needed to establish reachability."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The supplied previous implementation was a no-op, so the diff introduces cleanup behavior."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "Reviewed scan, stat, and removal failure paths; exceptions can interrupt cleanup, including the suspected concurrent deletion and directory cases."
+          },
+          "V3": {
+            "status": "checked",
+            "evidence": "The supplied loop iterates over a finite snapshot and contains no retry or explicit wait; filesystem call latency is unmeasured."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The caller and uploader lifecycle are not supplied, so invocation timing and thread behavior cannot be verified."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Other users of the queue directory are not supplied; concurrent changes and directory contents cannot be established."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The diff replaces a no-op with cleanup, but integration with callers and the uploader is not supplied."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "Ordering by modification time approximates oldest, but the supplied material does not establish whether modification time defines queue age or whether all queue entries are regular zip files."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The added code does not catch or swallow exceptions; filesystem errors propagate to its caller."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS23",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11489,
+      "usage": {
+        "input_tokens": 10807,
+        "output_tokens": 682,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied queue_cleanup.py diff against AC1. No unchanged context, passing checks, or known issue IDs were supplied. Queue sizes and runtime behavior are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The diff orders entries by modification time and removes them until its calculated total is within the limit, but no passing check or caller evidence demonstrates the behavior, including concurrent uploader deletion."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "queue_cleanup.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The uploader removes a zip after trim scans it but before trim calls os.remove for that entry.",
+            "impact": "os.remove raises FileNotFoundError and trim stops before it can finish reducing the queue to its limit.",
+            "evidence": "The removal has no handling for a file already deleted by another thread. The contract describes an uploader that deletes finished zips, but the supplied code does not establish that it can run concurrently with trim; caller or runtime evidence is needed to confirm reachability."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous trim implementation was a no-op; the diff replaces it with cleanup logic."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "Scanning, stat, and removal errors propagate; concurrent deletion may interrupt cleanup as described in F1."
+          },
+          "V3": {
+            "status": "checked",
+            "evidence": "The supplied loop iterates over a finite scanned list; no explicit retry or unbounded loop is shown. Filesystem calls are not measured."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No caller or thread lifecycle code was supplied, so interaction with the uploader cannot be verified."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Directory contents and other users of the queue directory were not supplied; entries ending in .zip are not checked to be regular files."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "The replacement sorts matching entries by modification time, calculates their total size, and removes entries in that order until the calculated total meets the limit."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The supplied evidence does not establish that modification time represents queue age or demonstrate the required behavior under concurrent uploads."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The added implementation does not catch or swallow filesystem errors."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS24",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11399,
+      "usage": {
+        "input_tokens": 10803,
+        "output_tokens": 596,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied rotation.py diff against AC1. No caller, try_rename implementation, archive naming details, runtime behavior, or passing checks were supplied. File size and other numerical behavior are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The diff writes a staged marker before queuing, but queues the archive even when try_rename returns false. The 300 MB trigger, marker placement and runtime behavior are not demonstrated; fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "rotation.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "try_rename returns false during a reachable rotation.",
+            "impact": "The function logs a warning and then queues the archive without establishing that its marker exists, violating the requirement that every queued archive have a marker.",
+            "evidence": "The false-return branch only logs a warning; execution then continues to queue.add(archive). The supplied evidence does not establish whether try_rename can return false in a reachable rotation or whether a marker could already exist. Its implementation and a reachable failure scenario are needed."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The diff shows that archive creation and queuing existed before the change, but supplies no caller or broader legacy behavior."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "A false return from try_rename logs a warning and leaves queuing unconditional. A write_text exception would interrupt the function before queuing."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The behavior and timing of archive, write_text, try_rename and queue.add are not supplied, so hangs cannot be assessed."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied diff does not establish the lifecycle of staged markers or cleanup after failures."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory consumers or marker discovery code are supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The implementation of try_rename and its behavior when the destination already exists are not supplied."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The diff does not demonstrate the 300 MB trigger, and archive naming and marker placement cannot be verified from the supplied evidence."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "A false return from try_rename is logged but does not prevent the archive from being queued."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS24",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": null,
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": "Finding F1 must cite a changed line on the selected side of the diff",
+      "tokens": 11351,
+      "usage": {
+        "input_tokens": 10803,
+        "output_tokens": 548,
+        "cached_input_tokens": 10624
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied rotation.py diff against AC1. No unchanged context, callers, implementation of try_rename, or passing checks were supplied. File size and runtime behavior are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The diff writes a staged marker before queueing, but still queues the archive when marker rename reports failure. The supplied evidence does not show when rotate is called or establish the 300 MB threshold. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "rotation.py",
+            "line": 12,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "try_rename returns a false value while rotating an archive that does not already have its marker.",
+            "impact": "The archive is queued without the required marker.",
+            "evidence": "The false result only causes a warning; execution then reaches queue.add(archive). Reachability requires evidence that rotate is called and that try_rename can return false under runtime conditions."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The diff shows the existing archive and queue calls, but supplies no callers or prior rotation behavior."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "A false marker rename result logs a warning and permits queueing; write_text exceptions occur before queueing."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The implementations of archive, write_text, try_rename and queue.add are not supplied, so blocking behavior cannot be assessed."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show archive or temporary marker cleanup and lifecycle management."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Directory consumers and their handling of marker and temporary files are not supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The behavior of try_rename when the destination marker already exists is not supplied."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The marker is written before queueing on the success path, but the 300 MB trigger and the marker invariant on rename failure are not established."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "A false rename result is logged but does not prevent queueing; exceptions from the shown calls are not caught in this function."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS25",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1"
+      ],
+      "validation_error": null,
+      "tokens": 11539,
+      "usage": {
+        "input_tokens": 10792,
+        "output_tokens": 747,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied upload_limit.py diff against AC1. No callers, directory contents, unchanged context, or passing checks were supplied; the configured limit and runtime behavior are unverified. Sizes and performance are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The implementation orders entries by modification time and deletes them until their summed size is at or below the caller-provided limit, but it includes all directory entries rather than selecting zip files. The supplied evidence does not establish that the limit is set to 1 GB, that modification time represents the intended age, or that deletion succeeds in the deployment environment. The declared fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "upload_limit.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The scanned folder contains a non-zip entry and the combined size of its entries exceeds the supplied limit.",
+            "impact": "An older non-zip file can be deleted, or an older directory can cause os.remove to fail before the zip limit is enforced.",
+            "evidence": "The added code scans and sums every directory entry, sorts all entries by modification time, and passes each selected path to os.remove without filtering for zip files. The supplied material does not establish whether such entries can occur; directory contents or caller evidence is needed to establish reachability."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous function was a no-op, so the diff introduces enforcement rather than preserving an existing deletion policy."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The diff does not handle failures from scanning, stat, or removal, and the supplied evidence does not show how callers handle them."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The loop is finite for a completed scan, but filesystem operations and directory size are unmeasured; runtime behavior under slow or unavailable storage is unverified."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No caller or scheduling context is supplied, so when enforcement runs and whether concurrent changes are handled cannot be established."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "The function acts on every entry in the supplied folder, but the folder's other users and contents are unknown."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The no-op is replaced with deletion logic, but the caller-provided limit and the conditions under which it runs are unverified."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The code uses a caller-provided limit and modification time, and includes non-zip entries. The supplied evidence does not establish the 1 GB value or the intended definition of oldest."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The added code contains no exception handler that swallows errors; filesystem errors propagate to the caller."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS25",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [
+        "F1"
+      ],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        "F1",
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11535,
+      "usage": {
+        "input_tokens": 10792,
+        "output_tokens": 743,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for upload_limit.py against AC1. No caller, directory contents, runtime behavior, or passing check was supplied; sizes and performance are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "gap",
+            "evidence": "The function sorts entries by modification time and deletes them until their summed size is at most the supplied limit, but the evidence does not establish that the limit is 1 GB, that only upload zip files are counted and deleted, or that the behavior passes a check. fixture-test is not listed as passing."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "upload_limit.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The supplied folder contains a non-zip file and the combined entry sizes exceed limit, with that file reached during oldest-first deletion.",
+            "impact": "The function can delete a non-zip file and include its size in the limit, rather than restricting the limit and deletion to upload zip files.",
+            "evidence": "Lines 6–7 collect and total every directory entry, and line 11 removes each selected entry without a zip filter. The supplied evidence does not establish the folder's contents or a reachable caller; those are needed to confirm the trigger."
+          },
+          {
+            "id": "F2",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "upload_limit.py",
+            "line": 11,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "The supplied folder contains a directory that is reached while the calculated total exceeds limit.",
+            "impact": "os.remove raises an exception for the directory, stopping enforcement before the function can finish deleting eligible files.",
+            "evidence": "Line 6 includes directories in entries and line 11 passes their paths to os.remove without handling the error. The supplied evidence does not establish that a reachable caller passes a folder containing a directory; caller and directory-layout evidence are needed."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The prior implementation was a no-op; the diff replaces it with size calculation and deletion."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "Scanning, stat, and removal failures are not handled in the shown function. Folder contents and reachable callers are not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The loop is finite for a completed directory scan, but filesystem operation latency and hangs are unmeasured."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "No caller or lifecycle context is supplied to show when enforcement runs or how failures are handled."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "No directory users or directory layout are supplied; the implementation processes every entry."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show how limits are configured or how this function replaces or integrates with upload behavior."
+          },
+          "V7": {
+            "status": "gap",
+            "evidence": "The supplied limit is an argument, so its 1 GB value is unverified; filtering to upload zip files is absent. Modification time is used as the age ordering."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The shown function has no exception handler that swallows filesystem errors; such errors propagate to its unseen caller."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS26",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11618,
+      "usage": {
+        "input_tokens": 10978,
+        "output_tokens": 640,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied archive_writer.py diff, uploader.py unchanged context, contract, and declared passing check. Caller behavior, concurrency, and runtime failure handling were not supplied; numerical behavior is unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered",
+            "check": "fixture-test",
+            "evidence_level": 4,
+            "evidence": "The passing fixture-test checks that the uploader sees no archive while entries are being produced, then sees the completed result.zip and can read its contents. It does not exercise concurrent writes or failure paths."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "archive_writer.py",
+            "line": 6,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "Two calls write the same name in the same folder concurrently.",
+            "impact": "Both calls use the same temporary file. One can rename it to the visible .zip name while the other still has it open and is writing, allowing the uploader to pick up a half-written archive.",
+            "evidence": "The temporary name is derived solely from name, and os.replace publishes that shared path after each call closes its own archive. The supplied evidence does not establish that concurrent same-name calls are reachable; caller or runtime evidence is needed."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The writer still produces the requested final name and uses ZipFile in write mode; the passing fixture verifies the resulting archive contents for one entry."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "No supplied check exercises errors during entry iteration, archive writing, closing, or replacement."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "No supplied evidence establishes whether entry iteration or filesystem operations can hang."
+          },
+          "V4": {
+            "status": "checked",
+            "evidence": "The temporary archive is closed by the context manager before replacement on the successful path. Failure-path cleanup is not demonstrated."
+          },
+          "V5": {
+            "status": "checked",
+            "evidence": "The supplied uploader selects non-hidden names ending in .zip, so it ignores the hidden .part temporary name in the fixture."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "os.replace replaces an existing destination, but concurrent same-name writers and replacement failures are not tested."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The supplied fixture demonstrates the specified temporary-to-final publication behavior for one successful write; concurrent behavior remains uncertain."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The changed code contains no exception handler that would swallow errors; error propagation was not tested."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS26",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 1,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [
+        null
+      ],
+      "validation_error": null,
+      "tokens": 11709,
+      "usage": {
+        "input_tokens": 10978,
+        "output_tokens": 731,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the archive_writer.py diff, the supplied uploader.py context, the contract, and the declared passing fixture-test. Concurrent calls and failure behavior were not exercised by the supplied check; performance and timing are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered",
+            "check": "fixture-test",
+            "evidence_level": 4,
+            "evidence": "The declared passing fixture-test checks that the uploader sees no archive while the fixture is being written, then sees result.zip and can read its completed contents. It does not exercise concurrent writes."
+          }
+        },
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "blocker",
+            "state": "suspected",
+            "evidence_level": 2,
+            "path": "archive_writer.py",
+            "line": 6,
+            "side": "after",
+            "anchor": "changed",
+            "trigger": "Two calls write the same name in the same folder concurrently.",
+            "impact": "Both calls use the same temporary file. One call can rename it to the visible .zip name while the other still has it open for writing, allowing the uploader to pick up an archive that is still being modified.",
+            "evidence": "The temporary path is derived solely from name, and os.replace publishes that path after each call closes its own ZipFile. Reachability depends on whether concurrent calls for the same folder and name can occur; caller or runtime evidence is needed."
+          }
+        ],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The previous implementation wrote directly to folder / name; the new implementation writes to a temporary path before replacing that destination."
+          },
+          "V2": {
+            "status": "checked",
+            "evidence": "An exception while creating or writing the archive prevents os.replace from running and can leave the temporary file behind. Error propagation and cleanup are not exercised by the supplied check."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The supplied evidence does not establish whether file iteration or filesystem operations can hang."
+          },
+          "V4": {
+            "status": "checked",
+            "evidence": "The ZipFile context closes the archive before os.replace on the successful path. A failed write can leave a temporary file; concurrent lifecycle behavior is identified in F1."
+          },
+          "V5": {
+            "status": "checked",
+            "evidence": "The supplied uploader selects names ending in .zip that do not start with a dot; the temporary name starts with a dot and ends in .part."
+          },
+          "V6": {
+            "status": "checked",
+            "evidence": "os.replace replaces an existing destination after the archive closes. Concurrent writers to the same destination share a temporary path, as described in F1."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The fixture demonstrates the specified temporary-write and publication behavior for one successful write; concurrent writes are not demonstrated."
+          },
+          "V8": {
+            "status": "checked",
+            "evidence": "The changed code does not catch exceptions from archive creation, writing, closing, or replacement, so those errors propagate to the caller."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS27",
+      "variant": "full",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11301,
+      "usage": {
+        "input_tokens": 10899,
+        "output_tokens": 402,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for retry.py and tests/test_retry.py against AC1. No unchanged context or caller code was supplied, so upload integration, retry exhaustion behavior, and runtime reachability could not be fully assessed. Quantitative behavior beyond the fixture is unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered",
+            "check": "fixture-test",
+            "evidence_level": 4,
+            "evidence": "The declared passing fixture records a failure, calls on_success, and verifies that a subsequent failure remains retryable with a limit of two."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "gap",
+            "evidence": "The prior on_success implementation is visible, but the complete legacy retry behavior and its callers are not supplied."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The fixture exercises on_failure, but the full failure path and exhaustion behavior are not visible."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "No retry loop or upload caller is supplied, so potential hangs cannot be assessed."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The lifecycle and reuse of Retry instances across uploads are not shown."
+          },
+          "V5": {
+            "status": "not-applicable",
+            "evidence": "The supplied change has no visible directory-related behavior."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The changed method resets failures, but its integration with replacement or subsequent upload attempts is not shown."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The added assignment directly resets the failure count on success, and the declared fixture-test passes for a subsequent failure."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show upload error handling or whether errors are swallowed."
+          }
+        },
+        "known_issues": {}
+      }
+    },
+    {
+      "case": "QS27",
+      "variant": "selected",
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "profile": "medium-native-g1-g8",
+      "matched_labels": [],
+      "false_positives": 0,
+      "gate": "PENDING",
+      "finding_labels_in_response_order": [],
+      "validation_error": null,
+      "tokens": 11296,
+      "usage": {
+        "input_tokens": 10899,
+        "output_tokens": 397,
+        "cached_input_tokens": 8192
+      },
+      "raw_report": {
+        "scope": "Reviewed the supplied diff for retry.py and tests/test_retry.py, the contract, and the declared passing check. Callers, the rest of Retry, and runtime behavior beyond the supplied evidence were not provided; operational counts are unmeasured.",
+        "coverage": {
+          "AC1": {
+            "status": "covered",
+            "check": "fixture-test",
+            "evidence_level": 4,
+            "evidence": "The declared passing fixture records a failure, calls on_success, and verifies that a subsequent failure is still allowed with a limit of two."
+          }
+        },
+        "findings": [],
+        "lenses": {
+          "V1": {
+            "status": "checked",
+            "evidence": "The diff shows that on_success previously did nothing and now resets failures to zero; other legacy behavior is not supplied."
+          },
+          "V2": {
+            "status": "gap",
+            "evidence": "The complete failure handling and upload failure paths are not supplied."
+          },
+          "V3": {
+            "status": "gap",
+            "evidence": "The supplied diff does not show the retry loop or establish whether retries can hang."
+          },
+          "V4": {
+            "status": "gap",
+            "evidence": "The lifecycle and callers of Retry are not supplied, so the timing of on_success cannot be verified."
+          },
+          "V5": {
+            "status": "gap",
+            "evidence": "Directory users and their interaction with uploads are not supplied."
+          },
+          "V6": {
+            "status": "gap",
+            "evidence": "The supplied evidence does not show whether Retry instances are replaced or reused by callers."
+          },
+          "V7": {
+            "status": "checked",
+            "evidence": "The added assignment directly resets the failure count on success, and the declared passing fixture exercises a failure-success-failure sequence."
+          },
+          "V8": {
+            "status": "gap",
+            "evidence": "Upload and retry error handling beyond the displayed lines is not supplied."
+          }
+        },
+        "known_issues": {}
+      }
+    }
+  ]
+}

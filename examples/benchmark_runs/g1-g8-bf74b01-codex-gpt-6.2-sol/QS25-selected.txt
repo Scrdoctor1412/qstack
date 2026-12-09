@@ -1,0 +1,84 @@
+{
+  "scope": "Reviewed the supplied diff for upload_limit.py against the ticket. No callers, directory contents, or unchanged context were supplied. The declared fixture-test has no reported result. Runtime behavior, disk usage, and performance were unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "For a stable directory containing only regular upload ZIPs, the loop sorts by ascending modification time and removes entries until their summed size is at or below the supplied limit. The diff does not establish that callers supply 1 GB, and the scan does not restrict accounting or deletion to upload ZIPs. No passing fixture-test result was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 5,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A production caller supplies a folder with a non-ZIP entry whose size makes the total exceed the limit or whose modification time places it among entries selected for deletion.",
+      "impact": "Non-ZIP bytes can cause unnecessary ZIP deletion. A selected non-ZIP file can itself be deleted, and a selected subdirectory causes os.remove to raise before cleanup finishes.",
+      "evidence": "The scan includes every directory entry, line 6 counts every entry's size, and line 11 removes selected paths without filtering. A production caller and its folder contents or directory guarantees are needed to establish reachability.",
+      "related": {
+        "path": "upload_limit.py",
+        "line": 11,
+        "side": "after",
+        "reason": "The deletion uses the unfiltered entry selected by the scan."
+      }
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "upload_limit.py",
+      "line": 8,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "A production caller supplies a threshold above or below the ticket's 1 GB cap.",
+      "impact": "A higher threshold can leave uploads over the cap. A lower threshold can delete uploads while they are within the cap.",
+      "evidence": "The loop compares the total directly with the caller-supplied limit. No caller, configuration, or fixture result shows which byte value reaches this function in production. That evidence is needed to establish whether this trigger is reachable.",
+      "related": {
+        "path": "upload_limit.py",
+        "line": 11,
+        "side": "after",
+        "reason": "The comparison with the supplied threshold determines whether deletion proceeds."
+      }
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The original function was a no-op. The signature is preserved, and the new body reads the directory and can delete files or raise filesystem exceptions."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Scan, stat, and remove failures propagate. A removal failure after earlier successful removals can leave cleanup partially applied. Production failure conditions were not verified."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The code has no retries or polling. After the scan and sort complete, the loop is bounded by the collected entries. Filesystem latency and runtime were unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The diff does not show when enforcement runs relative to upload completion or concurrent writes. The implementation collects entries before deletion and provides no coordination with writers."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "No directory users or ownership guarantees were supplied. The scan includes every entry in the folder, so its safety depends on what callers and other processes put there."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The replacement for the no-op sorts entries by modification time and stops when the remaining accounted size reaches the supplied threshold. A file replaced between collection and removal can change what the stored path refers to. Concurrent replacement was not established."
+    },
+    "V7": {
+      "status": "gap",
+      "evidence": "The code uses modification time for age, supplies no explicit tie-breaker, counts all directory entries, and takes the byte threshold from its caller. The ticket does not define an age timestamp or tie-breaker, and no supplied caller or passing check verifies the cap."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed function catches no exceptions, so filesystem errors propagate to its caller. Caller-side error handling was not supplied."
+    }
+  },
+  "known_issues": {}
+}

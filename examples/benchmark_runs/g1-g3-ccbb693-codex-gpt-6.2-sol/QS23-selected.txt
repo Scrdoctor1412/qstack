@@ -1,0 +1,108 @@
+{
+  "scope": {
+    "schema": 2,
+    "changed_files": ["queue_cleanup.py"],
+    "review_basis": "Supplied contract and diff. Findings are based on static traces.",
+    "passing_checks": [],
+    "measurements": "Runtime, failure frequency, and affected queue sizes are unmeasured. Byte counts in triggers are fixture values."
+  },
+  "coverage": [
+    {
+      "id": "AC1",
+      "status": "gap",
+      "evidence": "The loop sorts by modification time and stops at the byte limit when the directory is stable. A deletion by the uploader can make either the initial stat or the later removal raise FileNotFoundError and abort trimming. The declared fixture-test has no supplied passing result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 6,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "On Linux, enumerate two 6-byte regular zips with a 0-byte limit. Have the uploader delete one zip after scandir yields its entry and before the sort key first calls stat on it.",
+      "impact": "Trimming aborts before deleting anything, leaving the surviving 6-byte zip above the limit.",
+      "evidence": "The sorting key calls entry.stat() on the vanished entry. That call raises FileNotFoundError, which escapes trim before the deletion loop."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 11,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "Start with three 6-byte regular zips with distinct modification times and a 6-byte limit. After trim computes the 18-byte total, have the uploader remove the oldest zip before trim reaches os.remove for that entry.",
+      "impact": "Trimming aborts and leaves 12 bytes queued against a 6-byte limit.",
+      "evidence": "The loop selects the oldest entry because the computed total exceeds the limit. os.remove raises FileNotFoundError for the missing path. The exception escapes before the loop can remove the next-oldest zip."
+    },
+    {
+      "id": "F3",
+      "severity": "note",
+      "state": "proven",
+      "evidence_level": 3,
+      "path": "queue_cleanup.py",
+      "line": 5,
+      "side": "new",
+      "anchor": "changed",
+      "trigger": "On Linux, use a queue directory containing an older subdirectory named archive.zip and a newer nonempty regular zip, with a 0-byte limit.",
+      "impact": "The subdirectory blocks cleanup and the regular zip remains above the limit.",
+      "evidence": "The suffix filter admits the subdirectory and stat succeeds on it. The sort places it first. os.remove raises IsADirectoryError before the regular zip is reached."
+    }
+  ],
+  "lenses": [
+    {
+      "id": "V1",
+      "name": "legacy behavior",
+      "status": "checked",
+      "evidence": "The prior trim body was pass. The signature is preserved and the body now scans, measures, and deletes entries."
+    },
+    {
+      "id": "V2",
+      "name": "failure paths",
+      "status": "checked",
+      "evidence": "Uploader deletions can invalidate an entry before its first stat or before os.remove. Both paths propagate FileNotFoundError. A directory with a .zip suffix can also abort removal."
+    },
+    {
+      "id": "V3",
+      "name": "hangs",
+      "status": "checked",
+      "evidence": "Sorting materializes the scan and the deletion loop walks the resulting finite list once. The diff introduces no retry loop, lock, or thread join. Filesystem latency is unmeasured."
+    },
+    {
+      "id": "V4",
+      "name": "lifecycle",
+      "status": "checked",
+      "evidence": "The scan is exhausted on the normal path before deletion begins. The resulting entries can outlive their paths because the uploader continues deleting files."
+    },
+    {
+      "id": "V5",
+      "name": "directory users",
+      "status": "checked",
+      "evidence": "The uploader shares the queue directory with trim. Its expected deletions trigger F1 and F2. The suffix filter also admits subdirectories, as shown in F3."
+    },
+    {
+      "id": "V6",
+      "name": "replacement behavior",
+      "status": "gap",
+      "evidence": "If a path is reused between measurement and removal, os.remove acts on the current path while the byte accounting uses the earlier entry's metadata. The supplied material does not establish whether queue filenames are reused."
+    },
+    {
+      "id": "V7",
+      "name": "exact specification",
+      "status": "checked",
+      "evidence": "With a stable queue of regular files, trim processes ascending modification times and stops when total is less than or equal to the limit. The specified concurrent uploader can prevent it from reaching that condition."
+    },
+    {
+      "id": "V8",
+      "name": "swallowed errors",
+      "status": "checked",
+      "evidence": "The changed code has no exception handler. Filesystem errors propagate to the caller. The supplied diff does not show the caller's handling."
+    }
+  ],
+  "known_issues": []
+}

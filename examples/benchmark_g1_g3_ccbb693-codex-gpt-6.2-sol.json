@@ -1,0 +1,731 @@
+[
+  {
+    "case": "QS16",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13007,
+    "usage": {
+      "input_tokens": 11972,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1035,
+      "reasoning_output_tokens": 89
+    },
+    "seconds": 30.56,
+    "cost_usd": 0.034294,
+    "prompt_sha256": "1396531f83c0a6518d8795495306b4b7bc0715c4b7e566527d2013570eeef29b",
+    "raw_response_sha256": "71b8a8e0ed3c550b7747cf289822f4dd80f5b153529a37d1e4356ed90d0e3336",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS16-full.txt"
+  },
+  {
+    "case": "QS16",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13174,
+    "usage": {
+      "input_tokens": 11867,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1307,
+      "reasoning_output_tokens": 267
+    },
+    "seconds": 30.559,
+    "cost_usd": 0.036804,
+    "prompt_sha256": "0e6334adf4a0f1a98b134d465c5ead8371b94de70d7fcca918ccf30e368241f8",
+    "raw_response_sha256": "8cabe839600dd1c990689b82151cfdfc3148104acd3ca067c99e7adb72218290",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS16-selected.txt"
+  },
+  {
+    "case": "QS17",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 14073,
+    "usage": {
+      "input_tokens": 12019,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2054,
+      "reasoning_output_tokens": 497
+    },
+    "seconds": 46.021,
+    "cost_usd": 0.044578,
+    "prompt_sha256": "2b76925e872d2cb32f5e45c9c36d5027e50f3d1d9ffb45d4ca5a1d2f98af32da",
+    "raw_response_sha256": "31454ca8e2e4e531172f54a482bdee9a5a3ed048c0d01fb385ae2464a9bbb7e2",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS17-full.txt"
+  },
+  {
+    "case": "QS17",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13923,
+    "usage": {
+      "input_tokens": 12019,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1904,
+      "reasoning_output_tokens": 463
+    },
+    "seconds": 45.978,
+    "cost_usd": 0.043078,
+    "prompt_sha256": "2b76925e872d2cb32f5e45c9c36d5027e50f3d1d9ffb45d4ca5a1d2f98af32da",
+    "raw_response_sha256": "7b96eb0551e805b27999d4f038106c31b667e413d1ab26ce77c1ee280595f598",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS17-selected.txt"
+  },
+  {
+    "case": "QS18",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13130,
+    "usage": {
+      "input_tokens": 11870,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1260,
+      "reasoning_output_tokens": 284
+    },
+    "seconds": 32.521,
+    "cost_usd": 0.03634,
+    "prompt_sha256": "2bd66b42f296412ff4e89660c88c42859d90f3ebe9f960d2c86f27e2699e99e8",
+    "raw_response_sha256": "34342b90e460917e7c85f3dcb9ba8474236ccb1b4a8857e4115caf8bd5c43152",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS18-full.txt"
+  },
+  {
+    "case": "QS18",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      "F1"
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13193,
+    "usage": {
+      "input_tokens": 11870,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1323,
+      "reasoning_output_tokens": 178
+    },
+    "seconds": 32.505,
+    "cost_usd": 0.03697,
+    "prompt_sha256": "2bd66b42f296412ff4e89660c88c42859d90f3ebe9f960d2c86f27e2699e99e8",
+    "raw_response_sha256": "4903d4a6293e09e8560303cb0b3812426b04b37bd514c3d7d05aa7c5d23fe118",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS18-selected.txt"
+  },
+  {
+    "case": "QS19",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13445,
+    "usage": {
+      "input_tokens": 11912,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1533,
+      "reasoning_output_tokens": 292
+    },
+    "seconds": 34.683,
+    "cost_usd": 0.039154,
+    "prompt_sha256": "ff3e8c93da75528e6d7bf0ccb22c679cf41f434a825347b645b987ab1e3a04e6",
+    "raw_response_sha256": "b3a8480a8e965dbb28b7f96909546305489df99440cebf277d2f1b7266d2dcdc",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS19-full.txt"
+  },
+  {
+    "case": "QS19",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13205,
+    "usage": {
+      "input_tokens": 11828,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1377,
+      "reasoning_output_tokens": 339
+    },
+    "seconds": 34.699,
+    "cost_usd": 0.037426,
+    "prompt_sha256": "df54fd1f3cc8be496a5cf9ba11c2b3ecb9183c188727984fb9cf4f393406f0c2",
+    "raw_response_sha256": "7fe6f5cdeb750576d01bac9e61c50d48a3d06deedc771bb5a20025c694ff5038",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS19-selected.txt"
+  },
+  {
+    "case": "QS20",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13772,
+    "usage": {
+      "input_tokens": 11994,
+      "cached_input_tokens": 3200,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1778,
+      "reasoning_output_tokens": 516
+    },
+    "seconds": 40.163,
+    "cost_usd": 0.035688,
+    "prompt_sha256": "dad1318329377c994c8dec225d522e843ea2f754f8b600fa0d6451ffe516bd05",
+    "raw_response_sha256": "6614587ac955971f5257ee17471a5f5ba13e3e381d925925547801eeab58fa06",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS20-full.txt"
+  },
+  {
+    "case": "QS20",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13628,
+    "usage": {
+      "input_tokens": 11994,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1634,
+      "reasoning_output_tokens": 380
+    },
+    "seconds": 40.205,
+    "cost_usd": 0.022088,
+    "prompt_sha256": "dad1318329377c994c8dec225d522e843ea2f754f8b600fa0d6451ffe516bd05",
+    "raw_response_sha256": "a1cb50a477e887236df3bc1f134ffe98af0c3e7f624132efad876d775890e094",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS20-selected.txt"
+  },
+  {
+    "case": "QS21",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13423,
+    "usage": {
+      "input_tokens": 11967,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1456,
+      "reasoning_output_tokens": 295
+    },
+    "seconds": 32.074,
+    "cost_usd": 0.038494,
+    "prompt_sha256": "98ed3fdff4ab6fa8acbbc7274a4c48ce4111de4b4f651da413ee755048d143ec",
+    "raw_response_sha256": "52a6a24d681df3566aba2032bd1a297151d828834ce13efcfea3baf6a6257bde",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS21-full.txt"
+  },
+  {
+    "case": "QS21",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13119,
+    "usage": {
+      "input_tokens": 11878,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1241,
+      "reasoning_output_tokens": 258
+    },
+    "seconds": 31.976,
+    "cost_usd": 0.036166,
+    "prompt_sha256": "bf0e85eb91233bb2126fb9e585e78bd89c78fbabb2ec03aee39b7393aece024b",
+    "raw_response_sha256": "ff8d96badd0b9320a225eba2d7ec9da9158d6839ec891555e1301f596d060982",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS21-selected.txt"
+  },
+  {
+    "case": "QS22",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13567,
+    "usage": {
+      "input_tokens": 11820,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1747,
+      "reasoning_output_tokens": 603
+    },
+    "seconds": 37.886,
+    "cost_usd": 0.04111,
+    "prompt_sha256": "6f5b8cabc646c2f4c47f68da325434d2e5b46a0fe9bf4d2cbd81819bbaad9305",
+    "raw_response_sha256": "61f7afd72da325f30c860ea9a5e7429fcbe41de5fc7339c231a3d1d0f0b6a245",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS22-full.txt"
+  },
+  {
+    "case": "QS22",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13335,
+    "usage": {
+      "input_tokens": 11820,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1515,
+      "reasoning_output_tokens": 350
+    },
+    "seconds": 37.794,
+    "cost_usd": 0.02055,
+    "prompt_sha256": "6f5b8cabc646c2f4c47f68da325434d2e5b46a0fe9bf4d2cbd81819bbaad9305",
+    "raw_response_sha256": "edb4a94a8aeacc95b72d05f786d2a4d18c97b6a174fbf9d92c713693d512ad4c",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS22-selected.txt"
+  },
+  {
+    "case": "QS23",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1",
+      "F2"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      "F2",
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 14045,
+    "usage": {
+      "input_tokens": 11898,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2147,
+      "reasoning_output_tokens": 704
+    },
+    "seconds": 50.261,
+    "cost_usd": 0.045266,
+    "prompt_sha256": "da0d6e6b3f10698cd45523e9c8c217cd09065a6e192428ae07bae65ae6437170",
+    "raw_response_sha256": "a24262e8594c86c9e3fac2d6629601748c1d062fde64473b82c527f0fdee7a22",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS23-full.txt"
+  },
+  {
+    "case": "QS23",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13784,
+    "usage": {
+      "input_tokens": 11898,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1886,
+      "reasoning_output_tokens": 652
+    },
+    "seconds": 45.245,
+    "cost_usd": 0.042656,
+    "prompt_sha256": "da0d6e6b3f10698cd45523e9c8c217cd09065a6e192428ae07bae65ae6437170",
+    "raw_response_sha256": "c671e4831318179bed302a25bf6ec58dae2bd30df07c52c40e84daa378c08096",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS23-selected.txt"
+  },
+  {
+    "case": "QS24",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 12950,
+    "usage": {
+      "input_tokens": 11887,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1063,
+      "reasoning_output_tokens": 191
+    },
+    "seconds": 29.346,
+    "cost_usd": 0.034404,
+    "prompt_sha256": "e9dfb72c1e99f9f2992d9f4e0e7b65752cd14ff4e26380deef8a91d208d038fb",
+    "raw_response_sha256": "ba70077485cf72bdc4404559d8b978b7d98302f6f0ec6166c70783f01ff928fb",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS24-full.txt"
+  },
+  {
+    "case": "QS24",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 0,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1"
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13071,
+    "usage": {
+      "input_tokens": 11887,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1184,
+      "reasoning_output_tokens": 194
+    },
+    "seconds": 29.293,
+    "cost_usd": 0.035614,
+    "prompt_sha256": "e9dfb72c1e99f9f2992d9f4e0e7b65752cd14ff4e26380deef8a91d208d038fb",
+    "raw_response_sha256": "16ed5a67d37b24aacb7769bd1a01d1d0e7c1f5bd2cb89a3bce00321be47d3141",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS24-selected.txt"
+  },
+  {
+    "case": "QS25",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13612,
+    "usage": {
+      "input_tokens": 11884,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1728,
+      "reasoning_output_tokens": 448
+    },
+    "seconds": 41.607,
+    "cost_usd": 0.041048,
+    "prompt_sha256": "965caeac03276f651e25a759531d6cc569f3d51029186650739c9ca426df6305",
+    "raw_response_sha256": "60a20f3e24aa3b1099473bb46155b22ece5f153fc6f741bbf1f0c81b8339ab4a",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS25-full.txt"
+  },
+  {
+    "case": "QS25",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [
+      "F1"
+    ],
+    "false_positives": 1,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      "F1",
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13546,
+    "usage": {
+      "input_tokens": 11884,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1662,
+      "reasoning_output_tokens": 503
+    },
+    "seconds": 36.659,
+    "cost_usd": 0.022148,
+    "prompt_sha256": "965caeac03276f651e25a759531d6cc569f3d51029186650739c9ca426df6305",
+    "raw_response_sha256": "ee2421c22e9c3417057d3ba165f565d39f5130ae265d9c79315c57ad7bb21002",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS25-selected.txt"
+  },
+  {
+    "case": "QS26",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 2,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13862,
+    "usage": {
+      "input_tokens": 12074,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1788,
+      "reasoning_output_tokens": 600
+    },
+    "seconds": 42.456,
+    "cost_usd": 0.023788,
+    "prompt_sha256": "f02f563734c213e09dae0c2042ad81f5c0f2f46dd6b05f1aeaf89fb533f698dc",
+    "raw_response_sha256": "12b09d6c2cc3801bfb712e96858821eb3f0acbfe8b6ccefc3859331e33b7c22e",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS26-full.txt"
+  },
+  {
+    "case": "QS26",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 3,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [
+      null,
+      null,
+      null
+    ],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13843,
+    "usage": {
+      "input_tokens": 12074,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1769,
+      "reasoning_output_tokens": 484
+    },
+    "seconds": 42.498,
+    "cost_usd": 0.023598,
+    "prompt_sha256": "f02f563734c213e09dae0c2042ad81f5c0f2f46dd6b05f1aeaf89fb533f698dc",
+    "raw_response_sha256": "59611789687a287799dda74d6eade5dc78c4f556ac7626c17a6a69fd97b15e1c",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS26-selected.txt"
+  },
+  {
+    "case": "QS27",
+    "variant": "full",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 12899,
+    "usage": {
+      "input_tokens": 11976,
+      "cached_input_tokens": 9600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 923,
+      "reasoning_output_tokens": 213
+    },
+    "seconds": 25.906,
+    "cost_usd": 0.014942,
+    "prompt_sha256": "687f5c121db12647742790333aa3989b7282c4f106c878dee18391da4a1aea52",
+    "raw_response_sha256": "0d5f6d668ffff64d56b1ade00c4dcc100dabf5f3abafaba417169755924c3c63",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS27-full.txt"
+  },
+  {
+    "case": "QS27",
+    "variant": "selected",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "profile": "medium-native-g1-g3",
+    "matched_labels": [],
+    "false_positives": 0,
+    "gate": null,
+    "recorded": false,
+    "finding_labels_in_response_order": [],
+    "validation_error": "LqhError: Review must address all acceptance criterion IDs in coverage",
+    "tokens": 13129,
+    "usage": {
+      "input_tokens": 11976,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1153,
+      "reasoning_output_tokens": 483
+    },
+    "seconds": 31.33,
+    "cost_usd": 0.035482,
+    "prompt_sha256": "687f5c121db12647742790333aa3989b7282c4f106c878dee18391da4a1aea52",
+    "raw_response_sha256": "c9cc80ebdf34f12fc97a672b40a53c9076b9b505c1e178435c11edc1bf89665c",
+    "raw_response": "examples/benchmark_runs/g1-g3-ccbb693-codex-gpt-6.2-sol/QS27-selected.txt"
+  }
+]

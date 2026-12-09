@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the reader_upload.py diff against AC1. The supplied code shows filename selection. The caller, directory contents, upload and removal behavior, and fixture-test results were not supplied.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "For correctly named files, the strict date comparison selects earlier dates and excludes today's date. The selector does not validate the full filename, and the supplied diff does not establish that earlier files are uploaded or that today's file stays on the device. No passing check was supplied."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "reader_upload.py",
+      "line": 8,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The caller supplies a reader_-prefixed entry with an invalid date slice, such as reader_current.txt.",
+      "impact": "ValueError aborts pending before it can return any eligible logs from that invocation.",
+      "evidence": "The prefix check admits the entry and date.fromisoformat raises on its date slice. Reachability requires the caller or a directory fixture to show that such entries can reach pending."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "reader_upload.py",
+      "line": 8,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The caller supplies an entry such as reader_2025-01-01.txt.bak and today is later than the embedded date.",
+      "impact": "The selector returns an entry outside the specified filename format as an upload candidate.",
+      "evidence": "The parser inspects only characters 7 through 16, and the append uses the full original name. Reachability requires evidence that the caller can pass these entries. An actual unintended upload would also require evidence that the downstream path consumes the result without revalidation."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The old implementation always returned an empty list. The new implementation returns qualifying entries in input order."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "An invalid date slice raises ValueError and prevents the selector from returning its accumulated results. Caller recovery is unknown."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "The selector makes one pass over names and performs no I/O or retries. It terminates for a finite list of filenames. Runtime is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The date comparison excludes today's correctly named file from the returned list. The upload and removal lifecycle is outside the supplied diff."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "No directory enumeration, upstream filtering, or other directory users were supplied, so the entries that can reach the selector are unknown."
+    },
+    "V6": {
+      "status": "checked",
+      "evidence": "The replacement for the empty-list stub returns original names with parsed dates before today. The selector performs no file replacement or overwrite."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The comparison implements the earlier-day cutoff for correctly named logs, but the prefix and date slice do not enforce the full reader_YYYY-MM-DD.txt format."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The selector does not catch parsing errors. Whether an upstream caller suppresses them is unknown."
+    }
+  },
+  "known_issues": {}
+}

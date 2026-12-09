@@ -37,7 +37,7 @@ def pilot(root):
     contract = root / ".lqh" / "contract.json"
     contract.write_text(json.dumps({
         "goal": "Return two", "checks": {"total": check},
-        "criteria": [{"id": "AC1", "source": "fixture", "behavior": "total is 2", "checks": ["total"]}],
+        "criteria": [{"id": "AC1", "source": "fixture", "source_quote": "Return a total of two.", "behavior": "total is 2", "checks": ["total"]}],
     }), encoding="utf-8")
     lqh("contract", "CI-PILOT", contract)
     module.write_text("total = 2\n", encoding="utf-8")
@@ -48,7 +48,10 @@ def pilot(root):
     review = root / ".lqh" / "review.json"
     review.write_text(json.dumps({
         "fingerprint": fingerprint, "reviewer": "fixture-reviewer", "scope": "total.py", "findings": [],
-        "coverage": {"AC1": {"status": "covered", "evidence": "Changed assignment sets total to two."}},
+        "provider": "codex", "model": "fixture",
+        "lenses": {name: {"status": "checked", "evidence": "Reviewed the fixture"}
+                   for name in ("V2", "V5", "V7")},
+        "coverage": {"AC1": {"status": "covered", "evidence": "Fixture check passed", "evidence_level": 4, "check": "total"}},
     }), encoding="utf-8")
     lqh("review", "CI-PILOT", review)
     evidence = root / ".lqh" / "evidence.json"

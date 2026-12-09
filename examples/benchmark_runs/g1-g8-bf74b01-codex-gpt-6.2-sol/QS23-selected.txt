@@ -1,0 +1,72 @@
+{
+  "scope": "Reviewed the queue_cleanup.py diff against AC1. The supplied input includes no uploader code, queue callers, unchanged context, or passing checks. Queue sizes, timings, and race frequency are unmeasured.",
+  "coverage": {
+    "AC1": {
+      "status": "gap",
+      "evidence": "Static tracing shows that, for a stable queue of regular ZIP files, trim sums their sizes and removes files in ascending modification-time order until the running total is within the limit. The supplied evidence does not establish that this remains correct while the uploader deletes files. The declared fixture-test has no supplied passing result."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "queue_cleanup.py",
+      "line": 11,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "The uploader deletes a ZIP after trim has counted it and before trim reaches that ZIP's removal call.",
+      "impact": "os.remove raises FileNotFoundError and trim exits before removing any remaining candidates. If further deletions were required, the queue can remain over its limit.",
+      "evidence": "The removal has no missing-file handler. The contract describes uploader deletion, but proving reachability requires caller or runtime evidence that the uploader and trim operate on the same directory concurrently without synchronization that prevents this interleaving."
+    },
+    {
+      "id": "F2",
+      "severity": "blocker",
+      "state": "suspected",
+      "evidence_level": 2,
+      "path": "queue_cleanup.py",
+      "line": 9,
+      "side": "after",
+      "anchor": "changed",
+      "trigger": "After trim computes its total, the uploader deletes a different counted ZIP and brings the queue within its limit before trim checks the next surviving candidate.",
+      "impact": "Trim can delete a queued ZIP even though the queue is already within its size limit.",
+      "evidence": "The stop condition uses the initial total minus only the sizes of ZIPs trim removes itself. Proving reachability requires evidence that uploader deletion can overlap this loop on the same directory and complete before the stop condition is evaluated."
+    }
+  ],
+  "lenses": {
+    "V1": {
+      "status": "checked",
+      "evidence": "The old trim body performed no work and implicitly returned None. The new body retains that return value on normal completion and adds filesystem operations. Legacy uploader behavior is outside the supplied diff."
+    },
+    "V2": {
+      "status": "checked",
+      "evidence": "Scanning, stat, and removal can raise filesystem errors. An entry that disappears before its first stat, or before removal, can abort trimming because there is no local recovery."
+    },
+    "V3": {
+      "status": "checked",
+      "evidence": "Once scanning completes, sorting and trimming operate on a finite list. The diff adds no retry loop, lock acquisition, or thread join. Filesystem latency is unmeasured."
+    },
+    "V4": {
+      "status": "gap",
+      "evidence": "The diff contains no uploader lifecycle or trim scheduling code. The timing and synchronization of the two deletion paths remain unverified."
+    },
+    "V5": {
+      "status": "gap",
+      "evidence": "The contract identifies the uploader as a queue user. No directory callers or synchronization are supplied, so shared access and allowed directory contents cannot be verified."
+    },
+    "V6": {
+      "status": "gap",
+      "evidence": "The stub is replaced by a scan followed by path-based deletion. If another user replaces a pathname after scanning, removal can target the replacement while the accounting uses metadata from the scanned entry. No evidence establishes whether the queue permits pathname reuse during trimming."
+    },
+    "V7": {
+      "status": "checked",
+      "evidence": "The code interprets size as summed bytes and oldest as the earliest modification time for names ending in .zip. These choices implement the requested ordering and stopping rule for a stable queue of regular ZIP files. Concurrent uploader deletions can invalidate the running total."
+    },
+    "V8": {
+      "status": "checked",
+      "evidence": "The changed function suppresses no exceptions. Filesystem failures propagate to its caller, whose error handling is outside the supplied evidence."
+    }
+  },
+  "known_issues": {}
+}

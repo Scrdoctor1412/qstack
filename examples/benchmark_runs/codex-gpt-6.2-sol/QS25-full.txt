@@ -1,0 +1,4 @@
+- **`upload_limit.py:5–6` — Non-ZIP entries count toward the limit.** If ZIP files total less than 1 GB but other entries push the folder total over the threshold, cleanup starts and can delete ZIP files even though the ZIP total is within the limit.
+- **`upload_limit.py:11` — Cleanup can delete unrelated files or stop at a directory.** If cleanup reaches a non-ZIP file while the total is above the limit, `os.remove` deletes it. If it reaches a directory, `os.remove` raises `IsADirectoryError` and stops cleanup, potentially leaving the ZIP total above the limit.
+
+**Scope gaps.** The supplied diff does not show the upload call site, so it is unclear whether this function runs after uploads or receives the 1 GB threshold in bytes. The implementation orders entries by modification time, and the ticket does not specify whether “oldest” means modification time or upload time. No tests are included in the diff.
