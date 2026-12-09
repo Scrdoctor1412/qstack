@@ -333,7 +333,7 @@ Theo `reflect` và `encode-lessons-in-structure`.
 
 Validator chấp nhận 24/24 báo cáo. Ở `full`, QS27 `PASS` và 11 case còn lại `PENDING`. Ở `selected`, 9 case `PENDING` và 3 lượt là preview vì diff chưa đủ để ghi vào gate. Không có blocker theo nhãn được model xếp `proven`. Các lỗi khớp nhãn đều được xếp `suspected`. QS19 vẫn lọt ở cả hai biến thể, QS23 full bỏ sót lỗi xóa thừa do tổng dung lượng cũ.
 
-Trong các case có nhãn blocker, cả 10 lượt full và 7 lượt selected có gate đều `PENDING`. Các case này thiếu check pass nên chưa kiểm chứng được khả năng tránh false green khi những điều kiện khác để `PASS` đã đủ. Phiên đo duy nhất cũng chưa kiểm chứng độ ổn định qua nhiều lượt và provider. Precision và blocking recall còn dưới ngưỡng. QStack tiếp tục ở chế độ báo cáo. Pilot Android và Flutter vẫn chờ thực hiện.
+Trong các case có nhãn blocker, cả 10 lượt full và 7 lượt selected có gate đều `PENDING`. Các case này thiếu check pass nên chưa kiểm chứng được khả năng tránh false green khi những điều kiện khác để `PASS` đã đủ. Phiên đo duy nhất cũng chưa kiểm chứng độ ổn định qua nhiều lượt và provider. Precision và blocking recall còn dưới ngưỡng. QStack tiếp tục ở chế độ báo cáo. Tiến độ pilot được ghi ở phần dưới.
 
 
 #### Kiểm chứng cục bộ khi check của gate đã pass
@@ -347,7 +347,27 @@ Fixture có một yêu cầu từ chối số âm và một check chỉ gọi đ
 | Nâng finding lên `proven` với đường đi cụ thể | `BLOCKED` |
 | Case sạch, phép thử độc lập xác nhận số âm bị từ chối | `PASS` |
 
-Fixture xác minh logic gate bằng báo cáo viết sẵn. Tỷ lệ model tự phát hiện và phân loại đúng khi check đã pass vẫn cần đo riêng.
+Fixture xác minh logic gate bằng báo cáo viết sẵn.
+
+#### Lượt đo bổ sung với bằng chứng tái hiện
+
+Đã chạy hai phiên độc lập với Codex GPT-6.1 Terra Medium trên QStack `96b7a95`. Mỗi phiên nhận diff, context, kết quả check luồng bình thường đã pass và output tái hiện riêng. Validator chấp nhận cả hai báo cáo gốc.
+
+| Case tổng hợp | Quan sát khi tái hiện | Finding | Gate | Token vào + ra |
+| --- | --- | --- | --- | ---: |
+| QS29 | Caller cũ thiếu đối số bắt buộc và dừng trước khi worker khởi chạy | `proven` | `BLOCKED` | 11.757 |
+| QS31 | Khi hai writer trùng đích, uploader thấy ZIP 0 byte tại đường dẫn cuối | `proven` | `BLOCKED` | 11.900 |
+
+CLI báo tổng 23.657 token, gồm 8.192 token đầu vào từ cache. Mỗi case có một lượt đo; kết quả chưa đủ để ước tính false green hoặc độ ổn định trên toàn bộ corpus.
+
+#### Tiến độ pilot ở chế độ báo cáo
+
+| Pilot | Đã có | Cần để hoàn tất |
+| --- | --- | --- |
+| Android | Đã đối chiếu sáu tiêu chí nghiệm thu với các check dự kiến. | Diff được phép dùng, kết quả review và bằng chứng test thiết bị gắn với build. |
+| Flutter | Validator nhận báo cáo review tĩnh. Gate `PENDING`. Có một khoảng trống coverage: widget test tự dựng điều kiện mà màn hình thật phải cung cấp khi đổi phiên. | Xác nhận luồng mở và đổi phiên tải bất đồng bộ trên app, gắn với build đã review. |
+
+Chưa có số liệu so sánh hai cách review, thời gian thao tác của người hoặc số lần gate báo sai trên pilot. Giữ chế độ báo cáo vì benchmark G1–G8 còn dưới ngưỡng precision và blocking recall ở mục 1.
 
 
 ---
@@ -402,7 +422,7 @@ Chi phí đo tham khảo: một review mù với Sonnet, không có tool, khoả
 
 Schema 2 giữ dữ liệu task và báo cáo cũ. Các báo cáo cũ dùng lại được ở chế độ đọc và coverage cũ chỉ có giá trị lập luận. Cấu hình dùng `.qstack/` và cung cấp prompt 16/24/40 KB theo tier. Deep cần coverage dựa trên check, các góc nhìn bắt buộc và reviewer từ hai provider.
 
-Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đã đo G1–G3 và G1–G8 trên cùng tập QS16–QS27. Pilot trên Android/Flutter vẫn chờ đợt kiểm chứng riêng. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
+Lượt triển khai này kiểm tra chức năng bằng test và fixture cục bộ. Đã đo G1–G3 và G1–G8 trên cùng tập QS16–QS27. Pilot Android và Flutter đang thu thập đầu vào và bằng chứng theo phần Tiến độ pilot. Dùng chế độ báo cáo cho đến khi đạt các ngưỡng trong mục 1.
 
 ## Fixture bổ sung cho nhận định blocker
 
@@ -417,4 +437,4 @@ Các case QS28–QS31 nằm trong [corpus bổ sung](../examples/review_followup
 
 Dùng `python examples/review_benchmark.py --corpus follow-up list` để liệt kê. Dùng `python examples/review_benchmark.py --corpus follow-up prompt QS29 full --include-context` để in prompt kèm caller không đổi. Bật `--include-context` cho cả hai biến thể nếu so theo thiết kế có context. Dùng cùng lựa chọn `--corpus follow-up` khi chạy `score` hoặc `agreement`.
 
-Fixture cục bộ xác minh trạng thái gate cho hai báo cáo do người viết và hành vi ZIP cho hai cách ghi. Đo lại tỷ lệ model tự phân loại đúng vẫn thuộc đợt benchmark sau.
+Fixture cục bộ xác minh trạng thái gate cho hai báo cáo do người viết và hành vi ZIP cho hai cách ghi. Lượt đo Terra với bằng chứng tái hiện cho QS29 và QS31 được ghi trong kết quả Mốc 2.
