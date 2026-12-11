@@ -312,7 +312,16 @@ def agent_prompt(root, task, args):
             "additional assumption without support, such as another concurrent actor or a missing "
             "dependency; name the evidence that would resolve it. Use out-of-scope only when "
             "contradicted by the supplied code or stated contract, or unrelated to a change. "
-            "Missing evidence on its own does not show contradiction. Do not edit or add findings.\n"
+            "Missing evidence on its own does not show contradiction. For each finding, distinguish the stated "
+            "requirement and explicitly supplied trigger from extra assumptions. Keep a finding when its "
+            "trigger is described by the requirement or follows the normal behavior shown in the supplied "
+            "code and its consequence follows by tracing that behavior, even if deployment reachability or "
+            "the concrete implementation of a named dependency still needs verification. Use needs-evidence "
+            "for extra deployment conditions not established by the requirement or code. Focus on the "
+            "specific requirement and changed behavior. For a signature change, an existing caller is not established "
+            "by the requirement to preserve existing callers alone. If the triggering unchanged caller is absent, "
+            "use needs-evidence and identify it. Explain precisely when an unrelated failure "
+            "mode is out of scope. Do not edit or add findings.\n"
         )
     elif args.verify_finding:
         if not args.context_path and not check_observations:
