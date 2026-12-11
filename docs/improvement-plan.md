@@ -362,12 +362,28 @@ CLI báo tổng 23.657 token, gồm 8.192 token đầu vào từ cache. Mỗi ca
 
 #### Tiến độ pilot ở chế độ báo cáo
 
-| Pilot | Đã có | Cần để hoàn tất |
-| --- | --- | --- |
-| Android | Đã đối chiếu sáu tiêu chí nghiệm thu với các check dự kiến. | Diff được phép dùng, kết quả review và bằng chứng test thiết bị gắn với build. |
-| Flutter | Validator nhận báo cáo review tĩnh. Gate `PENDING`. Có một khoảng trống coverage: widget test tự dựng điều kiện mà màn hình thật phải cung cấp khi đổi phiên. | Xác nhận luồng mở và đổi phiên tải bất đồng bộ trên app, gắn với build đã review. |
+Pilot dùng Terra Medium với `--trace-failures`. QStack chấp nhận cả năm báo cáo theo phần diff đã chọn.
 
-Chưa có số liệu so sánh hai cách review, thời gian thao tác của người hoặc số lần gate báo sai trên pilot. Giữ chế độ báo cáo vì benchmark G1–G8 còn dưới ngưỡng precision và blocking recall ở mục 1.
+| Pilot | Kết quả và đối chiếu | Còn cần xác minh |
+| --- | --- | --- |
+| Android | Bộ test ứng dụng có 237 ca. Cùng tám ca thất bại trên merge base, còn cả năm ca mới liên quan tới pilot đều qua. Thành phần thu log qua 56 test. QStack phát hiện một tình huống xóa file mới hơn khi upload file cũ đồng thời thất bại. Unit test bổ sung tái hiện được hành vi. Lượt đọc test cũng nhận ra chính sách ưu tiên một hàng đợi có thể khác cách hiểu xóa cũ nhất trên tổng hai hàng đợi. Ba finding watchdog thiếu ngữ cảnh về nơi khởi tạo, UID dùng chung hoặc cách sinh mã lỗi. | Chốt phạm vi của thứ tự xóa. Kiểm tra migration, watchdog, rotation và giới hạn dung lượng trên đúng cặp build staging. Tài liệu staging cũ chưa định danh cặp build đang review. |
+| Flutter | Lượt review ban đầu chỉ ra widget test tự thiết lập key mà màn hình thật phải tạo khi chuyển phiên. Lượt review theo phần diff sau đó báo thiếu bằng chứng thực thi và bỏ sót khoảng trống cụ thể về key. CI build debug thành công. Bước kiểm tra định dạng thất bại nên CI bỏ qua analyze và test. Báo cáo triển khai ghi chín widget test cục bộ qua. | Chạy luồng mở lịch sử, cuộn lên, chuyển phiên đang tải rồi quay lại trên đúng build. Kiểm tra tin nhắn mới nhất và phần cuối của tin nhắn dài. |
+
+Chưa đủ dữ liệu để tính tỷ lệ false green hoặc mức tiết kiệm thời gian của hai pilot. Tiếp tục dùng QStack ở chế độ báo cáo.
+
+#### Đo độ ổn định của bước sàng lọc
+
+Trên QS16–QS27 bản `full`, Terra Medium với `--trace-failures` đạt 55,6% precision và 90,9% blocking recall trước sàng lọc. Hai hướng dẫn sàng lọc được so trên cùng finding. Điểm dưới đây tính trên danh sách ưu tiên `keep`. Các finding `needs-evidence` vẫn cần người review xem xét.
+
+| Hướng dẫn sàng lọc | Precision | Blocking recall | Số blocker giữ ở hai lượt lặp trên nhóm khó |
+| --- | ---: | ---: | --- |
+| Prompt gốc | 57,1% | 72,7% | Chưa đo lặp |
+| Phân biệt yêu cầu với giả định bổ sung | 66,7% | 90,9% | 3/4 và 1/4 |
+| Thêm yêu cầu đối chiếu caller khi chữ ký đổi | 60,0% | 81,8% | 4/4 và 3/4 |
+
+Bản kiểm tra caller phân biệt được QS28 thiếu caller và QS29 có caller trong lượt kiểm tra bổ sung. Hai prompt thử nghiệm đều giữ được hai blocker ở cả hai lượt trên một tập bốn case tổng hợp mới, gồm hai case sạch. Tập nhỏ và một provider chưa đủ để xác nhận độ ổn định. Sàng lọc dùng khoảng 12.600 token cho mỗi báo cáo trong nhóm khó.
+
+Ưu tiên tiếp theo là hoàn tất hai lượt kiểm tra thiết bị ở trên, giữ finding cần bằng chứng trong danh sách review và lặp phép đo có đối chứng qua provider thứ hai. Chỉ xem xét gate bắt buộc khi có dữ liệu đáp ứng các ngưỡng ở mục 1.
 
 
 ---
