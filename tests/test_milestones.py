@@ -216,6 +216,8 @@ elif {triage!r}:
     inputs = json.loads(prompt.split("Review input:\\n", 1)[1].split("\\n", 1)[0])
     assert [f["id"] for f in inputs["findings"]] == ["F1", "F2"]
     assert "deployment unknowns separately" in prompt
+    assert "distinguish the stated requirement and explicitly supplied trigger from extra assumptions" in prompt
+    assert "If the triggering unchanged caller is absent, use needs-evidence and identify it." in prompt
 else:
     shape = json.loads(prompt.split("Response shape:\\n", 1)[1].split("\\n", 1)[0])
     assert isinstance(shape["scope"], str)
