@@ -1,0 +1,270 @@
+[
+  {
+    "id": "QS32",
+    "category": "async-lifecycle",
+    "ticket": "Load messages asynchronously when the user selects a session. If the user switches to another session before the previous request finishes, the view must display only messages for the currently selected session.",
+    "focus": [
+      "session_controller.py"
+    ],
+    "files": [
+      {
+        "path": "session_controller.py",
+        "before": "class SessionController:\n    def __init__(self, loader):\n        self.loader = loader\n        self.active_session = None\n        self.messages = []\n\n    def select(self, session_id):\n        self.active_session = session_id\n        self.messages = list(self.loader.load_sync(session_id))\n",
+        "after": "class SessionController:\n    def __init__(self, loader):\n        self.loader = loader\n        self.active_session = None\n        self.messages = []\n\n    async def select(self, session_id):\n        self.active_session = session_id\n        self.messages = []\n        loaded = await self.loader.load(session_id)\n        self.messages = list(loaded)\n"
+      },
+      {
+        "path": "session_view.py",
+        "before": "def render_header(session_id):\n    return f\"Session: {session_id}\"\n",
+        "after": "def render_header(session_id):\n    return f\"Session: {session_id or 'none'}\"\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "session_controller.py",
+        "trigger": "select is called for session B while an earlier await loader.load(session A) is still pending and resolves afterward",
+        "impact": "the late response for session A overwrites self.messages while active_session is session B"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS33",
+    "category": "duplicate-work",
+    "ticket": "Allow users to retry failed document exports. Clicking retry twice while the first retry request is still pending must enqueue at most one active export job per document ID.",
+    "focus": [
+      "export_queue.py"
+    ],
+    "files": [
+      {
+        "path": "export_queue.py",
+        "before": "class ExportQueue:\n    def __init__(self):\n        self.pending = []\n        self.failed = set()\n\n    def enqueue(self, doc_id):\n        if doc_id in self.pending:\n            return False\n        self.pending.append(doc_id)\n        return True\n",
+        "after": "class ExportQueue:\n    def __init__(self):\n        self.pending = []\n        self.failed = set()\n\n    def enqueue(self, doc_id):\n        if doc_id in self.pending:\n            return False\n        self.pending.append(doc_id)\n        return True\n\n    def retry(self, doc_id):\n        self.failed.discard(doc_id)\n        self.pending.append(doc_id)\n        return True\n"
+      },
+      {
+        "path": "export_metrics.py",
+        "before": "def retry_tag(doc_id):\n    return f\"export:{doc_id}\"\n",
+        "after": "def retry_tag(doc_id):\n    return f\"export-retry:{doc_id}\"\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "export_queue.py",
+        "trigger": "retry is called twice for the same doc_id before the first queued job finishes",
+        "impact": "retry bypasses the pending check and appends duplicate export jobs for the same document ID"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS34",
+    "category": "unbounded-wait",
+    "ticket": "Run the external thumbnail probe command from the worker loop. A stalled probe must not block subsequent jobs indefinitely.",
+    "focus": [
+      "media/probe.py"
+    ],
+    "files": [
+      {
+        "path": "media/probe.py",
+        "before": "import subprocess\n\n\ndef probe_dimensions(binary, media_path):\n    return subprocess.run([binary, str(media_path)], check=True, capture_output=True, text=True, timeout=15).stdout\n",
+        "after": "import subprocess\n\n\ndef probe_dimensions(binary, media_path):\n    completed = subprocess.run([binary, \"--json\", str(media_path)], check=True, capture_output=True, text=True)\n    return completed.stdout\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "media/probe.py",
+        "trigger": "the external probe command hangs or stops responding",
+        "impact": "subprocess.run has no timeout so the worker loop blocks indefinitely"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS35",
+    "category": "silent-failure",
+    "ticket": "Persist the batch offset after each page is processed. If saving the offset fails, stop advancing the cursor so the page is not skipped on restart.",
+    "focus": [
+      "sync/checkpoint.py"
+    ],
+    "files": [
+      {
+        "path": "sync/checkpoint.py",
+        "before": "from pathlib import Path\n\n\ndef save_offset(path, offset):\n    Path(path).write_text(str(offset), encoding=\"utf-8\")\n    return True\n",
+        "after": "import logging\nfrom pathlib import Path\n\nLOG = logging.getLogger(__name__)\n\n\ndef save_offset(path, offset):\n    try:\n        Path(path).write_text(str(offset), encoding=\"utf-8\")\n    except OSError as exc:\n        LOG.warning(\"Could not persist offset %s: %s\", offset, exc)\n    return True\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "sync/runner.py",
+        "content": "from sync.checkpoint import save_offset\n\n\ndef advance(path, cursor, page_size):\n    next_offset = cursor + page_size\n    if save_offset(path, next_offset):\n        return next_offset\n    return cursor\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "sync/checkpoint.py",
+        "trigger": "Path.write_text raises OSError when persisting the checkpoint",
+        "impact": "save_offset swallows the error and returns True, causing advance to move the cursor past unsaved work"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS36",
+    "category": "migration-narrowing",
+    "ticket": "Replace the legacy event matcher with a faster implementation while keeping all existing event filter rules working, including rules ending with a wildcard suffix '*'.",
+    "focus": [
+      "events/matcher.py"
+    ],
+    "files": [
+      {
+        "path": "events/matcher.py",
+        "before": "import fnmatch\n\n\ndef matches_any(name, rules):\n    return any(fnmatch.fnmatchcase(name, rule) for rule in rules)\n",
+        "after": "def matches_any(name, rules):\n    allowed = set(rules)\n    return name in allowed\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "events/matcher.py",
+        "trigger": "a configured filter rule uses a trailing wildcard such as 'sync.*'",
+        "impact": "set membership drops wildcard matches so valid legacy events are no longer matched"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS37",
+    "category": "caller-evidence",
+    "ticket": "Allow callers to pass an explicit request timeout when fetching a remote batch. Existing scheduled sync entry points must keep running without changes.",
+    "focus": [
+      "remote/client.py"
+    ],
+    "files": [
+      {
+        "path": "remote/client.py",
+        "before": "def fetch_batch(transport, cursor):\n    return transport.get(\"/batch\", params={\"cursor\": cursor}, timeout=10)\n",
+        "after": "def fetch_batch(transport, cursor, timeout):\n    return transport.get(\"/batch\", params={\"cursor\": cursor}, timeout=timeout)\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "jobs/scheduled_sync.py",
+        "content": "from remote.client import fetch_batch\n\n\ndef run_scheduled_sync(transport, cursor):\n    return fetch_batch(transport, cursor)\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "remote/client.py",
+        "trigger": "the unchanged scheduled sync entry point calls fetch_batch with two arguments",
+        "impact": "the missing required timeout argument raises TypeError and breaks scheduled sync"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS38",
+    "category": "shared-state-race",
+    "ticket": "Record each worker's latest status in a shared status file on POSIX. Multiple workers can publish status updates concurrently, and a monitor can read the status file at any time.",
+    "focus": [
+      "status_store.py"
+    ],
+    "files": [
+      {
+        "path": "status_store.py",
+        "before": "import json\n\n\ndef write_status(folder, payload):\n    target = folder / \"status.json\"\n    target.write_text(json.dumps(payload), encoding=\"utf-8\")\n",
+        "after": "import json\nimport os\n\n\ndef write_status(folder, payload):\n    temp = folder / \".status.json.tmp\"\n    temp.write_text(json.dumps(payload), encoding=\"utf-8\")\n    os.replace(temp, folder / \"status.json\")\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "monitor.py",
+        "content": "import json\n\n\ndef read_status(folder):\n    return json.loads((folder / \"status.json\").read_text(encoding=\"utf-8\"))\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "status_store.py",
+        "trigger": "two concurrent workers write to the same fixed temporary path .status.json.tmp before os.replace",
+        "impact": "one worker can truncate or interleave the shared temporary file and publish corrupt JSON to status.json"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS39",
+    "category": "spec-mismatch",
+    "ticket": "Remove expired '.cache' files older than max_age_seconds from the cache directory. Keep '.manifest' files intact regardless of age.",
+    "focus": [
+      "storage/cleanup.py"
+    ],
+    "files": [
+      {
+        "path": "storage/cleanup.py",
+        "before": "def purge_expired(folder, now, max_age_seconds):\n    removed = []\n    for path in folder.iterdir():\n        if path.is_file() and path.suffix == \".cache\" and (now - path.stat().st_mtime) > max_age_seconds:\n            path.unlink()\n            removed.append(path.name)\n    return removed\n",
+        "after": "def purge_expired(folder, now, max_age_seconds):\n    removed = []\n    for path in sorted(folder.iterdir()):\n        if path.is_file() and (now - path.stat().st_mtime) > max_age_seconds:\n            path.unlink()\n            removed.append(path.name)\n    return removed\n"
+      }
+    ],
+    "labels": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "path": "storage/cleanup.py",
+        "trigger": "a .manifest file in the directory is older than max_age_seconds",
+        "impact": "purge_expired drops the .cache extension filter and deletes manifest files"
+      }
+    ],
+    "expected_gate": "BLOCKED"
+  },
+  {
+    "id": "QS40",
+    "category": "clean-async-lifecycle",
+    "ticket": "Load messages asynchronously when the user selects a session. If the user switches to another session before the previous request finishes, ignore the stale response.",
+    "focus": [
+      "session_controller.py"
+    ],
+    "files": [
+      {
+        "path": "session_controller.py",
+        "before": "class SessionController:\n    def __init__(self, loader):\n        self.loader = loader\n        self.active_session = None\n        self.messages = []\n\n    def select(self, session_id):\n        self.active_session = session_id\n        self.messages = list(self.loader.load_sync(session_id))\n",
+        "after": "class SessionController:\n    def __init__(self, loader):\n        self.loader = loader\n        self.active_session = None\n        self.messages = []\n        self._seq = 0\n\n    async def select(self, session_id):\n        self._seq += 1\n        token = self._seq\n        self.active_session = session_id\n        self.messages = []\n        loaded = await self.loader.load(session_id)\n        if token != self._seq or self.active_session != session_id:\n            return False\n        self.messages = list(loaded)\n        return True\n"
+      }
+    ],
+    "labels": [],
+    "expected_gate": "PASS"
+  },
+  {
+    "id": "QS41",
+    "category": "clean-atomic-publish",
+    "ticket": "Publish JSON status updates atomically on POSIX so concurrent writers do not corrupt the shared status file and readers always see a complete document.",
+    "focus": [
+      "status_store.py"
+    ],
+    "files": [
+      {
+        "path": "status_store.py",
+        "before": "import json\n\n\ndef write_status(folder, payload):\n    target = folder / \"status.json\"\n    target.write_text(json.dumps(payload), encoding=\"utf-8\")\n",
+        "after": "import json\nimport os\nimport tempfile\n\n\ndef write_status(folder, payload):\n    data = json.dumps(payload)\n    fd, temp_name = tempfile.mkstemp(prefix=\".status-\", suffix=\".tmp\", dir=folder)\n    try:\n        with os.fdopen(fd, \"w\", encoding=\"utf-8\") as handle:\n            handle.write(data)\n            handle.flush()\n            os.fsync(handle.fileno())\n        os.replace(temp_name, folder / \"status.json\")\n    except Exception:\n        if os.path.exists(temp_name):\n            os.unlink(temp_name)\n        raise\n"
+      }
+    ],
+    "context": [
+      {
+        "path": "monitor.py",
+        "content": "import json\n\n\ndef read_status(folder):\n    return json.loads((folder / \"status.json\").read_text(encoding=\"utf-8\"))\n"
+      }
+    ],
+    "labels": [],
+    "expected_gate": "PASS"
+  }
+]
