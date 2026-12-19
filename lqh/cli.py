@@ -321,7 +321,10 @@ def agent_prompt(root, task, args):
             "specific requirement and changed behavior. For a signature change, an existing caller is not established "
             "by the requirement to preserve existing callers alone. If the triggering unchanged caller is absent, "
             "use needs-evidence and identify it. Explain precisely when an unrelated failure "
-            "mode is out of scope. Do not edit or add findings.\n"
+            "mode is out of scope. When multiple findings share the same root cause on the same changed region, "
+            "keep only the single strongest representative and mark the duplicates out-of-scope, naming the kept ID. "
+            "Mark findings about pre-existing behavior identical before the diff that do not violate a stated criterion "
+            "as out-of-scope. Do not edit or add findings.\n"
         )
     elif args.verify_finding:
         if not args.context_path and not check_observations:
@@ -386,12 +389,16 @@ def full_review_instructions(contract, knowledge_ids, shares_check_output, trace
         "If the trigger depends on an unseen caller or an unverified runtime precondition, mark it "
         "suspected and name the missing caller, triggering condition, or consequence and what would verify it. "
         "A hypothetical call alone does not establish reachability. "
+        "Report a blocker only for defects introduced by the diff or violating a stated criterion; "
+        "pre-existing behavior identical before the diff outside contract scope should be omitted or marked note. "
+        "Defensive assumptions outside stated contract conditions must be marked note, not blocker. "
+        "Consolidate consequences that share the same root cause and changed region into one strongest finding "
+        "listing each consequence in impact; split findings only for independent root causes. "
         + ("Before deciding there are no additional findings, trace the affected behavior along success, "
            "failure and repeated execution, where the diff makes those paths relevant. For repeated work, "
            "compare cursor, deadline, or other progress before and after another attempt. For waits, trace "
            "every path that releases or bounds the wait. For shared state, trace transitions between "
            "observation and use, including a later operation after the shared state has changed. "
-           "Report distinct consequences separately when the supplied code and requirements support them. "
            if trace_failures else "")
         + "Context anchors cite a file from unchanged_context using side after. Include a related object "
         "with path, integer line, side and reason connecting it to an added or removed line. "
