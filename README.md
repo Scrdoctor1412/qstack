@@ -132,11 +132,13 @@ python examples/ci_gate_pilot.py
 python examples/review_benchmark.py list
 python examples/review_benchmark.py --corpus holdout list
 python examples/review_benchmark.py --corpus holdout materialize QS37 /tmp/qs37-eval
+python examples/review_benchmark.py --corpus holdout run-suite --provider codex --model MODEL --trace-failures --triage --out /tmp/run.json --template-out /tmp/template.json
 python examples/review_benchmark.py prompt QS14 full
 python examples/review_benchmark.py prompt QS14 selected
 python examples/review_benchmark.py score results.json
 python examples/review_benchmark.py score results.json --single-variant full
 python examples/review_benchmark.py agreement first-review.json second-review.json
+python examples/review_benchmark.py --corpus holdout check-rollout first-review.json --peer second-review.json
 ```
 
 Bộ case G0 có 27 diff tổng hợp với nhãn gốc tại `examples/review_corpus.json`; bộ kiểm chứng bổ sung nằm ở `examples/review_followup_corpus.json` (`--corpus follow-up`) và bộ holdout tổng hợp độc lập gồm 10 case (`QS32`–`QS41`, 8 lỗi + 2 sạch) nằm ở `examples/review_holdout_corpus.json` (`--corpus holdout`). Lệnh `materialize` dựng repo Git tạm và task QStack sẵn để chạy trọn luồng `lqh run-agent --trace-failures --context-lines` → `--triage-review` → `--verify-finding` → `lqh gate` trên từng provider. Trường `context` tuỳ chọn chứa file không đổi mà lỗi phụ thuộc vào. Prompt hiện tại không gửi các file này, giống `lqh run-agent` chỉ gửi patch. Gửi prompt của từng biến thể vào phiên review mới với cùng provider, model và cấu hình. Giữ output thô của mỗi phiên để ghép finding theo file, điều kiện kích hoạt và tác động. Khi ghép xong, tạo một mảng JSON với một dòng cho mỗi cặp case và biến thể.
