@@ -218,6 +218,8 @@ elif {triage!r}:
     assert "deployment unknowns separately" in prompt
     assert "distinguish the stated requirement and explicitly supplied trigger from extra assumptions" in prompt
     assert "If the triggering unchanged caller is absent, use needs-evidence and identify it." in prompt
+    assert "keep only the single strongest representative and mark the duplicates out-of-scope" in prompt
+    assert "pre-existing behavior identical before the diff that do not violate a stated criterion" in prompt
 else:
     shape = json.loads(prompt.split("Response shape:\\n", 1)[1].split("\\n", 1)[0])
     assert isinstance(shape["scope"], str)
@@ -231,6 +233,8 @@ else:
     assert 'side "before" or "after"' in prompt
     assert "severity note with state note" in prompt
     assert "A hypothetical call alone does not establish reachability." in prompt
+    assert "Consolidate consequences that share the same root cause" in prompt
+    assert "Report a blocker only for defects introduced by the diff" in prompt
 count = Path({str(self.output)!r})
 n = int(count.read_text()) + 1 if count.exists() else 1
 count.write_text(str(n))
@@ -437,3 +441,15 @@ assert 'trace the affected behavior' in prompt
         self.assertEqual(failed["status"], "review-rejected")
         self.assertIn("changed", failed["error"])
         self.assertEqual(self.cli("gate", "T", expected=2)["reviewer_ids"], [])
+
+    def test_duplicate_blocker_anchors_reported_without_changing_gate_status(self):
+        base = {"severity": "blocker", "state": "proven", "evidence_level": 3,
+                "path": "service.py", "line": 2, "side": "after",
+                "trigger": "Fixture calls total", "impact": "Wrong value", "evidence": "Observed"}
+        self.binary(response={**REPORT, "findings": [{**base, "id": "F1"}, {**base, "id": "F2"}]})
+        self.cli(*self.args("dup-anchor"))
+        gate = self.cli("gate", "T", expected=2)
+        self.assertEqual(gate["status"], "BLOCKED")
+        self.assertEqual(gate["duplicate_anchors"], [
+            {"reviewer": "reviewer", "path": "service.py", "line": 2, "side": "after", "finding_ids": ["F1", "F2"]}
+        ])

@@ -472,6 +472,16 @@ def gate_status(task, target, files):
         missing.append("unresolved blocking findings")
     if suspected:
         missing.append("suspected findings need verification")
+    anchor_groups = {}
+    for item in unresolved:
+        key_anchor = (item["reviewer"].casefold(), item["path"], item["line"], item.get("side", "after"))
+        anchor_groups.setdefault(key_anchor, []).append(item["id"])
+    duplicate_anchors = [
+        {"reviewer": next(i["reviewer"] for i in unresolved if i["reviewer"].casefold() == rev),
+         "path": path, "line": line, "side": side, "finding_ids": sorted(ids)}
+        for (rev, path, line, side), ids in sorted(anchor_groups.items())
+        if len(ids) > 1
+    ]
     reported_tokens = sum(item["tokens"] for item in task["usage"].values())
     if not contract:
         phase = "investigate"
@@ -487,6 +497,7 @@ def gate_status(task, target, files):
         "phase": phase,
         "status": "PASS" if not missing else "BLOCKED" if blockers else "PENDING",
         "missing": missing, "blockers": blockers, "suspected": suspected,
+        "duplicate_anchors": duplicate_anchors,
         "checks": checks, "base_checks": base_checks, "device_results": device_results,
         "out_of_scope": out_of_scope, "scope_acceptance": evidence.get("scope_acceptance"),
         "reviewer_ids": [report["reviewer"] for report in reviews], "providers": sorted(providers),
