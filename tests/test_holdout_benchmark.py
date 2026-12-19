@@ -234,6 +234,116 @@ class HoldoutCorpusAndMetricsTests(unittest.TestCase):
         self.assertEqual(gate_two_providers["status"], "BLOCKED")
         self.assertEqual(sorted(gate_two_providers["reviewer_ids"]), ["rev-claude", "rev-codex"])
 
+    def test_check_rollout_thresholds_and_cli_exit_codes(self):
+        passing_first = [
+            make_row(cid, "full", [item["id"] for item in case["labels"]],
+                     gate="BLOCKED" if case["labels"] else "PASS", provider="codex", model="m1")
+            for cid, case in self.cases.items()
+        ]
+        passing_peer = [
+            make_row(cid, "full", [item["id"] for item in case["labels"]],
+                     gate="BLOCKED" if case["labels"] else "PASS", provider="claude", model="m2")
+            for cid, case in self.cases.items()
+        ]
+        baseline = [{**row, "tokens": 1000} for row in passing_first]
+
+        ok = review_benchmark.check_rollout(
+            self.cases, passing_first, peer_rows=passing_peer, baseline_rows=baseline
+        )
+        self.assertTrue(ok["ready_for_enforce"])
+        self.assertEqual(ok["checks"]["cost"]["status"], "pass")
+        self.assertEqual(ok["checks"]["cost"]["ratio"], 1.2)
+        self.assertTrue(ok["checks"]["stability"]["distinct_providers"])
+
+        missing_peer = review_benchmark.check_rollout(self.cases, passing_first)
+        self.assertFalse(missing_peer["ready_for_enforce"])
+        self.assertEqual(missing_peer["checks"]["stability"]["status"], "missing")
+
+        expensive = [{**row, "tokens": 2000} for row in passing_first]
+        over_cost = review_benchmark.check_rollout(
+            self.cases, expensive, peer_rows=passing_peer, baseline_rows=baseline
+        )
+        self.assertFalse(over_cost["ready_for_enforce"])
+        self.assertEqual(over_cost["checks"]["cost"]["status"], "fail")
+
+        f1 = self.root / "p1.json"
+        f2 = self.root / "p2.json"
+        f1.write_text(json.dumps(passing_first), encoding="utf-8")
+        f2.write_text(json.dumps(passing_peer), encoding="utf-8")
+        cli_ok = subprocess.run(
+            [sys.executable, str(SOURCE / "examples" / "review_benchmark.py"),
+             "--corpus", "holdout", "check-rollout", str(f1), "--peer", str(f2)],
+            cwd=SOURCE, env=self.env, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(cli_ok.returncode, 0, cli_ok.stderr)
+        self.assertTrue(json.loads(cli_ok.stdout)["ready_for_enforce"])
+
+        cli_not_ready = subprocess.run(
+            [sys.executable, str(SOURCE / "examples" / "review_benchmark.py"),
+             "--corpus", "holdout", "check-rollout", str(f1)],
+            cwd=SOURCE, env=self.env, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(cli_not_ready.returncode, 2, cli_not_ready.stderr)
+        self.assertFalse(json.loads(cli_not_ready.stdout)["ready_for_enforce"])
+
+    @unittest.skipIf(os.name == "nt", "The provider process fixture uses a POSIX executable script")
+    def test_run_suite_cli_generates_report_and_scoring_template(self):
+        script = self.root / "fake-codex-suite"
+        lenses = {f"V{n}": {"status": "checked", "evidence": "Checked fixture"} for n in range(1, 9)}
+        review_resp = {
+            "scope": "Checked remote/client.py",
+            "coverage": {"AC1": {"status": "covered", "check": "syntax", "evidence_level": 4,
+                                 "evidence": "Syntax check passed."}},
+            "lenses": lenses,
+            "known_issues": {},
+            "findings": [{
+                "id": "F1", "severity": "blocker", "state": "suspected", "evidence_level": 2,
+                "path": "remote/client.py", "line": 1, "side": "after",
+                "trigger": "Unchanged caller invokes fetch_batch with two args",
+                "impact": "TypeError on scheduled sync",
+                "evidence": "jobs/scheduled_sync.py passes two args",
+            }],
+        }
+        triage_resp = {"decisions": {"F1": {"disposition": "keep", "reason": "Direct caller mismatch"}}}
+        script.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys\n"
+            "prompt = sys.stdin.read()\n"
+            f"payload = {triage_resp!r} if 'Triage existing code review findings' in prompt else {review_resp!r}\n"
+            "print(json.dumps({'type': 'thread.started', 'thread_id': 't-suite'}))\n"
+            "print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': json.dumps(payload)}}))\n"
+            "print(json.dumps({'type': 'turn.completed', 'model': 'suite-model', 'usage': {'input_tokens': 100, 'output_tokens': 25}}))\n",
+            encoding="utf-8",
+        )
+        script.chmod(0o700)
+
+        out_path = self.root / "suite-run.json"
+        tpl_path = self.root / "suite-template.json"
+        proc = subprocess.run(
+            [sys.executable, str(SOURCE / "examples" / "review_benchmark.py"),
+             "--corpus", "holdout", "run-suite",
+             "--provider", "codex", "--model", "suite-model", "--profile", "trace-triage",
+             "--case", "QS37", "--trace-failures", "--triage",
+             "--executable", str(script), "--out", str(out_path), "--template-out", str(tpl_path)],
+            cwd=SOURCE, env=self.env, check=True, capture_output=True, text=True, timeout=30,
+        )
+        data = json.loads(proc.stdout)
+        self.assertTrue(out_path.is_file())
+        self.assertTrue(tpl_path.is_file())
+        self.assertEqual(len(data["runs"]), 1)
+        run = data["runs"][0]
+        self.assertEqual(run["case"], "QS37")
+        self.assertTrue(run["review_recorded"])
+        self.assertEqual(run["gate"], "PENDING")
+        self.assertEqual(run["triage"], triage_resp["decisions"])
+        template = json.loads(tpl_path.read_text(encoding="utf-8"))
+        self.assertEqual(template[0]["case"], "QS37")
+        self.assertEqual(template[0]["tokens"], 125)
+        self.assertEqual(template[0]["gate"], "PENDING")
+        # Template is immediately valid for score()
+        scored = review_benchmark.score(self.cases, template, single_variant="full")
+        self.assertEqual(scored["scored_cases"], ["QS37"])
+
 
 if __name__ == "__main__":
     unittest.main()

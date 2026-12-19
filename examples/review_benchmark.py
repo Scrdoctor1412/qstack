@@ -3,10 +3,13 @@ import argparse
 import difflib
 import json
 from math import ceil, isfinite
+import os
 from pathlib import Path
 from statistics import median
 import subprocess
 import sys
+import tempfile
+import time
 
 CORPUS = Path(__file__).with_name("review_corpus.json")
 FOLLOW_UP_CORPUS = Path(__file__).with_name("review_followup_corpus.json")
@@ -15,6 +18,15 @@ CORPORA = {"g0": CORPUS, "follow-up": FOLLOW_UP_CORPUS, "holdout": HOLDOUT_CORPU
 VARIANTS = ("full", "selected")
 COUNT_FIELDS = ("tokens", "extra_files_opened", "review_rounds", "dismissals", "coverage_gaps")
 MEASUREMENTS = (*COUNT_FIELDS, "seconds", "human_seconds", "cost_usd")
+ROLLOUT_THRESHOLDS = {
+    "false_green_max": 0.0,
+    "recall_min": 0.80,
+    "blocking_recall_min": 0.90,
+    "precision_min": 0.70,
+    "false_blocker_max": 0.10,
+    "recall_delta_pp_max": 10.0,
+    "cost_ratio_max": 1.5,
+}
 
 
 def corpus(path=CORPUS):
@@ -254,6 +266,207 @@ def materialize(case, destination, *, task_id=None, tier="standard", author="can
     }
 
 
+def _total_tokens(usage):
+    if not isinstance(usage, dict):
+        return None
+    if isinstance(usage.get("total_tokens"), int):
+        return usage["total_tokens"]
+    if isinstance(usage.get("input_tokens"), int) and isinstance(usage.get("output_tokens"), int):
+        return usage["input_tokens"] + usage["output_tokens"]
+    return None
+
+
+def check_rollout(cases, rows, *, variant="full", peer_rows=None, baseline_rows=None):
+    """Evaluate Section 1 rollout thresholds for enabling QStack enforce mode."""
+    scored = score(cases, rows, single_variant=variant)
+    metrics = scored["variants"][variant]
+    checks = {}
+
+    fg = metrics["false_green"]
+    if fg["observed_blocking_cases"] == 0:
+        checks["false_green"] = {"status": "missing", "value": None, "threshold": f"== {ROLLOUT_THRESHOLDS['false_green_max']}"}
+    else:
+        checks["false_green"] = {
+            "status": "pass" if fg["rate"] <= ROLLOUT_THRESHOLDS["false_green_max"] else "fail",
+            "value": fg["rate"], "cases": fg["cases"], "threshold": f"== {ROLLOUT_THRESHOLDS['false_green_max']}",
+        }
+
+    for name, key in (("recall", "recall"), ("blocking_recall", "blocking_recall"), ("precision", "precision")):
+        val = metrics[key]
+        limit = ROLLOUT_THRESHOLDS[f"{name}_min"]
+        if val is None:
+            checks[name] = {"status": "missing", "value": None, "threshold": f">= {limit}"}
+        else:
+            checks[name] = {"status": "pass" if val >= limit else "fail", "value": val, "threshold": f">= {limit}"}
+
+    fb = metrics["false_blocker"]
+    if fb["observed_clean_cases"] == 0:
+        checks["false_blocker"] = {"status": "missing", "value": None, "threshold": f"<= {ROLLOUT_THRESHOLDS['false_blocker_max']}"}
+    else:
+        checks["false_blocker"] = {
+            "status": "pass" if fb["rate"] <= ROLLOUT_THRESHOLDS["false_blocker_max"] else "fail",
+            "value": fb["rate"], "cases": fb["cases"], "threshold": f"<= {ROLLOUT_THRESHOLDS['false_blocker_max']}",
+        }
+
+    if peer_rows is None:
+        checks["stability"] = {"status": "missing", "value": None, "distinct_providers": False,
+                               "threshold": f"<= {ROLLOUT_THRESHOLDS['recall_delta_pp_max']}pp across 2 runs/providers"}
+    else:
+        compared = agreement(cases, rows, peer_rows)
+        delta = compared["recall_delta_pp"]
+        p1 = (compared["first_configuration"] or {}).get("provider")
+        p2 = (compared["second_configuration"] or {}).get("provider")
+        distinct = bool(p1 and p2 and p1 != p2)
+        if delta is None:
+            checks["stability"] = {"status": "missing", "value": None, "distinct_providers": distinct,
+                                   "threshold": f"<= {ROLLOUT_THRESHOLDS['recall_delta_pp_max']}pp"}
+        else:
+            checks["stability"] = {
+                "status": "pass" if delta <= ROLLOUT_THRESHOLDS["recall_delta_pp_max"] else "fail",
+                "value": delta, "distinct_providers": distinct,
+                "threshold": f"<= {ROLLOUT_THRESHOLDS['recall_delta_pp_max']}pp",
+            }
+
+    if baseline_rows is None:
+        checks["cost"] = {"status": "skipped", "ratio": None, "threshold": f"<= {ROLLOUT_THRESHOLDS['cost_ratio_max']}x baseline tokens"}
+    else:
+        base_scored = score(cases, baseline_rows, single_variant=variant)
+        cur_med = metrics["measurements"]["tokens"]["median"]
+        base_med = base_scored["variants"][variant]["measurements"]["tokens"]["median"]
+        if cur_med is None or base_med is None or base_med <= 0:
+            checks["cost"] = {"status": "missing", "ratio": None, "threshold": f"<= {ROLLOUT_THRESHOLDS['cost_ratio_max']}x baseline tokens"}
+        else:
+            cost_ratio = round(cur_med / base_med, 3)
+            checks["cost"] = {
+                "status": "pass" if cost_ratio <= ROLLOUT_THRESHOLDS["cost_ratio_max"] else "fail",
+                "ratio": cost_ratio, "current_median_tokens": cur_med, "baseline_median_tokens": base_med,
+                "threshold": f"<= {ROLLOUT_THRESHOLDS['cost_ratio_max']}x baseline tokens",
+            }
+
+    required = ("false_green", "recall", "blocking_recall", "precision", "false_blocker", "stability")
+    ready = all(checks[k]["status"] == "pass" for k in required) and checks["cost"]["status"] in ("pass", "skipped")
+    return {
+        "ready_for_enforce": ready,
+        "variant": variant,
+        "configuration": scored["configuration"],
+        "scored_cases": scored["scored_cases"],
+        "missing_cases": scored["missing_cases"],
+        "checks": checks,
+    }
+
+
+def run_suite(cases, *, provider, model=None, reviewer="benchmark-reviewer", profile="default",
+              case_ids=None, tier="standard", context_lines=12, trace_failures=False,
+              triage=False, timeout=180, retries=1, executable=None, workdir=None):
+    """Materialize and run QStack CLI review (+ optional triage) across selected corpus cases."""
+    selected = list(case_ids) if case_ids else list(cases.keys())
+    unknown = [cid for cid in selected if cid not in cases]
+    if unknown:
+        raise ValueError(f"Unknown case(s): {', '.join(unknown)}")
+
+    source_root = str(Path(__file__).resolve().parents[1])
+    existing_py = os.environ.get("PYTHONPATH", "")
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+           "PYTHONPATH": source_root + (os.pathsep + existing_py if existing_py else "")}
+
+    temp_dir = None
+    if workdir is None:
+        temp_dir = tempfile.TemporaryDirectory(prefix="qstack-suite-")
+        root = Path(temp_dir.name)
+    else:
+        root = Path(workdir).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+
+    runs = []
+    template = []
+    try:
+        for cid in selected:
+            case = cases[cid]
+            info = materialize(case, root / cid, tier=tier)
+            repo = Path(info["repo"])
+            cmd = [sys.executable, "-m", "lqh", "run-agent", info["task"], "review",
+                   "--provider", provider, "--reviewer", reviewer,
+                   "--context-lines", str(context_lines),
+                   "--timeout", str(timeout), "--retries", str(retries)]
+            if model:
+                cmd += ["--model", model]
+            if executable:
+                cmd += ["--executable", str(executable)]
+            if trace_failures:
+                cmd.append("--trace-failures")
+            for ctx_path in info["context_paths"]:
+                cmd += ["--context-path", ctx_path]
+
+            t0 = time.monotonic()
+            proc = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True)
+            elapsed = round(time.monotonic() - t0, 3)
+            try:
+                review_out = json.loads(proc.stdout) if proc.stdout.strip() else {"error": proc.stderr.strip()}
+            except json.JSONDecodeError:
+                review_out = {"error": (proc.stdout + proc.stderr).strip()}
+
+            triage_out = None
+            findings = (review_out.get("review") or {}).get("findings") or []
+            if triage and proc.returncode == 0 and review_out.get("review_recorded") and findings:
+                tcmd = [sys.executable, "-m", "lqh", "run-agent", info["task"], "triage",
+                        "--provider", provider, "--reviewer", reviewer,
+                        "--triage-review", "--timeout", str(timeout), "--retries", str(retries)]
+                if model:
+                    tcmd += ["--model", model]
+                if executable:
+                    tcmd += ["--executable", str(executable)]
+                for ctx_path in info["context_paths"]:
+                    tcmd += ["--context-path", ctx_path]
+                tproc = subprocess.run(tcmd, cwd=repo, env=env, capture_output=True, text=True)
+                try:
+                    triage_out = json.loads(tproc.stdout) if tproc.stdout.strip() else {"error": tproc.stderr.strip()}
+                except json.JSONDecodeError:
+                    triage_out = {"error": (tproc.stdout + tproc.stderr).strip()}
+
+            gproc = subprocess.run([sys.executable, "-m", "lqh", "gate", info["task"]],
+                                   cwd=repo, env=env, capture_output=True, text=True)
+            gate_out = json.loads(gproc.stdout) if gproc.returncode in (0, 2) and gproc.stdout.strip() else None
+            gate_status = gate_out["status"] if isinstance(gate_out, dict) else None
+            tokens = _total_tokens(review_out.get("usage"))
+
+            runs.append({
+                "case": cid,
+                "status": review_out.get("status"),
+                "review_recorded": bool(review_out.get("review_recorded")),
+                "findings": findings,
+                "triage": triage_out.get("triage") if isinstance(triage_out, dict) else None,
+                "gate": gate_status,
+                "duplicate_anchors": gate_out.get("duplicate_anchors", []) if isinstance(gate_out, dict) else [],
+                "usage": review_out.get("usage"),
+                "seconds": elapsed,
+            })
+            template.append({
+                "case": cid,
+                "variant": "full",
+                "provider": provider,
+                "model": model or review_out.get("settings", {}).get("model") or "unspecified",
+                "profile": profile,
+                "matched_labels": [],
+                "false_positives": 0,
+                "gate": gate_status,
+                "tokens": tokens,
+                "seconds": elapsed,
+            })
+    finally:
+        if temp_dir is not None:
+            temp_dir.cleanup()
+
+    return {
+        "provider": provider,
+        "model": model,
+        "profile": profile,
+        "options": {"tier": tier, "context_lines": context_lines,
+                    "trace_failures": trace_failures, "triage": triage},
+        "runs": runs,
+        "scoring_template": template,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", choices=tuple(CORPORA), default="g0")
@@ -268,12 +481,33 @@ def main():
     setup.add_argument("destination", type=Path)
     setup.add_argument("--task-id", help="Task ID inside the materialized repo (default: case ID)")
     setup.add_argument("--tier", choices=("fast", "standard", "deep"), default="standard")
+    suite = commands.add_parser("run-suite", help="Run QStack review (+ optional triage) across corpus cases")
+    suite.add_argument("--provider", choices=("codex", "claude", "antigravity"), required=True)
+    suite.add_argument("--model")
+    suite.add_argument("--reviewer", default="benchmark-reviewer")
+    suite.add_argument("--profile", default="default")
+    suite.add_argument("--case", action="append", dest="cases", help="Limit to specific case ID(s)")
+    suite.add_argument("--tier", choices=("fast", "standard", "deep"), default="standard")
+    suite.add_argument("--context-lines", type=int, default=12)
+    suite.add_argument("--trace-failures", action="store_true")
+    suite.add_argument("--triage", action="store_true")
+    suite.add_argument("--timeout", type=int, default=180)
+    suite.add_argument("--retries", type=int, default=1)
+    suite.add_argument("--executable", type=Path)
+    suite.add_argument("--workdir", type=Path)
+    suite.add_argument("--out", type=Path, help="Write full suite run JSON to this file")
+    suite.add_argument("--template-out", type=Path, help="Write ready-to-label scoring array JSON to this file")
     report = commands.add_parser("score", help="Score a JSON array of matched run records")
     report.add_argument("results", type=Path)
     report.add_argument("--single-variant", choices=VARIANTS, help="Score one variant without requiring paired results")
     compare = commands.add_parser("agreement", help="Compare matched findings across two independent reviews")
     compare.add_argument("first", type=Path)
     compare.add_argument("second", type=Path)
+    rollout = commands.add_parser("check-rollout", help="Check Section 1 rollout thresholds for enforce mode")
+    rollout.add_argument("results", type=Path)
+    rollout.add_argument("--variant", choices=VARIANTS, default="full")
+    rollout.add_argument("--peer", type=Path, help="Second run / second provider results for stability check")
+    rollout.add_argument("--baseline", type=Path, help="Baseline results for <= 1.5x token cost check")
     args = parser.parse_args()
     cases = corpus(CORPORA[args.corpus])
     if args.command == "prompt":
@@ -290,16 +524,44 @@ def main():
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
+    elif args.command == "run-suite":
+        try:
+            result = run_suite(
+                cases, provider=args.provider, model=args.model, reviewer=args.reviewer,
+                profile=args.profile, case_ids=args.cases, tier=args.tier,
+                context_lines=args.context_lines, trace_failures=args.trace_failures,
+                triage=args.triage, timeout=args.timeout, retries=args.retries,
+                executable=args.executable, workdir=args.workdir,
+            )
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            parser.error(str(exc))
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        if args.template_out:
+            args.template_out.parent.mkdir(parents=True, exist_ok=True)
+            args.template_out.write_text(json.dumps(result["scoring_template"], indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(result, indent=2))
     else:
         def read(path):
             return json.loads(path.read_text(encoding="utf-8"))
 
         try:
-            result = (score(cases, read(args.results), single_variant=args.single_variant) if args.command == "score" else
-                      agreement(cases, read(args.first), read(args.second)))
+            if args.command == "score":
+                result = score(cases, read(args.results), single_variant=args.single_variant)
+            elif args.command == "agreement":
+                result = agreement(cases, read(args.first), read(args.second))
+            else:
+                result = check_rollout(
+                    cases, read(args.results), variant=args.variant,
+                    peer_rows=read(args.peer) if args.peer else None,
+                    baseline_rows=read(args.baseline) if args.baseline else None,
+                )
         except (KeyError, TypeError, ValueError, OSError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
+        if args.command == "check-rollout" and not result["ready_for_enforce"]:
+            sys.exit(2)
 
 
 if __name__ == "__main__":
